@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from lottery2day.arena.application.play import Profile
-from lottery2day.arena.domain.model import Player, PlayerKind, Ticket
+from lottery2day.arena.domain.model import Entry, Player, PlayerKind
 from lottery2day.arena.domain.ports import Standing
 from lottery2day.arena.domain.progress import Achievement
 from lottery2day.catalog.lotteries import Lottery, Status
@@ -20,7 +20,7 @@ from lottery2day.forecasting.domain.ports import TrainingRun
 from lottery2day.forecasting.domain.randomness import Check, CheckResult
 from lottery2day.oracles.domain.reading import OracleKind, Reading
 
-type TicketNumber = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
+type SixDigits = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
 type ModelName = Literal["consensus"] | ExpertName
 type Target = Literal[Prize.FIRST, Prize.FRONT3, Prize.LAST3, Prize.LAST2]
 
@@ -57,7 +57,7 @@ class WinOut(Schema):
     prizes: list[Prize]
 
 
-class TicketHistory(Schema):
+class NumberHistory(Schema):
     number: str
     draws_checked: int
     wins: list[WinOut]
@@ -269,7 +269,7 @@ class ReadingOut(Schema):
     kind: OracleKind
     target_date: date
     steps: list[StepOut]
-    ticket: str
+    number: str
 
     @classmethod
     def of(cls, reading: Reading, target_date: date) -> Self:
@@ -280,7 +280,7 @@ class ReadingOut(Schema):
                 StepOut(symbol=step.symbol, digits=list(step.digits), detail=step.detail)
                 for step in reading.steps
             ],
-            ticket=reading.ticket,
+            number=reading.number,
         )
 
 
@@ -299,17 +299,24 @@ class PlayerOut(Schema):
         return cls(id=player.id, handle=player.handle, kind=player.kind)
 
 
+class JoinIn(Schema):
+    """Both have to be true: without them no profile is created."""
+
+    is_adult: Literal[True]
+    accepts_terms: Literal[True]
+
+
 class NewPlayer(Schema):
     player: PlayerOut
     token: str
 
 
-class TicketIn(Schema):
-    number: TicketNumber
+class EntryIn(Schema):
+    number: SixDigits
     origin: Literal["manual", "consensus"] | OracleKind = "manual"
 
 
-class TicketOut(Schema):
+class EntryOut(Schema):
     target_date: date
     number: str
     origin: str
@@ -317,23 +324,22 @@ class TicketOut(Schema):
     prizes: list[Prize]
 
     @classmethod
-    def of(cls, ticket: Ticket) -> Self:
+    def of(cls, entry: Entry) -> Self:
         return cls(
-            target_date=ticket.target_date,
-            number=ticket.number,
-            origin=ticket.origin,
-            points=ticket.points,
-            prizes=list(ticket.prizes),
+            target_date=entry.target_date,
+            number=entry.number,
+            origin=entry.origin,
+            points=entry.points,
+            prizes=list(entry.prizes),
         )
 
 
 class ProfileOut(Schema):
     player: PlayerOut
-    tickets: list[TicketOut]
+    entries: list[EntryOut]
     xp: int
     level: int
     next_level_xp: int
-    streak: int
     achievements: list[Achievement]
 
     @classmethod
@@ -341,11 +347,10 @@ class ProfileOut(Schema):
         progress = profile.progress
         return cls(
             player=PlayerOut.of(profile.player),
-            tickets=[TicketOut.of(ticket) for ticket in profile.tickets],
+            entries=[EntryOut.of(entry) for entry in profile.entries],
             xp=progress.xp,
             level=progress.level,
             next_level_xp=progress.next_level_xp,
-            streak=progress.streak,
             achievements=list(progress.achievements),
         )
 
@@ -353,10 +358,10 @@ class ProfileOut(Schema):
 class StandingOut(Schema):
     player: PlayerOut
     points: int
-    tickets: int
+    entries: int
 
     @classmethod
     def of(cls, standing: Standing) -> Self:
         return cls(
-            player=PlayerOut.of(standing.player), points=standing.points, tickets=standing.tickets
+            player=PlayerOut.of(standing.player), points=standing.points, entries=standing.entries
         )

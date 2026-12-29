@@ -38,7 +38,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/tickets/{number}/wins": {
+  "/api/v1/numbers/{number}/wins": {
     parameters: {
       query?: never;
       header?: never;
@@ -46,10 +46,10 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Check Ticket
+     * Check Number
      * @description Every past draw in which this number would have won.
      */
-    get: operations["check_ticket_api_v1_tickets__number__wins_get"];
+    get: operations["check_number_api_v1_numbers__number__wins_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -180,7 +180,7 @@ export interface paths {
     put?: never;
     /**
      * Consult Oracle
-     * @description Ask an oracle for a ticket. Nothing about the question is stored.
+     * @description Ask an oracle for a number. Nothing about the question is stored.
      */
     post: operations["consult_oracle_api_v1_oracles_post"];
     delete?: never;
@@ -215,7 +215,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Join Arena */
+    /**
+     * Join Arena
+     * @description Create a player under a random name for an adult who accepts the terms.
+     */
     post: operations["join_arena_api_v1_arena_players_post"];
     delete?: never;
     options?: never;
@@ -234,13 +237,17 @@ export interface paths {
     get: operations["get_profile_api_v1_arena_me_get"];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Leave Arena
+     * @description Delete the player with all numbers and points. This cannot be undone.
+     */
+    delete: operations["leave_arena_api_v1_arena_me_delete"];
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  "/api/v1/arena/tickets": {
+  "/api/v1/arena/entries": {
     parameters: {
       query?: never;
       header?: never;
@@ -249,8 +256,8 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Enter Ticket */
-    post: operations["enter_ticket_api_v1_arena_tickets_post"];
+    /** Enter Number */
+    post: operations["enter_number_api_v1_arena_entries_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -299,15 +306,7 @@ export interface components {
      * Achievement
      * @enum {string}
      */
-    Achievement:
-      | "first_ticket"
-      | "full_hand"
-      | "all_oracles"
-      | "streak_3"
-      | "streak_12"
-      | "lucky_tail"
-      | "three_digits"
-      | "machine_beater";
+    Achievement: "first_points" | "lucky_tail" | "three_digits" | "machine_beater";
     /** BirthdayQuestion */
     BirthdayQuestion: {
       /**
@@ -386,6 +385,31 @@ export interface components {
       /** Digits */
       digits: number[];
     };
+    /** EntryIn */
+    EntryIn: {
+      number: components["schemas"]["SixDigits"];
+      /**
+       * Origin
+       * @default manual
+       */
+      origin: ("manual" | "consensus") | components["schemas"]["OracleKind"];
+    };
+    /** EntryOut */
+    EntryOut: {
+      /**
+       * Target Date
+       * Format: date
+       */
+      target_date: string;
+      /** Number */
+      number: string;
+      /** Origin */
+      origin: string;
+      /** Points */
+      points: number | null;
+      /** Prizes */
+      prizes: components["schemas"]["Prize"][];
+    };
     /**
      * ExpertName
      * @enum {string}
@@ -449,6 +473,22 @@ export interface components {
       /** Chance */
       chance: number;
     };
+    /**
+     * JoinIn
+     * @description Both have to be true: without them no profile is created.
+     */
+    JoinIn: {
+      /**
+       * Is Adult
+       * @constant
+       */
+      is_adult: true;
+      /**
+       * Accepts Terms
+       * @constant
+       */
+      accepts_terms: true;
+    };
     /** LotteryOut */
     LotteryOut: {
       /** Slug */
@@ -506,6 +546,15 @@ export interface components {
       /** Token */
       token: string;
     };
+    /** NumberHistory */
+    NumberHistory: {
+      /** Number */
+      number: string;
+      /** Draws Checked */
+      draws_checked: number;
+      /** Wins */
+      wins: components["schemas"]["WinOut"][];
+    };
     /**
      * OracleKind
      * @enum {string}
@@ -554,16 +603,14 @@ export interface components {
     /** ProfileOut */
     ProfileOut: {
       player: components["schemas"]["PlayerOut"];
-      /** Tickets */
-      tickets: components["schemas"]["TicketOut"][];
+      /** Entries */
+      entries: components["schemas"]["EntryOut"][];
       /** Xp */
       xp: number;
       /** Level */
       level: number;
       /** Next Level Xp */
       next_level_xp: number;
-      /** Streak */
-      streak: number;
       /** Achievements */
       achievements: components["schemas"]["Achievement"][];
     };
@@ -577,9 +624,10 @@ export interface components {
       target_date: string;
       /** Steps */
       steps: components["schemas"]["StepOut"][];
-      /** Ticket */
-      ticket: string;
+      /** Number */
+      number: string;
     };
+    SixDigits: string;
     /** SkillOut */
     SkillOut: {
       /** Advantage */
@@ -592,8 +640,8 @@ export interface components {
       player: components["schemas"]["PlayerOut"];
       /** Points */
       points: number;
-      /** Tickets */
-      tickets: number;
+      /** Entries */
+      entries: number;
     };
     /** Statistics */
     Statistics: {
@@ -638,41 +686,6 @@ export interface components {
       close: number;
       /** Expected Hits */
       expected_hits: number;
-    };
-    /** TicketHistory */
-    TicketHistory: {
-      /** Number */
-      number: string;
-      /** Draws Checked */
-      draws_checked: number;
-      /** Wins */
-      wins: components["schemas"]["WinOut"][];
-    };
-    /** TicketIn */
-    TicketIn: {
-      number: components["schemas"]["TicketNumber"];
-      /**
-       * Origin
-       * @default manual
-       */
-      origin: ("manual" | "consensus") | components["schemas"]["OracleKind"];
-    };
-    TicketNumber: string;
-    /** TicketOut */
-    TicketOut: {
-      /**
-       * Target Date
-       * Format: date
-       */
-      target_date: string;
-      /** Number */
-      number: string;
-      /** Origin */
-      origin: string;
-      /** Points */
-      points: number | null;
-      /** Prizes */
-      prizes: components["schemas"]["Prize"][];
     };
     /** TrainingLog */
     TrainingLog: {
@@ -815,7 +828,7 @@ export interface operations {
       };
     };
   };
-  check_ticket_api_v1_tickets__number__wins_get: {
+  check_number_api_v1_numbers__number__wins_get: {
     parameters: {
       query?: never;
       header?: never;
@@ -832,7 +845,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["TicketHistory"];
+          "application/json": components["schemas"]["NumberHistory"];
         };
       };
       /** @description Validation Error */
@@ -1075,7 +1088,11 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["JoinIn"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       201: {
@@ -1084,6 +1101,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["NewPlayer"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -1119,7 +1145,36 @@ export interface operations {
       };
     };
   };
-  enter_ticket_api_v1_arena_tickets_post: {
+  leave_arena_api_v1_arena_me_delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        authorization?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  enter_number_api_v1_arena_entries_post: {
     parameters: {
       query?: never;
       header?: {
@@ -1130,7 +1185,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["TicketIn"];
+        "application/json": components["schemas"]["EntryIn"];
       };
     };
     responses: {
@@ -1140,7 +1195,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["TicketOut"];
+          "application/json": components["schemas"]["EntryOut"];
         };
       };
       /** @description Validation Error */

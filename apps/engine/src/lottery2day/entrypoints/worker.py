@@ -45,6 +45,7 @@ class Worker:
         if self._sync_is_due(now):
             self._last_sync = now
             self._container.sync_draws.execute()
+            self._container.arena.forget_idle_people()
         self._container.arena.settle(now.astimezone(BANGKOK).date())
         forecast = self._container.publish_forecast.execute()
         if forecast is not None:

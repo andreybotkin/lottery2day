@@ -1,27 +1,24 @@
-"""Levels, streaks and achievements, derived from a player's tickets."""
+"""Levels and achievements, derived from a player's entries.
 
-from collections import Counter, defaultdict
+Only results count. Nothing rewards entering often, entering many numbers or never missing a draw,
+because habits like these are what makes gambling harmful.
+"""
+
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
 from math import isqrt
 
-from lottery2day.arena.domain.model import MAX_TICKETS_PER_DRAW, Ticket
+from lottery2day.arena.domain.model import Entry
 from lottery2day.draws.domain.model import Prize
-from lottery2day.draws.domain.schedule import scheduled_between
-from lottery2day.oracles.domain.reading import OracleKind
 
-XP_PER_TICKET = 10
 _XP_UNIT = 50
 
 
 class Achievement(StrEnum):
-    FIRST_TICKET = "first_ticket"
-    FULL_HAND = "full_hand"
-    ALL_ORACLES = "all_oracles"
-    STREAK_3 = "streak_3"
-    STREAK_12 = "streak_12"
+    FIRST_POINTS = "first_points"
     LUCKY_TAIL = "lucky_tail"
     THREE_DIGITS = "three_digits"
     MACHINE_BEATER = "machine_beater"
@@ -32,50 +29,35 @@ class Progress:
     xp: int
     level: int
     next_level_xp: int
-    streak: int
     achievements: tuple[Achievement, ...]
 
 
-def progress(tickets: Sequence[Ticket], consensus_points: Mapping[date, int]) -> Progress:
-    xp = sum(XP_PER_TICKET + (ticket.points or 0) for ticket in tickets)
+def progress(entries: Sequence[Entry], consensus_points: Mapping[date, int]) -> Progress:
+    """Only the best entry of a draw counts, so more numbers are not simply more points."""
+    best = _best_points(entries)
+    xp = sum(best.values())
     level = 1 + isqrt(xp // _XP_UNIT)
-    streak = _streak({ticket.target_date for ticket in tickets})
     return Progress(
         xp=xp,
         level=level,
         next_level_xp=level**2 * _XP_UNIT,
-        streak=streak,
-        achievements=tuple(_achievements(tickets, consensus_points)),
+        achievements=tuple(_achievements(entries, best, consensus_points)),
     )
 
 
-def _streak(entered: set[date]) -> int:
-    """Longest run of consecutive draws with at least one ticket."""
-    best = current = 0
-    previous: date | None = None
-    for day in sorted(entered):
-        follows = previous is not None and not scheduled_between(previous, day)
-        current = current + 1 if follows else 1
-        best = max(best, current)
-        previous = day
+def _best_points(entries: Sequence[Entry]) -> dict[date, int]:
+    best: dict[date, int] = defaultdict(int)
+    for entry in entries:
+        best[entry.target_date] = max(best[entry.target_date], entry.points or 0)
     return best
 
 
 def _achievements(
-    tickets: Sequence[Ticket], consensus_points: Mapping[date, int]
+    entries: Sequence[Entry], best: Mapping[date, int], consensus_points: Mapping[date, int]
 ) -> list[Achievement]:
-    per_draw = Counter(ticket.target_date for ticket in tickets)
-    best: dict[date, int] = defaultdict(int)
-    for ticket in tickets:
-        best[ticket.target_date] = max(best[ticket.target_date], ticket.points or 0)
-    prizes = {prize for ticket in tickets for prize in ticket.prizes}
-    streak = _streak(set(per_draw))
+    prizes = {prize for entry in entries for prize in entry.prizes}
     earned = {
-        Achievement.FIRST_TICKET: bool(tickets),
-        Achievement.FULL_HAND: MAX_TICKETS_PER_DRAW in per_draw.values(),
-        Achievement.ALL_ORACLES: set(OracleKind) <= {ticket.origin for ticket in tickets},
-        Achievement.STREAK_3: streak >= 3,  # noqa: PLR2004
-        Achievement.STREAK_12: streak >= 12,  # noqa: PLR2004
+        Achievement.FIRST_POINTS: any(best.values()),
         Achievement.LUCKY_TAIL: Prize.LAST2 in prizes,
         Achievement.THREE_DIGITS: bool({Prize.FRONT3, Prize.LAST3} & prizes),
         Achievement.MACHINE_BEATER: any(

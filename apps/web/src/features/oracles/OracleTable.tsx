@@ -22,11 +22,12 @@ const REVEAL_MS: Partial<Record<OracleKind, number>> = { tarot: 2200, dice: 1600
 interface OracleTableProps {
   kind: OracleKind;
   dreamBook: readonly DreamSymbol[];
-  today: string;
+  /** Nobody born after this day may play. */
+  latestBirthday: string;
 }
 
-/** Where a visitor asks an oracle and receives a ticket. */
-export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
+/** Where a visitor asks an oracle and receives a number. */
+export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProps) {
   const t = useTranslations();
   const locale = useLocale();
   const [reading, setReading] = useState<Reading | null>(null);
@@ -35,7 +36,7 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
   const [copied, setCopied] = useState(false);
   const result = useRef<HTMLElement>(null);
 
-  // On a phone the ticket lies below the fold, so it comes into view once the signs have settled.
+  // On a phone the number lies below the fold, so it comes into view once the signs have settled.
   useEffect(() => {
     if (!reading) return;
     const timer = setTimeout(
@@ -83,8 +84,8 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
     return draw(body, SUSPENSE_MS);
   };
 
-  const copy = async (ticket: string) => {
-    await navigator.clipboard.writeText(ticket);
+  const copy = async (number: string) => {
+    await navigator.clipboard.writeText(number);
     setCopied(true);
   };
 
@@ -115,7 +116,7 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
               name="born_on"
               type="date"
               min="1900-01-01"
-              max={today}
+              max={latestBirthday}
               required
               autoComplete="bday"
               className="mt-2 block field text-xl"
@@ -147,7 +148,7 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
           </fieldset>
         )}
         {kind === "tarot" && (
-          <TarotCards key={reading?.ticket ?? "closed"} steps={reading?.steps} />
+          <TarotCards key={reading?.number ?? "closed"} steps={reading?.steps} />
         )}
         {kind === "dice" && reading && <ReadingSteps reading={reading} />}
         {kind === "siam_si" && <SiamSiCup shaking={status === "asking" || shake.moving} />}
@@ -182,14 +183,14 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
         </p>
         {reading ? (
           <>
-            <Digits value={reading.ticket} className="text-6xl lg:text-5xl" />
+            <Digits value={reading.number} className="text-6xl lg:text-5xl" />
             <Link
-              href={{ pathname: "/arena", query: { number: reading.ticket, origin: kind } }}
+              href={{ pathname: "/arena", query: { number: reading.number, origin: kind } }}
               className="button-primary"
             >
               {t("play.enter")}
             </Link>
-            <button type="button" className="button-quiet" onClick={() => copy(reading.ticket)}>
+            <button type="button" className="button-quiet" onClick={() => copy(reading.number)}>
               {copied ? t("play.copied") : t("play.copy")}
             </button>
           </>

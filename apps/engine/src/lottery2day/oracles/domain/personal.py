@@ -14,6 +14,7 @@ from lottery2day.oracles.domain.reading import (
     read_signs,
     seeded,
 )
+from lottery2day.shared.age import ADULT_AGE, is_adult
 from lottery2day.shared.errors import DomainError
 
 MAX_LUCKY_NUMBER = 999_999
@@ -47,7 +48,6 @@ DREAM_BOOK: Mapping[str, tuple[int, int]] = MappingProxyType(
         "turtle": (6, 9),
         "flowers": (4, 6),
         "money": (2, 8),
-        "king": (9, 5),
         "tree": (4, 1),
         "moon": (1, 5),
     }
@@ -66,8 +66,8 @@ def consult_lucky_number(number: int, consensus: DigitDistribution, target_date:
 
 
 def consult_birthday(born_on: date, consensus: DigitDistribution, target_date: date) -> Reading:
-    if born_on >= target_date:
-        raise DomainError("A birthday lies in the past")
+    if not is_adult(born_on, target_date):
+        raise DomainError(f"The game is for people aged {ADULT_AGE} and over")
     kind = OracleKind.BIRTHDAY
     weekday = born_on.weekday()
     life_path = digital_root(sum(digits_of(int(f"{born_on:%Y%m%d}"))))

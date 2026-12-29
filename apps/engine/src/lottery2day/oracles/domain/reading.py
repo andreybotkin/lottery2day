@@ -1,4 +1,4 @@
-"""A reading: how an oracle got from the visitor's input to a six-digit ticket."""
+"""A reading: how an oracle got from the visitor's input to a six-digit number."""
 
 import hashlib
 import math
@@ -35,11 +35,11 @@ class Step:
 class Reading:
     kind: OracleKind
     steps: tuple[Step, ...]
-    ticket: str
+    number: str
 
 
 _PULL = 1.1
-"""How strongly the first mention of a digit pulls the ticket towards it. Repeats add less and less,
+"""How strongly the first mention of a digit pulls the number towards it. Repeats add less and less,
 so that three signs with the same digit do not lead to six equal ones."""
 
 
@@ -49,7 +49,7 @@ def read_signs(
     consensus: DigitDistribution,
     rng: np.random.Generator,
 ) -> Reading:
-    """Blend the digits of the signs with the consensus forecast and draw a ticket."""
+    """Blend the digits of the signs with the consensus forecast and draw a number."""
     signs = tuple(steps)
     mentions = Counter(digit for sign in signs for digit in sign.digits)
     affinity = {digit: _PULL * math.sqrt(count) for digit, count in mentions.items()}
@@ -57,7 +57,7 @@ def read_signs(
 
 
 def seeded(kind: OracleKind, answers: Mapping[str, str], target_date: date) -> np.random.Generator:
-    """Same answers, same draw, same ticket."""
+    """Same answers, same draw, same number."""
     text = "|".join(
         [kind, target_date.isoformat(), *(f"{k}={answers[k]}" for k in sorted(answers))]
     )

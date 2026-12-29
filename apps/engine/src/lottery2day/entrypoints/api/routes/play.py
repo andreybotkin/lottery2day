@@ -12,6 +12,9 @@ from lottery2day.entrypoints.api.schemas import (
     ChanceQuestion,
     DreamQuestion,
     DreamSymbol,
+    EntryIn,
+    EntryOut,
+    JoinIn,
     LotteryOut,
     LuckyNumberQuestion,
     NewPlayer,
@@ -20,8 +23,6 @@ from lottery2day.entrypoints.api.schemas import (
     ProfileOut,
     ReadingOut,
     StandingOut,
-    TicketIn,
-    TicketOut,
 )
 from lottery2day.forecasting.domain.distribution import DigitDistribution
 from lottery2day.forecasting.domain.targets import positions
@@ -41,7 +42,7 @@ router = APIRouter()
 def consult_oracle(
     question: OracleQuestion, snapshot: SnapshotDep, container: ContainerDep
 ) -> ReadingOut:
-    """Ask an oracle for a ticket. Nothing about the question is stored."""
+    """Ask an oracle for a number. Nothing about the question is stored."""
     target_date = next_draw_date(container.clock())
     consensus = (
         snapshot.forecasts[-1].consensus[Prize.FIRST]
@@ -71,7 +72,8 @@ def list_dream_symbols() -> list[DreamSymbol]:
 
 
 @router.post("/arena/players", tags=["arena"], status_code=status.HTTP_201_CREATED)
-def join_arena(container: ContainerDep) -> NewPlayer:
+def join_arena(_: JoinIn, container: ContainerDep) -> NewPlayer:
+    """Create a player under a random name for an adult who accepts the terms."""
     player, token = container.arena.join()
     return NewPlayer(player=PlayerOut.of(player), token=token)
 
@@ -81,9 +83,15 @@ def get_profile(player: PlayerDep, container: ContainerDep) -> ProfileOut:
     return ProfileOut.of(container.arena.profile(player))
 
 
-@router.post("/arena/tickets", tags=["arena"], status_code=status.HTTP_201_CREATED)
-def enter_ticket(ticket: TicketIn, player: PlayerDep, container: ContainerDep) -> TicketOut:
-    return TicketOut.of(container.arena.enter(player, ticket.number, ticket.origin))
+@router.delete("/arena/me", tags=["arena"], status_code=status.HTTP_204_NO_CONTENT)
+def leave_arena(player: PlayerDep, container: ContainerDep) -> None:
+    """Delete the player with all numbers and points. This cannot be undone."""
+    container.arena.leave(player)
+
+
+@router.post("/arena/entries", tags=["arena"], status_code=status.HTTP_201_CREATED)
+def enter_number(entry: EntryIn, player: PlayerDep, container: ContainerDep) -> EntryOut:
+    return EntryOut.of(container.arena.enter(player, entry.number, entry.origin))
 
 
 @router.get("/arena/standings", tags=["arena"])

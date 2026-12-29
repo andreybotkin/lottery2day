@@ -9,11 +9,12 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
 > [!IMPORTANT]
 > **This is a game, not a recommendation to buy lottery tickets.** We accept no responsibility for
 > any consequences of using it. The project is in no way connected with the lottery or with the
-> organisation that runs it, the Government Lottery Office of Thailand.
+> organisation that runs it, the Government Lottery Office of Thailand. It is non-commercial and open
+> source, without advertising or paid features, and meant for people aged 20 and over.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp">
-  <img alt="Three phone screens: the forecast printed as a lottery ticket, the rings of hits and misses, and a tarot reading" src="docs/images/phone-light.webp">
+  <img alt="Three phone screens: the forecast printed like an engraving, the rings of hits and misses, and a tarot reading" src="docs/images/phone-light.webp">
 </picture>
 
 ## What it does
@@ -28,7 +29,9 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
   lotteries whose true odds are known. It replaces the champion only if it does clearly better in a
   new exam. Real draws are never used for training.
 - **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number. In the
-  arena people and models compete by the same rules.
+  arena people and models compete by the same rules, for points that are worth no money.
+- **Keeps little.** No sign-up. Arena profiles have random names, are deleted with one button and
+  expire a year after the last number.
 - **Speaks** English and Thai, and is designed for a phone first.
 
 <picture>
@@ -114,4 +117,5 @@ described in [SECURITY.md](SECURITY.md).
   [IBM Plex](https://www.ibm.com/plex/), both under the SIL Open Font License.
 - Thai networks from the public statistics of [APNIC](https://www.apnic.net/).
 
-The code is available under the [MIT License](LICENSE).
+The code is available under the [MIT License](LICENSE). Notices for what comes from others are in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

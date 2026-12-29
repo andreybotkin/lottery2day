@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { oracleFrom } from "@/features/oracles/kinds";
 import { OracleTable } from "@/features/oracles/OracleTable";
+import { latestAdultBirthday } from "@/shared/lib/dates";
 import { getDreamBook } from "@/shared/api/server";
 import { Link } from "@/shared/i18n/navigation";
 import { describe } from "@/shared/i18n/metadata";
@@ -30,7 +31,7 @@ export default async function OraclePage({ params }: Props) {
       <OracleTable
         kind={kind}
         dreamBook={kind === "dream" ? await getDreamBook() : []}
-        today={new Date().toISOString().slice(0, 10)}
+        latestBirthday={latestAdultBirthday(new Date())}
       />
       <Link href="/play" className="mt-6 button-quiet">
         {t("back")}

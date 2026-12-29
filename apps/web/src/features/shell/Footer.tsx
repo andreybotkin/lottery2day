@@ -4,6 +4,8 @@ import { formatDay } from "@/shared/lib/dates";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { REPOSITORY } from "@/shared/lib/site";
 
+const POLICIES = ["responsible-play", "terms", "privacy", "cookies"] as const;
+
 export function Footer({ nextDraw }: { nextDraw: string | null }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -21,11 +23,13 @@ export function Footer({ nextDraw }: { nextDraw: string | null }) {
           <p>{t("method.sections.limits.body")}</p>
         </div>
         <ul className="flex flex-wrap content-start gap-x-6 md:justify-end">
-          <li>
-            <Link href="/cookies" className={link}>
-              {t("cookies.title")}
-            </Link>
-          </li>
+          {POLICIES.map((page) => (
+            <li key={page}>
+              <Link href={`/${page}`} className={link}>
+                {t(`${page}.title`)}
+              </Link>
+            </li>
+          ))}
           <li>
             <a href={REPOSITORY} className={link}>
               {t("footer.code")}

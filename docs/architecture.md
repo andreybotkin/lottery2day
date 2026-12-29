@@ -22,7 +22,7 @@ worker, so a busy site cannot delay a forecast and training cannot slow down a p
 | `draws` | What was drawn, and how sure we are | `Draw`, `PrizeSheet`, `Claim`, `reconcile` |
 | `forecasting` | What comes next, and how good we are at it | `Expert`, `HedgePool`, `Ensemble`, `Forecast` |
 | `oracles` | Playful ways to a number | `Reading`, `Step` |
-| `arena` | People and models playing by the same rules | `Player`, `Ticket`, `Progress` |
+| `arena` | People and models playing by the same rules | `Player`, `Entry`, `Progress` |
 | `catalog` | Lotteries we cover or plan to cover | `Lottery`, `Pick`, `Digits` |
 
 Dependencies point one way: `arena → oracles → forecasting → draws`. Inside a context,
@@ -40,7 +40,7 @@ sequenceDiagram
   S->>W: Result of the draw
   W->>W: Cross-check between sources
   W->>D: Store the draw with its evidence
-  W->>D: Score arena tickets
+  W->>D: Score arena entries, delete idle profiles
   W->>W: Replay history, update the weights
   W->>D: Insert the sealed forecast for the next draw
   Note over D: A trigger rejects updates and deletes

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { DrawCard } from "@/features/draws/DrawCard";
 import { DrawTable } from "@/features/draws/DrawTable";
-import { TicketChecker } from "@/features/draws/TicketChecker";
+import { NumberChecker } from "@/features/draws/NumberChecker";
 import { getDraws } from "@/shared/api/server";
 import { Link } from "@/shared/i18n/navigation";
 import { describe } from "@/shared/i18n/metadata";
@@ -44,7 +44,7 @@ export default async function DrawsPage({ searchParams }: Props) {
       <PageHeader title={t("title")}>{t("intro", { count: total })}</PageHeader>
       <div className="space-y-14">
         {latest.items[0] && <DrawCard draw={latest.items[0]} />}
-        <TicketChecker />
+        <NumberChecker />
         <section>
           <h2 className="text-3xl">{t("all")}</h2>
           <DrawTable draws={items} />

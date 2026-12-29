@@ -23,7 +23,8 @@ def create_app(container: Container) -> FastAPI:
             "Draw history, sealed forecasts, oracles and the arena of lottery2day.com.\n\n"
             "**This is a game, not a recommendation to buy lottery tickets.** We accept no "
             "responsibility for any consequences of using it. The project is not connected with "
-            "any lottery or lottery operator."
+            "any lottery or lottery operator. It is a non-commercial open-source project, without "
+            "advertising or paid features, for people aged 20 and over."
         ),
         docs_url="/api/docs",
         openapi_url="/api/openapi.json",

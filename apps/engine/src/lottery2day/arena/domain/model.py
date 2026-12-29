@@ -1,8 +1,8 @@
-"""Players, their tickets and how tickets score."""
+"""Players, their entries and how entries score."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import StrEnum
 from types import MappingProxyType
 from uuid import UUID
@@ -12,8 +12,11 @@ import numpy as np
 from lottery2day.draws.domain.model import Draw, Prize, prizes_won
 from lottery2day.shared.errors import DomainError
 
-MAX_TICKETS_PER_DRAW = 5
+MAX_ENTRIES_PER_DRAW = 5
 POINTS_PER_DIGIT_IN_PLACE = 10
+
+KEPT_WITHOUT_NEW_ENTRIES = timedelta(days=365)
+"""How long a person's profile stays after the last entry. The privacy policy promises it."""
 
 PRIZE_POINTS: Mapping[Prize, int] = MappingProxyType(
     {
@@ -62,13 +65,15 @@ class PlayerKind(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Player:
+    """Someone who takes part. The handle is random, but the profile still belongs to one person."""
+
     id: UUID
     handle: str
     kind: PlayerKind
 
 
 @dataclass(frozen=True, slots=True)
-class Ticket:
+class Entry:
     """A six-digit number entered for one draw. ``points`` stay unknown until the draw."""
 
     player_id: UUID
@@ -81,7 +86,7 @@ class Ticket:
 
     def __post_init__(self) -> None:
         if len(self.number) != 6 or not (self.number.isascii() and self.number.isdigit()):  # noqa: PLR2004
-            raise DomainError("A ticket has exactly six digits")
+            raise DomainError("A number has exactly six digits")
 
 
 def random_handle(rng: np.random.Generator) -> str:

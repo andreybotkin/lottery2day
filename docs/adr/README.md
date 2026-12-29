@@ -13,3 +13,5 @@
 | [0009](0009-start-over-once.md) | Replace the first forecasts once |
 | [0010](0010-artificial-lotteries.md) | Teach the network in artificial lotteries |
 | [0011](0011-experts-tune-themselves.md) | Let every expert choose its own confidence |
+| [0012](0012-arena-profiles-are-personal-data.md) | Treat arena profiles as personal data |
+| [0013](0013-no-gambling-habits.md) | Do not train gambling habits |

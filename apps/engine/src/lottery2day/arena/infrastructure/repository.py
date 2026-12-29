@@ -1,17 +1,17 @@
-"""Players and tickets in PostgreSQL."""
+"""Players and entries in PostgreSQL."""
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Engine, Row, func, select, update
+from sqlalchemy import ColumnElement, Engine, Row, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from lottery2day.arena.domain.model import Player, PlayerKind, Ticket
+from lottery2day.arena.domain.model import Entry, Player, PlayerKind
 from lottery2day.arena.domain.ports import Standing
 from lottery2day.draws.domain.model import Prize
-from lottery2day.platform.database import players, tickets
+from lottery2day.platform.database import entries, players
 
 
 class SqlArenaRepository:
@@ -31,87 +31,112 @@ class SqlArenaRepository:
             row = connection.execute(statement).one_or_none()
             return Player(row.id, row.handle, PlayerKind(row.kind)) if row else None
 
-    def tickets_of(self, player_id: UUID) -> Sequence[Ticket]:
+    def remove_person(self, player_id: UUID) -> None:
+        self._remove_people(players.c.id == player_id)
+
+    def remove_people_idle_since(self, moment: datetime) -> int:
+        last_entry = (
+            select(func.max(entries.c.entered_at))
+            .where(entries.c.player_id == players.c.id)
+            .scalar_subquery()
+        )
+        return self._remove_people(func.coalesce(last_entry, players.c.created_at) < moment)
+
+    def _remove_people(self, condition: ColumnElement[bool]) -> int:
+        """The database deletes the entries of a player together with the player."""
+        statement = delete(players).where(players.c.kind == PlayerKind.HUMAN.value, condition)
+        with self._engine.begin() as connection:
+            return connection.execute(statement).rowcount
+
+    def entries_of(self, player_id: UUID) -> Sequence[Entry]:
         statement = (
-            select(tickets).where(tickets.c.player_id == player_id).order_by(tickets.c.id.desc())
+            select(entries).where(entries.c.player_id == player_id).order_by(entries.c.id.desc())
         )
         with self._engine.connect() as connection:
-            return [_to_ticket(row) for row in connection.execute(statement)]
+            return [_to_entry(row) for row in connection.execute(statement)]
 
-    def add_ticket(self, ticket: Ticket, *, limit: int) -> bool:
+    def add_entry(self, entry: Entry, *, limit: int) -> bool:
         with self._engine.begin() as connection:
             # Locking the player makes counting and inserting one atomic step.
             connection.execute(
-                select(players.c.id).where(players.c.id == ticket.player_id).with_for_update()
+                select(players.c.id).where(players.c.id == entry.player_id).with_for_update()
             )
             entered = connection.scalar(
                 select(func.count())
-                .select_from(tickets)
+                .select_from(entries)
                 .where(
-                    tickets.c.player_id == ticket.player_id,
-                    tickets.c.target_date == ticket.target_date,
+                    entries.c.player_id == entry.player_id,
+                    entries.c.target_date == entry.target_date,
                 )
             )
             if (entered or 0) >= limit:
                 return False
-            statement = insert(tickets).values(
-                player_id=ticket.player_id,
-                target_date=ticket.target_date,
-                number=ticket.number,
-                origin=ticket.origin,
-                entered_at=ticket.entered_at,
+            statement = insert(entries).values(
+                player_id=entry.player_id,
+                target_date=entry.target_date,
+                number=entry.number,
+                origin=entry.origin,
+                entered_at=entry.entered_at,
             )
-            inserted = connection.scalar(statement.on_conflict_do_nothing().returning(tickets.c.id))
+            inserted = connection.scalar(statement.on_conflict_do_nothing().returning(entries.c.id))
             return inserted is not None
 
-    def open_tickets(self, until: date) -> Sequence[Ticket]:
-        statement = select(tickets).where(
-            tickets.c.points.is_(None), tickets.c.target_date <= until
+    def open_entries(self, until: date) -> Sequence[Entry]:
+        statement = select(entries).where(
+            entries.c.points.is_(None), entries.c.target_date <= until
         )
         with self._engine.connect() as connection:
-            return [_to_ticket(row) for row in connection.execute(statement)]
+            return [_to_entry(row) for row in connection.execute(statement)]
 
-    def settle(self, settled: Sequence[Ticket]) -> None:
+    def settle(self, settled: Sequence[Entry]) -> None:
         with self._engine.begin() as connection:
-            for ticket in settled:
+            for entry in settled:
                 connection.execute(
-                    update(tickets)
+                    update(entries)
                     .where(
-                        tickets.c.player_id == ticket.player_id,
-                        tickets.c.target_date == ticket.target_date,
-                        tickets.c.number == ticket.number,
+                        entries.c.player_id == entry.player_id,
+                        entries.c.target_date == entry.target_date,
+                        entries.c.number == entry.number,
                     )
-                    .values(points=ticket.points, prizes=[prize.value for prize in ticket.prizes])
+                    .values(points=entry.points, prizes=[prize.value for prize in entry.prizes])
                 )
 
     def standings(self, limit: int) -> Sequence[Standing]:
-        points = func.coalesce(func.sum(tickets.c.points), 0)
-        entered = func.count(tickets.c.id)
+        draws = (
+            select(
+                entries.c.player_id,
+                func.coalesce(func.max(entries.c.points), 0).label("points"),
+                func.count().label("entries"),
+            )
+            .group_by(entries.c.player_id, entries.c.target_date)
+            .subquery()
+        )
+        points, entered = func.sum(draws.c.points), func.sum(draws.c.entries)
         statement = (
-            select(players, points.label("points"), entered.label("tickets"))
-            .join(tickets, tickets.c.player_id == players.c.id)
+            select(players, points.label("points"), entered.label("entries"))
+            .join(draws, draws.c.player_id == players.c.id)
             .group_by(players.c.id)
             .order_by(points.desc(), entered, players.c.created_at)
             .limit(limit)
         )
         with self._engine.connect() as connection:
             return [
-                Standing(Player(row.id, row.handle, PlayerKind(row.kind)), row.points, row.tickets)
+                Standing(Player(row.id, row.handle, PlayerKind(row.kind)), row.points, row.entries)
                 for row in connection.execute(statement)
             ]
 
     def best_points(self, player_id: UUID) -> dict[date, int]:
         statement = (
-            select(tickets.c.target_date, func.max(tickets.c.points))
-            .where(tickets.c.player_id == player_id, tickets.c.points.is_not(None))
-            .group_by(tickets.c.target_date)
+            select(entries.c.target_date, func.max(entries.c.points))
+            .where(entries.c.player_id == player_id, entries.c.points.is_not(None))
+            .group_by(entries.c.target_date)
         )
         with self._engine.connect() as connection:
             return {row[0]: row[1] for row in connection.execute(statement)}
 
 
-def _to_ticket(row: Row[Any]) -> Ticket:
-    return Ticket(
+def _to_entry(row: Row[Any]) -> Entry:
+    return Entry(
         player_id=row.player_id,
         target_date=row.target_date,
         number=row.number,

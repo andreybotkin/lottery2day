@@ -11,6 +11,7 @@ from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
 
 from conftest import DATASET, NOW
+from lottery2day.arena.domain.model import PlayerKind
 from lottery2day.draws.infrastructure import dataset
 from lottery2day.entrypoints.api.app import create_app
 from lottery2day.entrypoints.container import Container
@@ -68,10 +69,10 @@ def test_draws(api: TestClient) -> None:
     assert api.get("/api/v1/draws/2026-12-18").status_code == 404
 
 
-def test_ticket_checker(api: TestClient) -> None:
-    result = api.get("/api/v1/tickets/605203/wins").json()
+def test_number_checker(api: TestClient) -> None:
+    result = api.get("/api/v1/numbers/605203/wins").json()
     assert "first" in result["wins"][0]["prizes"]
-    assert api.get("/api/v1/tickets/12/wins").status_code == 422
+    assert api.get("/api/v1/numbers/12/wins").status_code == 422
 
 
 def test_model_history_and_comparison(api: TestClient) -> None:
@@ -103,27 +104,64 @@ def test_statistics_and_training(api: TestClient) -> None:
         {"kind": "siam_si"},
     ],
 )
-def test_every_oracle_gives_a_ticket(api: TestClient, question: dict[str, object]) -> None:
+def test_every_oracle_gives_a_number(api: TestClient, question: dict[str, object]) -> None:
     reading = api.post("/api/v1/oracles", json=question).json()
-    assert len(reading["ticket"]) == 6
+    assert len(reading["number"]) == 6
     assert reading["steps"]
 
 
+def join(api: TestClient) -> dict[str, str]:
+    joined = api.post("/api/v1/arena/players", json={"is_adult": True, "accepts_terms": True})
+    return {"Authorization": f"Bearer {joined.json()['token']}"}
+
+
+def people(api: TestClient) -> int:
+    standings = api.get("/api/v1/arena/standings").json()
+    return sum(row["player"]["kind"] == "human" for row in standings)
+
+
+@pytest.mark.parametrize("answers", [{}, {"is_adult": False, "accepts_terms": True}])
+def test_the_arena_is_for_adults_who_accept_the_terms(
+    api: TestClient, answers: dict[str, bool]
+) -> None:
+    assert api.post("/api/v1/arena/players", json=answers).status_code == 422
+
+
 def test_playing_in_the_arena(api: TestClient, container: Container) -> None:
-    joined = api.post("/api/v1/arena/players").json()
-    headers = {"Authorization": f"Bearer {joined['token']}"}
+    headers = join(api)
     for number in range(5):
-        ticket = {"number": f"{number}00000", "origin": "dice"}
-        assert api.post("/api/v1/arena/tickets", json=ticket, headers=headers).status_code == 201
-    sixth = api.post("/api/v1/arena/tickets", json={"number": "999999"}, headers=headers)
+        entry = {"number": f"{number}00000", "origin": "dice"}
+        assert api.post("/api/v1/arena/entries", json=entry, headers=headers).status_code == 201
+    sixth = api.post("/api/v1/arena/entries", json={"number": "999999"}, headers=headers)
     assert sixth.status_code == 409
     profile = api.get("/api/v1/arena/me", headers=headers).json()
-    assert len(profile["tickets"]) == 5
-    assert "full_hand" in profile["achievements"]
+    assert len(profile["entries"]) == 5
+    assert profile["xp"] == 0
     assert api.get("/api/v1/arena/me").status_code == 401
     standings = api.get("/api/v1/arena/standings").json()
     assert {row["player"]["kind"] for row in standings} == {"human", "machine"}
     assert container.arena.settle((NOW + timedelta(days=30)).date()) == 0
+
+
+def test_leaving_the_arena_deletes_everything(api: TestClient) -> None:
+    headers = join(api)
+    api.post("/api/v1/arena/entries", json={"number": "123456"}, headers=headers)
+    before = people(api)
+    assert api.delete("/api/v1/arena/me").status_code == 401
+    assert api.delete("/api/v1/arena/me", headers=headers).status_code == 204
+    assert people(api) == before - 1
+    assert api.get("/api/v1/arena/me", headers=headers).status_code == 401
+
+
+def test_idle_profiles_are_forgotten_and_models_stay(api: TestClient, container: Container) -> None:
+    repository = container.arena_repository
+    headers = join(api)
+    api.post("/api/v1/arena/entries", json={"number": "123456"}, headers=headers)
+    assert repository.remove_people_idle_since(NOW - timedelta(days=1)) == 0
+    assert api.get("/api/v1/arena/me", headers=headers).status_code == 200
+    assert repository.remove_people_idle_since(NOW + timedelta(days=1)) >= 1
+    assert api.get("/api/v1/arena/me", headers=headers).status_code == 401
+    assert {row.player.kind for row in repository.standings(30)} == {PlayerKind.MACHINE}
 
 
 def test_catalogue_and_health(api: TestClient) -> None:

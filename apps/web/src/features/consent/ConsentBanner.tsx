@@ -6,6 +6,7 @@ import { decide, useConsent } from "./store";
 
 export function ConsentBanner() {
   const t = useTranslations("cookies");
+  const privacy = useTranslations("privacy");
   if (useConsent() !== "undecided") return null;
   return (
     <section
@@ -16,6 +17,10 @@ export function ConsentBanner() {
         {t("question")}{" "}
         <Link href="/cookies" className="font-semibold underline underline-offset-4">
           {t("title")}
+        </Link>
+        {", "}
+        <Link href="/privacy" className="font-semibold underline underline-offset-4">
+          {privacy("title")}
         </Link>
       </p>
       <div className="mt-3 flex shrink-0 gap-2 md:mt-0">

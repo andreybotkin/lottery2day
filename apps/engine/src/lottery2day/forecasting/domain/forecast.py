@@ -116,8 +116,8 @@ class Outcome(StrEnum):
 def outcome(target: Prize, picks: Sequence[str], winners: Sequence[str]) -> Outcome:
     """Compare picks with the winning numbers.
 
-    A close call has the right digits in another order, known to Thai players as *tod*. For
-    the first prize it means at least three digits in place.
+    A close call has the right digits in another order. For the first prize it means at
+    least three digits in place.
     """
     if set(picks) & set(winners):
         return Outcome.HIT

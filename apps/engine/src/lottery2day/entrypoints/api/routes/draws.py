@@ -1,4 +1,4 @@
-"""Draw history, statistics and the ticket checker."""
+"""Draw history, statistics and the number checker."""
 
 from datetime import date
 
@@ -10,9 +10,9 @@ from lottery2day.entrypoints.api.schemas import (
     CheckOut,
     DrawOut,
     DrawPage,
+    NumberHistory,
+    SixDigits,
     Statistics,
-    TicketHistory,
-    TicketNumber,
     WinOut,
 )
 from lottery2day.forecasting.domain.randomness import digit_frequencies
@@ -36,11 +36,11 @@ def get_draw(held_on: date, container: ContainerDep) -> DrawOut:
     return DrawOut.of(draw)
 
 
-@router.get("/tickets/{number}/wins")
-def check_ticket(number: TicketNumber, snapshot: SnapshotDep) -> TicketHistory:
+@router.get("/numbers/{number}/wins")
+def check_number(number: SixDigits, snapshot: SnapshotDep) -> NumberHistory:
     """Every past draw in which this number would have won."""
     wins = past_wins(number, snapshot.history)
-    return TicketHistory(
+    return NumberHistory(
         number=number,
         draws_checked=len(snapshot.history),
         wins=[WinOut(held_on=win.held_on, prizes=list(win.prizes)) for win in wins],

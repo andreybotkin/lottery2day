@@ -29,4 +29,4 @@ async function forward(request: Request): Promise<Response> {
   }
 }
 
-export { forward as GET, forward as POST };
+export { forward as DELETE, forward as GET, forward as POST };

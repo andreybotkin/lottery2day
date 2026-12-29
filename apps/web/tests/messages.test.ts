@@ -13,6 +13,9 @@ const flatten = (tree: Tree, prefix = ""): [string, string][] =>
 const placeholders = (message: string) =>
   [...new Set([...message.matchAll(/\{(\w+)[,}]/g)].map((match) => match[1]))].sort();
 
+/** Links and other tags a message contains, such as <privacy>. */
+const tags = (message: string) => [...message.matchAll(/<(\w+)>/g)].map((match) => match[1]).sort();
+
 const english = new Map(flatten(en));
 
 describe.each([["th", th]])("messages in %s", (_, messages) => {
@@ -20,6 +23,12 @@ describe.each([["th", th]])("messages in %s", (_, messages) => {
 
   it("cover the same texts as English", () => {
     expect([...translated.keys()].sort()).toEqual([...english.keys()].sort());
+  });
+
+  it("contain the same links as English", () => {
+    for (const [key, message] of translated) {
+      expect(tags(message), key).toEqual(tags(english.get(key) ?? ""));
+    }
   });
 
   it("use no value that the page does not pass", () => {

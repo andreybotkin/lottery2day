@@ -12,7 +12,8 @@ from datetime import date
 from urllib.request import Request, urlopen
 
 LOCALES = ("en", "th")
-PAGES = ("", "/history", "/play", "/play/tarot", "/arena", "/lab", "/draws", "/world", "/method", "/cookies")
+PAGES = ("", "/history", "/play", "/play/tarot", "/arena", "/lab", "/draws", "/world", "/method", "/cookies",
+         "/privacy", "/terms", "/responsible-play")
 SEALED = ("target_date", "based_on", "picks", "weights", "consensus")
 DISCLAIMERS = {"en": "not a recommendation", "th": "ไม่ใช่คำแนะนำ"}
 

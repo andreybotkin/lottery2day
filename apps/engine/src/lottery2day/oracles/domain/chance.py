@@ -31,7 +31,7 @@ MAJOR_ARCANA = (
 )
 SPREAD = 3
 SIAM_SI_STICKS = 28
-TICKET_DIGITS = 6
+NUMBER_DIGITS = 6
 
 _FACES = 6
 _FAIR_PAIRS = 30
@@ -62,12 +62,12 @@ def consult_siam_si(consensus: DigitDistribution, rng: np.random.Generator) -> R
 
 
 def roll_dice(rng: np.random.Generator) -> Reading:
-    """Two dice per digit and nothing else: every ticket is exactly equally likely."""
+    """Two dice per digit and nothing else: every number is exactly equally likely."""
     steps: list[Step] = []
-    while len(steps) < TICKET_DIGITS:
+    while len(steps) < NUMBER_DIGITS:
         first, second = rng.integers(_FACES, size=2).tolist()
         value = first * _FACES + second
         if value < _FAIR_PAIRS:
             steps.append(Step("dice", (value % 10,), f"{first + 1},{second + 1}"))
-    ticket = "".join(str(step.digits[0]) for step in steps)
-    return Reading(OracleKind.DICE, tuple(steps), ticket)
+    number = "".join(str(step.digits[0]) for step in steps)
+    return Reading(OracleKind.DICE, tuple(steps), number)

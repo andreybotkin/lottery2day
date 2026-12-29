@@ -3,21 +3,21 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { call } from "@/shared/api/client";
-import type { TicketHistory } from "@/shared/api/types";
+import type { NumberHistory } from "@/shared/api/types";
 import { formatDay } from "@/shared/lib/dates";
 
-export function TicketChecker() {
+export function NumberChecker() {
   const t = useTranslations();
   const locale = useLocale();
   const [number, setNumber] = useState("");
-  const [result, setResult] = useState<TicketHistory | null>(null);
+  const [result, setResult] = useState<NumberHistory | null>(null);
   const [failed, setFailed] = useState(false);
 
   const check = async (event: FormEvent) => {
     event.preventDefault();
     setFailed(false);
     try {
-      setResult(await call<TicketHistory>(`/tickets/${number}/wins`));
+      setResult(await call<NumberHistory>(`/numbers/${number}/wins`));
     } catch {
       setResult(null);
       setFailed(true);

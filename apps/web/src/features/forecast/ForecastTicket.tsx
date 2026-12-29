@@ -9,14 +9,14 @@ import { Choice } from "@/shared/ui/Choice";
 import { Digits } from "@/shared/ui/Digits";
 import { Rosette, Waves } from "@/shared/ui/Rosette";
 import { Countdown } from "./Countdown";
-import { DigitOdds } from "./DigitOdds";
+import { DigitWeights } from "./DigitWeights";
 
 const SMALL_PRIZES = ["last2", "last3", "front3"] as const;
 
 type DigitKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 
 /**
- * The sealed forecast, printed as a lottery ticket.
+ * The sealed forecast, printed in the style of a lottery ticket.
  *
  * Laid out for a phone first: the number, the countdown and the smaller prizes fit on one screen.
  */
@@ -28,9 +28,9 @@ export function ForecastTicket({ forecast }: { forecast: Forecast }) {
 
   const picks = forecast.picks[model];
   const [main = "", ...alternatives] = picks?.first ?? [];
-  // Only the main forecast publishes its probabilities, so only it has an engraving of its own.
-  const odds = model === "consensus" ? forecast.consensus.first : undefined;
-  const shownOdds = odds?.[position ?? 0];
+  // Only the main forecast publishes its weights, so only it has an engraving of its own.
+  const weights = model === "consensus" ? forecast.consensus.first : undefined;
+  const shownWeights = weights?.[position ?? 0];
 
   return (
     <article className="ticket max-lg:-mx-4 max-lg:rounded-none lg:grid lg:grid-cols-[1fr_21rem] lg:overflow-hidden">
@@ -50,8 +50,8 @@ export function ForecastTicket({ forecast }: { forecast: Forecast }) {
               const face = (
                 <>
                   <Rosette
-                    key={odds ? "own" : "plain"}
-                    probabilities={odds?.[index]}
+                    key={weights ? "own" : "plain"}
+                    probabilities={weights?.[index]}
                     order={index}
                     className="engraving-press absolute inset-x-0 top-0 aspect-square w-full scale-125"
                   />
@@ -71,7 +71,7 @@ export function ForecastTicket({ forecast }: { forecast: Forecast }) {
               );
               return (
                 <li key={index} className="text-center">
-                  {odds ? (
+                  {weights ? (
                     <button
                       type="button"
                       aria-pressed={index === position}
@@ -89,7 +89,7 @@ export function ForecastTicket({ forecast }: { forecast: Forecast }) {
             })}
           </ol>
 
-          {shownOdds ? (
+          {shownWeights ? (
             <>
               <p
                 className={`text-center text-sm text-soft lg:hidden ${position === null ? "" : "hidden"}`}
@@ -99,7 +99,7 @@ export function ForecastTicket({ forecast }: { forecast: Forecast }) {
               <div
                 className={`mt-3 rounded-xl bg-paper/85 lg:mt-6 lg:p-4 ${position === null ? "max-lg:hidden" : ""}`}
               >
-                <DigitOdds position={(position ?? 0) + 1} probabilities={shownOdds} />
+                <DigitWeights position={(position ?? 0) + 1} weights={shownWeights} />
                 <p className="mt-3 text-sm text-soft">{t("forecast.engraving")}</p>
               </div>
             </>

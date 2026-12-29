@@ -73,7 +73,8 @@ players = Table(
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
 )
 
-tickets = Table(
+# The arena calls them entries. The table keeps its first name, so that a release never needs both.
+entries = Table(
     "tickets",
     metadata,
     Column("id", Integer, primary_key=True, autoincrement=True),
