@@ -363,8 +363,9 @@
   "cookies": {
     "title": "Cookie policy",
     "intro": "What this site keeps on your device, why, and how to say no.",
-    "question": "May we count visits with Google Analytics? It sets cookies and sends data to Google, also in the USA, where data may not be protected as well as under Thai law. The site works the same if you decline.",
-    "accept": "Allow analytics",
+    "question": "Allow Google Analytics cookies? Google also processes this data in the USA, where it may be less protected than under Thai law.",
+    "details": "Details",
+    "accept": "Allow",
     "decline": "Decline",
     "status": {
       "granted": "You allowed analytics.",
