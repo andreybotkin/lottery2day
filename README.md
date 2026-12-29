@@ -1,0 +1,99 @@
+# Lottery2Day
+
+[![CI](https://github.com/andreybotkin/lottery2day/actions/workflows/ci.yaml/badge.svg)](https://github.com/andreybotkin/lottery2day/actions/workflows/ci.yaml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+One sealed forecast for every draw of the Thai government lottery, and an honest record of how
+often it was right. **[lottery2day.com](https://lottery2day.com)**
+
+> [!IMPORTANT]
+> **This is a game, not a recommendation to buy lottery tickets.** We accept no responsibility for
+> any consequences of using it. The project is in no way connected with the lottery or with the
+> organisation that runs it, the Government Lottery Office of Thailand.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp">
+  <img alt="The forecast printed as a lottery ticket, with a countdown to the draw" src="docs/images/home-light.webp">
+</picture>
+
+## What it does
+
+- **Forecasts.** Seven models, one of them a neural network written from scratch, vote on every
+  digit. Their weights change after each draw. The result is published once, sealed with SHA-256 and
+  protected from changes by the database.
+- **Shows hits and misses.** Every draw since 1996 is a mark on a ring. Switch between the main
+  forecast and the models behind it, or replay thirty years in fourteen seconds.
+- **Checks its facts.** 764 draws since 1995, compared between independent sources.
+- **Learns in the background.** A challenger network trains every few hours and replaces the
+  champion only if it is clearly better.
+- **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number. In the
+  arena people and models compete by the same rules.
+- **Speaks** English and Thai.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/history-dark.webp">
+  <img alt="Rings of draws, one per year, with hits highlighted, next to the running score" src="docs/images/history-light.webp">
+</picture>
+
+## Does it work?
+
+As software, yes. As a way to win, no. In a blind simulation of 741 draws the main forecast hit the
+last two digits 31 times, and blind guessing would be expected to hit them 37 times. No model beats
+chance reliably, and the site says so next to every score. What the project does show is how to
+measure a forecast fairly: forecast first, look at the result, then learn, and always compare with
+chance.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  browser([Browser]) --> web[Web<br/>Next.js 16, React 19]
+  web --> api[Engine API<br/>FastAPI]
+  api --> db[(PostgreSQL)]
+  worker[Engine worker<br/>NumPy] --> db
+  sources([Three result sources]) --> worker
+```
+
+The engine is a modular monolith in Python 3.14 with five bounded contexts: `draws`, `forecasting`,
+`oracles`, `arena` and `catalog`. Import Linter keeps the domain free of frameworks and the
+dependencies pointing one way. The TypeScript types of the web application are generated from the
+API schema.
+
+| Read | To learn |
+|---|---|
+| [Architecture](docs/architecture.md) | how the parts work together |
+| [Decisions](docs/adr/README.md) | why it is built this way |
+| [Dataset](data/thai-glo/README.md) | where the draws come from and how sure we are of them |
+| [Adding a lottery](docs/adding-a-lottery.md) | how to bring in one of the next twenty |
+| [Deployment](deploy/README.md) | how it runs on Kubernetes |
+
+## Run it
+
+With Docker:
+
+```bash
+make up      # http://localhost:3000
+```
+
+For development you need [uv](https://docs.astral.sh/uv/), Node.js 24 and pnpm:
+
+```bash
+make install
+make check   # everything that CI checks
+```
+
+## Take part
+
+Work is organised in [epics](https://github.com/andreybotkin/lottery2day/issues?q=label%3Aepic) with
+small tasks inside. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and report vulnerabilities as
+described in [SECURITY.md](SECURITY.md).
+
+## Credits
+
+- Tarot cards by Pamela Colman Smith, 1909, through
+  [tarot-json](https://github.com/metabismuth/tarot-json).
+- Typefaces: [Chonburi](https://fonts.google.com/specimen/Chonburi) by Cadson Demak and
+  [IBM Plex](https://www.ibm.com/plex/), both under the SIL Open Font License.
+- Thai networks from the public statistics of [APNIC](https://www.apnic.net/).
+
+The code is available under the [MIT License](LICENSE).
