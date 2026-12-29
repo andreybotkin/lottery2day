@@ -72,13 +72,18 @@ def search_engines_find_every_draw(site: Site) -> str:
 
 def assistants_are_served(site: Site) -> str:
     assert "not a recommendation" in site.text("/llms.txt"), "llms.txt has no disclaimer"
-    question = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                "params": {"name": "get_forecast", "arguments": {}}}
-    accept = "application/json, text/event-stream"
-    reply = site.text("/mcp", json.dumps(question).encode(),
-                      **{"Content-Type": "application/json", "Accept": accept})
+
+    def call(tool: str, **arguments: str) -> str:
+        question = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                    "params": {"name": tool, "arguments": arguments}}
+        accept = "application/json, text/event-stream"
+        return site.text("/mcp", json.dumps(question).encode(),
+                         **{"Content-Type": "application/json", "Accept": accept})
+
+    reply = call("get_forecast")
     assert site.api("/forecasts/current")["seal"] in reply, "the tool gave another forecast"
     assert "not a recommendation" in reply, "the tool gave no disclaimer"
+    assert "meaning" in call("play_game", game="tarot"), "the cards have no meaning"
     return "llms.txt and MCP"
 
 

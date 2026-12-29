@@ -16,7 +16,15 @@ export const engineUrl = () => process.env.ENGINE_URL ?? "http://localhost:8000"
 
 /** Reads from the engine. The engine caches, so every page shows current data. */
 async function get<T>(path: string): Promise<T> {
+  const found = await find<T>(path);
+  if (found === null) throw new Error(`The engine has nothing at ${path}`);
+  return found;
+}
+
+/** Like `get`, for things that may not exist. */
+async function find<T>(path: string): Promise<T | null> {
   const response = await fetch(`${engineUrl()}/api/v1${path}`, { cache: "no-store" });
+  if (response.status === 404) return null;
   if (!response.ok) throw new Error(`The engine answered ${response.status} to ${path}`);
   return response.json() as Promise<T>;
 }
@@ -27,7 +35,8 @@ export const getDraws = (limit: number, offset = 0) =>
 export const getDraw = (heldOn: string) => get<Draw>(`/draws/${heldOn}`);
 /** The day of every draw, newest first. */
 export const getDrawDates = cache(() => get<string[]>("/draw-dates"));
-export const getSealedForecast = (draw: string) => get<Forecast>(`/forecasts/${draw}`);
+/** The first draws of the archive have no forecast. */
+export const findSealedForecast = (draw: string) => find<Forecast>(`/forecasts/${draw}`);
 export const getHistory = (model: Model, target: Target) =>
   get<ModelHistory>(`/models/${model}/history/${target}`);
 export const getBoard = (target: Target) => get<ModelBoard>(`/models/${target}`);

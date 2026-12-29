@@ -7,6 +7,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from enum import StrEnum
+from fractions import Fraction
 from typing import Any
 
 from lottery2day.draws.domain.model import Draw, Prize
@@ -135,7 +136,8 @@ def digits_in_place(pick: str, winner: str) -> int:
 
 def chance_of_hit(target: Prize, picks: int, winners: int) -> float:
     """Probability that blind guessing with as many different picks hits at least once."""
-    return float(1.0 - (1.0 - picks / DIGITS ** positions(target)) ** winners)
+    miss = 1 - Fraction(picks, DIGITS ** positions(target))
+    return float(1 - miss**winners)
 
 
 @dataclass(frozen=True, slots=True)

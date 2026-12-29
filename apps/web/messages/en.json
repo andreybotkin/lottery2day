@@ -367,8 +367,8 @@
     "verifyBody": "This command downloads the current forecast, computes its seal and compares it with the published one.",
     "code": "Read the source code",
     "ai": "Ask with an AI assistant",
-    "aiBody": "Assistants that support the Model Context Protocol, such as Claude or ChatGPT, can read our results, forecasts and statistics. Add this address as a connector. It needs no account and no key.",
-    "aiRules": "The connector only reads public data. It tells every assistant that this is a game and that no forecast changes your chances. Do not give an assistant your birthday or ticket number for this: nothing here needs it."
+    "aiBody": "Assistants that support the Model Context Protocol, such as Claude or ChatGPT, can read our results, forecasts and statistics, draw tarot cards, a Siam Si stick or dice for you, and tell you what they mean. Add this address as a connector. It needs no account and no key.",
+    "aiRules": "The connector keeps nothing. It tells every assistant that this is a game and that no forecast changes your chances. It never asks for your birthday, your dreams or your ticket number. For the birthday and dream games the assistant gets our rules and works your number out itself, so what you tell it stays between you and the assistant."
   },
   "home": {
     "playTitle": "Make your own number",

@@ -20,14 +20,18 @@ instead of a search engine. Assistants could not read the API, because `robots.t
   raw data stays out of search results.
 - **`/llms.txt`** gives assistants an overview with the latest result. Google ignores such files. Other
   tools read them, and it costs one small route.
-- **`/mcp`** is a Model Context Protocol server with four tools that only read. It keeps no session,
-  needs no key and asks nothing about the visitor. Every answer carries the rules: a game, random
+- **`/mcp`** is a Model Context Protocol server with six tools that change nothing. It keeps no
+  session, needs no key and asks nothing about the visitor. Four tools read our data. `play_game` draws
+  tarot cards, a Siam Si stick or dice, and `get_game_rules` explains all six games. Every answer carries the rules: a game, random
   draws, 20 and over, not connected with the lottery.
 
 ## Consequences
 
 - This narrows [0015](0015-visitors-data-stays-in-the-browser.md): `/mcp` accepts `POST`, because the
-  protocol asks for it. Its tools take a date, a model, a prize or a limit, never a ticket or birthday.
+  protocol asks for it. Its tools take a date, a model, a prize, a limit, a game or a language,
+  never a ticket or birthday.
+- The dream, birthday and lucky number games need an answer from the visitor. An assistant gets their
+  rules and tables and works the number out in its own conversation, so the answer never reaches us.
 - There is no tool that checks a number, although it would be easy. It would send the number to us.
 - A new page needs an entry under `seo` in both languages. The types enforce it.
 - WebMCP, where the page itself offers tools to the browser, is still an experiment. We wait.

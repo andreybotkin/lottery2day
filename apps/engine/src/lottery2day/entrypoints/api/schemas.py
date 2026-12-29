@@ -1,6 +1,7 @@
 """Response and request bodies of the public API."""
 
 from datetime import date, datetime
+from math import fsum
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict
@@ -121,7 +122,7 @@ class Tally(Schema):
             draws=len(entries),
             hits=sum(entry.outcome is Outcome.HIT for entry in entries),
             close=sum(entry.outcome is Outcome.CLOSE for entry in entries),
-            expected_hits=sum(entry.chance for entry in entries),
+            expected_hits=fsum(entry.chance for entry in entries),
         )
 
 

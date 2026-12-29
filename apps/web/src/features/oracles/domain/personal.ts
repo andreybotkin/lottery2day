@@ -6,7 +6,7 @@ import { digitalRoot, NUMBER_DIGITS, readSigns, type Reading, type Step } from "
 export const MAX_DREAMS = 3;
 
 /** In Thai astrology every weekday, here from Sunday on, has a planet with a number of its own. */
-const PLANETS = [
+export const PLANETS = [
   { day: "sunday", planet: "sun", number: 1 },
   { day: "monday", planet: "moon", number: 2 },
   { day: "tuesday", planet: "mars", number: 3 },

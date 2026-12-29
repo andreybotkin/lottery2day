@@ -154,7 +154,7 @@ def test_outcomes(target: Prize, picks: list[str], winners: list[str], expected:
 
 
 def test_chance_of_hit() -> None:
-    assert chance_of_hit(Prize.LAST2, picks=5, winners=1) == pytest.approx(0.05)
+    assert chance_of_hit(Prize.LAST2, picks=5, winners=1) == 0.05
     assert chance_of_hit(Prize.LAST3, picks=5, winners=2) == pytest.approx(1 - 0.995**2)
 
 

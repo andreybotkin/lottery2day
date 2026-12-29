@@ -83,7 +83,7 @@ def test_model_history_and_comparison(api: TestClient) -> None:
     history = api.get("/api/v1/models/hot/history/last2").json()
     assert history["simulated"]["draws"] == len(history["entries"]) == 36
     assert history["live"]["draws"] == 0
-    assert history["simulated"]["expected_hits"] == pytest.approx(1.8)
+    assert history["simulated"]["expected_hits"] == 1.8
     board = api.get("/api/v1/models/last2").json()
     assert len(board["models"]) == 8
     assert len(board["weights"]) == 37

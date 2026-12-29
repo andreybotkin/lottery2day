@@ -1,19 +1,28 @@
 import "server-only";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { chance } from "@/features/oracles/domain/random";
+import { ORACLES } from "@/features/oracles/domain/reading";
+import { routing } from "@/shared/i18n/routing";
 import {
+  findSealedForecast,
   getDraw,
   getDrawDates,
   getDraws,
   getForecast,
   getHistory,
-  getSealedForecast,
   getStatistics,
 } from "@/shared/api/server";
 import { MODELS, TARGETS } from "@/shared/api/types";
+import { noDrawOn, noForecastFor, notYetForecast, type Calendar } from "./absence";
+import { DRAWN_GAMES, explainGame, playGame, type Outlook } from "./games";
 import { RULES } from "./rules";
 
 const day = z.iso.date().describe("The day of a draw as YYYY-MM-DD");
+const language = z
+  .enum(routing.locales)
+  .default(routing.defaultLocale)
+  .describe("Language of the texts: English or Thai");
 const annotations = { readOnlyHint: true, idempotentHint: true, openWorldHint: false };
 
 /** The rules travel with every answer, because an assistant may quote it without its context. */
@@ -25,7 +34,19 @@ const mistake = (text: string) => ({
   isError: true,
 });
 
-/** Public data for AI assistants. Every tool only reads, and none asks about the visitor. */
+async function getCalendar(): Promise<Calendar> {
+  const [dates, { target_date: next }] = await Promise.all([getDrawDates(), getForecast()]);
+  return { dates, next };
+}
+
+async function getOutlook(): Promise<Outlook | null> {
+  const { target_date: draw, picks } = await getForecast();
+  const number = picks.consensus?.first?.[0];
+  return number ? { draw, number } : null;
+}
+const NO_OUTLOOK = "The forecast for the next draw is not ready yet. Try again later.";
+
+/** Public data and games for AI assistants. Every tool only reads, and none asks about the visitor. */
 export function createAssistantServer(): McpServer {
   const server = new McpServer(
     { name: "lottery2day", title: "Lottery2Day", version: "1.0.0" },
@@ -42,10 +63,16 @@ export function createAssistantServer(): McpServer {
       annotations,
     },
     async ({ draw }) => {
-      if (draw && draw !== (await getForecast()).target_date) {
-        if (!(await getDrawDates()).includes(draw)) return mistake(`There was no draw on ${draw}.`);
+      const calendar = await getCalendar();
+      if (draw && draw !== calendar.next && !calendar.dates.includes(draw)) {
+        const isAhead = draw > (calendar.dates[0] ?? "");
+        return mistake(isAhead ? notYetForecast(draw, calendar) : noDrawOn(draw, calendar));
       }
-      const forecast = await (draw ? getSealedForecast(draw) : getForecast());
+      const forecast = await (draw ? findSealedForecast(draw) : getForecast());
+      if (!forecast) {
+        const { entries } = await getHistory("consensus", "last2");
+        return mistake(noForecastFor(draw!, entries[0]?.held_on));
+      }
       const { target_date, based_on, origin, published_at, seal, picks } = forecast;
       return answer({ target_date, based_on, origin, published_at, seal, picks });
     },
@@ -65,10 +92,10 @@ export function createAssistantServer(): McpServer {
     },
     async ({ draw, limit }) => {
       if (!draw) return answer({ ...(await getDraws(limit)) });
-      const dates = await getDrawDates();
-      if (dates.includes(draw)) return answer({ items: [await getDraw(draw)] });
-      const before = dates.find((date) => date < draw);
-      return mistake(`There was no draw on ${draw}. The draw before it was on ${before ?? "–"}.`);
+      const calendar = await getCalendar();
+      return calendar.dates.includes(draw)
+        ? answer({ items: [await getDraw(draw)] })
+        : mistake(noDrawOn(draw, calendar));
     },
   );
 
@@ -100,6 +127,38 @@ export function createAssistantServer(): McpServer {
       annotations,
     },
     async () => answer({ ...(await getStatistics()) }),
+  );
+
+  server.registerTool(
+    "play_game",
+    {
+      title: "Play a game of chance",
+      description:
+        "Draws at random and returns a six-digit number, where each part of it comes from and what it means. tarot: three cards for past, present and future with their meanings. siam_si: one of 28 fortune sticks from the temple cup with its fortune. dice: twelve dice. Each call is a new draw, and nothing is kept. For the dream, birthday and lucky number games use get_game_rules.",
+      inputSchema: z.object({ game: z.enum(DRAWN_GAMES), language }),
+      annotations: { ...annotations, idempotentHint: false },
+    },
+    async ({ game, language }) => {
+      const outlook = await getOutlook();
+      return outlook
+        ? answer(await playGame(game, language, outlook, chance))
+        : mistake(NO_OUTLOOK);
+    },
+  );
+
+  server.registerTool(
+    "get_game_rules",
+    {
+      title: "Rules of a game",
+      description:
+        "How one of the six games makes its number, with the tables it needs, such as the dream book with the digits of every dream or the planets of the weekdays, and a worked example. For dream, birthday and lucky_number work the number out yourself from this. There is no tool that takes what the person dreamed or when they were born.",
+      inputSchema: z.object({ game: z.enum(ORACLES), language }),
+      annotations,
+    },
+    async ({ game, language }) => {
+      const outlook = await getOutlook();
+      return outlook ? answer(await explainGame(game, language, outlook)) : mistake(NO_OUTLOOK);
+    },
   );
 
   return server;

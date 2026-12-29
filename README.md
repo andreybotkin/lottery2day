@@ -30,7 +30,7 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
   new exam. Real draws are never used for training.
 - **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number.
 - **Talks to AI assistants.** Add `https://lottery2day.com/mcp` as a connector and ask about results,
-  forecasts and statistics. It only reads, and needs no key.
+  forecasts and statistics, or have it draw tarot cards, a Siam Si stick or dice. It needs no key.
 - **Keeps nothing about visitors.** No accounts, no points, and nothing about you in the database.
 - **Speaks** English and Thai, and is designed for a phone first.
 
