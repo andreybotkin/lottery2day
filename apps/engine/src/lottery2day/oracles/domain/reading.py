@@ -1,6 +1,8 @@
 """A reading: how an oracle got from the visitor's input to a six-digit ticket."""
 
 import hashlib
+import math
+from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -37,7 +39,8 @@ class Reading:
 
 
 _PULL = 1.1
-"""How strongly one mention of a digit pulls the ticket towards it."""
+"""How strongly the first mention of a digit pulls the ticket towards it. Repeats add less and less,
+so that three signs with the same digit do not lead to six equal ones."""
 
 
 def read_signs(
@@ -48,10 +51,8 @@ def read_signs(
 ) -> Reading:
     """Blend the digits of the signs with the consensus forecast and draw a ticket."""
     signs = tuple(steps)
-    affinity: dict[int, float] = {}
-    for sign in signs:
-        for digit in sign.digits:
-            affinity[digit] = affinity.get(digit, 0.0) + _PULL
+    mentions = Counter(digit for sign in signs for digit in sign.digits)
+    affinity = {digit: _PULL * math.sqrt(count) for digit, count in mentions.items()}
     return Reading(kind, signs, consensus.tilted(affinity).sample(rng))
 
 

@@ -11,6 +11,7 @@ from lottery2day.oracles.domain.personal import (
     consult_dream,
     consult_lucky_number,
 )
+from lottery2day.oracles.domain.reading import OracleKind, Step, read_signs
 from lottery2day.shared.errors import DomainError
 
 UNIFORM = DigitDistribution.uniform(6)
@@ -64,3 +65,12 @@ def test_dice_give_every_digit_the_same_chance() -> None:
     counts = Counter("".join(roll_dice(rng).ticket for _ in range(5000)))
     assert all(count == pytest.approx(3000, rel=0.08) for count in counts.values())
     assert len(counts) == 10
+
+
+def test_repeated_signs_do_not_fill_the_whole_ticket() -> None:
+    signs = [Step("same", (1,))] * 3
+    rng = np.random.default_rng(7)
+    tickets = [read_signs(OracleKind.TAROT, signs, UNIFORM, rng).ticket for _ in range(2000)]
+    ones = sum(ticket.count("1") for ticket in tickets) / (6 * len(tickets))
+    assert 0.3 < ones < 0.5
+    assert sum(ticket == "111111" for ticket in tickets) / len(tickets) < 0.02
