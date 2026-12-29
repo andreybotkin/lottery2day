@@ -2,7 +2,7 @@
 
 import heapq
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from operator import itemgetter
 from typing import Self
@@ -77,14 +77,6 @@ class DigitDistribution:
             )
             best = heapq.nlargest(count, extended, key=itemgetter(1))
         return [(number, self.probability(number)) for number, _ in best]
-
-    def tilted(self, affinity: Mapping[int, float]) -> Self:
-        """Favour some digits: each unit of affinity multiplies their odds by *e*."""
-        factors = np.exp([affinity.get(digit, 0.0) for digit in range(DIGITS)])
-        return type(self).from_scores(self.probabilities * factors)
-
-    def sample(self, rng: np.random.Generator) -> str:
-        return "".join(str(rng.choice(DIGITS, p=row)) for row in self.probabilities)
 
     def _digit_probabilities(self, number: str) -> Matrix:
         if len(number) != self.positions:

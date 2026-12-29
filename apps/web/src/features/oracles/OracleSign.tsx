@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { OracleKind } from "@/shared/api/types";
+import { LEANS } from "./cup";
 import { Die } from "./Die";
 
 /** A small object that stands for an oracle on the overview. */
@@ -39,16 +40,10 @@ export function OracleSign({ kind }: { kind: OracleKind }) {
   }
 }
 
-const STICKS = [-16, -9, -3, 4, 10, 17];
-
-export function SiamSiCup({ shaking = false }: { shaking?: boolean }) {
+function SiamSiCup() {
   return (
-    <svg
-      viewBox="0 0 120 130"
-      aria-hidden
-      className={`h-28 origin-bottom ${shaking ? "shake" : ""}`}
-    >
-      {STICKS.map((angle, index) => (
+    <svg viewBox="0 0 120 130" aria-hidden className="h-28">
+      {LEANS.map((angle, index) => (
         <g key={angle} transform={`rotate(${angle} 60 120)`}>
           <rect
             x={57}
@@ -61,9 +56,18 @@ export function SiamSiCup({ shaking = false }: { shaking?: boolean }) {
           <rect x={57} y={6 + (index % 3) * 9} width={6} height={12} rx={2} className="fill-day" />
         </g>
       ))}
+      <CupBody />
+    </svg>
+  );
+}
+
+/** The cup without its sticks, 120 wide and standing at 128. */
+export function CupBody() {
+  return (
+    <>
       <path d="M28 58h64l-7 66a5 5 0 0 1-5 4H40a5 5 0 0 1-5-4z" className="fill-day" />
       <path d="M31 72h58M34 112h52" className="stroke-on-day" strokeWidth={3} />
-    </svg>
+    </>
   );
 }
 

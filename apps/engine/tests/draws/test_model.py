@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from lottery2day.draws.domain.model import InvalidDrawError, Prize, PrizeSheet, prizes_won
+from lottery2day.draws.domain.model import InvalidDrawError, Prize, PrizeSheet
 
 
 def test_numbers_are_sorted_so_that_order_carries_no_meaning() -> None:
@@ -19,21 +19,3 @@ def test_completeness_follows_the_rules_of_the_day() -> None:
     sheet = PrizeSheet({Prize.LAST3: ("111", "222", "333", "444")})
     assert sheet.complete_for(Prize.LAST3, date(2015, 8, 16))
     assert not sheet.complete_for(Prize.LAST3, date(2015, 9, 1))
-
-
-def test_a_ticket_can_win_several_prizes() -> None:
-    sheet = PrizeSheet(
-        {
-            Prize.FIRST: ("605203",),
-            Prize.LAST2: ("03",),
-            Prize.LAST3: ("203", "999"),
-            Prize.FRONT3: ("605", "111"),
-        }
-    )
-    assert set(prizes_won("605203", sheet)) == {
-        Prize.FIRST,
-        Prize.FRONT3,
-        Prize.LAST3,
-        Prize.LAST2,
-    }
-    assert prizes_won("000000", sheet) == ()

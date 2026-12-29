@@ -8,15 +8,20 @@ import { formatDay } from "@/shared/lib/dates";
 import { Digits } from "@/shared/ui/Digits";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
 import type messages from "../../../messages/en.json";
-import { SiamSiCup } from "./OracleSign";
 import { ReadingSteps } from "./ReadingSteps";
+import { SiamSiScene } from "./SiamSiScene";
 import { TarotCards } from "./TarotCards";
 import { useShake } from "./useShake";
 
 const MAX_DREAMS = 3;
-const SUSPENSE_MS = 900;
+/** How long a stick of Siam Si is in the air. Its number shows once it lies on the floor. */
+const FALL_MS = 1000;
 /** How long the cards turn and the dice roll before the result deserves attention. */
-const REVEAL_MS: Partial<Record<OracleKind, number>> = { tarot: 2200, dice: 1600 };
+const REVEAL_MS: Partial<Record<OracleKind, number>> = {
+  tarot: 2200,
+  dice: 1600,
+  siam_si: 1200,
+};
 
 interface OracleTableProps {
   kind: OracleKind;
@@ -61,26 +66,31 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
     }
   };
 
-  const shake = useShake(kind === "siam_si", () => {
+  const { armed, motion, arm, disarm } = useShake(kind === "siam_si");
+  const [cup, setCup] = useState({ round: 0, shakesItself: false });
+
+  const startCup = async () => {
+    setStatus("asking");
+    if (armed) {
+      disarm();
+      setCup({ ...cup, shakesItself: true });
+      return;
+    }
+    setReading(null);
+    const ready = await arm();
+    setCup({ round: cup.round + 1, shakesItself: !ready });
+    if (ready) setStatus("idle");
+  };
+  const takeStick = () => {
+    disarm();
     navigator.vibrate?.(80);
-    void draw({ kind: "siam_si" });
-  });
+    void draw({ kind: "siam_si" }, FALL_MS);
+  };
 
   const ask = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const body = question(kind, new FormData(event.currentTarget), dreams);
-    if (kind !== "siam_si") return draw(body);
-    if (shake.armed) {
-      shake.disarm();
-    } else {
-      setStatus("asking");
-      if (await shake.arm()) {
-        setReading(null);
-        setStatus("idle");
-        return;
-      }
-    }
-    return draw(body, SUSPENSE_MS);
+    if (kind === "siam_si") return startCup();
+    return draw(question(kind, new FormData(event.currentTarget), dreams));
   };
 
   const copy = async (number: string) => {
@@ -150,22 +160,26 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
           <TarotCards key={reading?.number ?? "closed"} steps={reading?.steps} />
         )}
         {kind === "dice" && reading && <ReadingSteps reading={reading} />}
-        {kind === "siam_si" && <SiamSiCup shaking={status === "asking" || shake.moving} />}
+        {kind === "siam_si" && (
+          <SiamSiScene
+            key={cup.round}
+            shakenBy={cup.shakesItself ? "itself" : armed ? "phone" : "nobody"}
+            motion={motion}
+            number={reading?.steps[0]?.detail}
+            onFall={takeStick}
+          />
+        )}
         <p role="status" className="font-display text-2xl empty:hidden">
-          {shake.armed && t("play.siam_si.shake")}
+          {armed && t("play.siam_si.shake")}
         </p>
 
         <p className="max-w-[60ch] text-soft">{t(`play.${kind}.help`)}</p>
         <button
           type="submit"
-          className={`${shake.armed ? "button-quiet" : "button-primary"} max-lg:w-full`}
+          className={`${armed ? "button-quiet" : "button-primary"} max-lg:w-full`}
           disabled={status === "asking" || (kind === "dream" && dreams.length === 0)}
         >
-          {shake.armed
-            ? t("play.siam_si.without")
-            : reading && hasOwnButton
-              ? t("play.again")
-              : button}
+          {armed ? t("play.siam_si.without") : reading && hasOwnButton ? t("play.again") : button}
         </button>
         {status === "failed" && <p role="alert">{t("play.failed")}</p>}
       </form>

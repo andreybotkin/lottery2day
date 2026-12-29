@@ -1,5 +1,5 @@
-import { useEffect, useEffectEvent, useState } from "react";
-import { createShakeMeter, STROKES_TO_FALL, type Vector } from "./shake";
+import { useEffect, useRef, useState } from "react";
+import { createShakeMeter, REST, type Vector } from "./shake";
 
 const SENSOR_TIMEOUT_MS = 500;
 
@@ -41,16 +41,11 @@ async function isAllowed(): Promise<boolean> {
   }
 }
 
-/** Waits for the visitor to shake the phone. Where that is impossible, it never gets armed. */
-export function useShake(enabled: boolean, onShaken: () => void) {
+/** Follows the motion of the phone while armed. Where that is impossible, it never gets armed. */
+export function useShake(enabled: boolean) {
   const [armed, setArmed] = useState(false);
-  const [moving, setMoving] = useState(false);
-
-  const finish = useEffectEvent(() => {
-    setArmed(false);
-    setMoving(false);
-    onShaken();
-  });
+  // Readings come sixty times a second, too often for a state.
+  const motion = useRef(REST);
 
   useEffect(() => {
     if (!enabled || !isHandheld() || guard()) return;
@@ -68,15 +63,13 @@ export function useShake(enabled: boolean, onShaken: () => void) {
     const measure = createShakeMeter();
     const listen = (event: DeviceMotionEvent) => {
       const reading = readingOf(event);
-      if (!reading) return;
-      const strokes = measure(reading, event.timeStamp);
-      setMoving(strokes > 1);
-      if (strokes < STROKES_TO_FALL) return;
-      window.removeEventListener("devicemotion", listen);
-      finish();
+      if (reading) motion.current = measure(reading, event.timeStamp);
     };
     window.addEventListener("devicemotion", listen);
-    return () => window.removeEventListener("devicemotion", listen);
+    return () => {
+      window.removeEventListener("devicemotion", listen);
+      motion.current = REST;
+    };
   }, [armed]);
 
   /** Call it from a tap. Tells whether the phone can be shaken now. */
@@ -85,10 +78,7 @@ export function useShake(enabled: boolean, onShaken: () => void) {
     setArmed(ready);
     return ready;
   };
-  const disarm = () => {
-    setArmed(false);
-    setMoving(false);
-  };
+  const disarm = () => setArmed(false);
 
-  return { armed, moving, arm, disarm };
+  return { armed, motion, arm, disarm };
 }

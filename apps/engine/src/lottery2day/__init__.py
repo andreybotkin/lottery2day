@@ -1,1 +1,1 @@
-"""Lottery2Day: draw history, consensus forecasting and oracles."""
+"""Lottery2Day: draw history and consensus forecasting."""

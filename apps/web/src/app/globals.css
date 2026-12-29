@@ -238,17 +238,6 @@
       opacity: 0;
     }
   }
-  .shake {
-    animation: shake 0.22s linear infinite;
-  }
-  @keyframes shake {
-    25% {
-      transform: rotate(-7deg) translateY(-4px);
-    }
-    75% {
-      transform: rotate(7deg) translateY(3px);
-    }
-  }
 }
 
 /* A die in three dimensions. --x and --y turn the rolled face to the viewer. */

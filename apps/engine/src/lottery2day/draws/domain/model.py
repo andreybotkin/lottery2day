@@ -103,11 +103,3 @@ class Draw:
     @property
     def last2(self) -> str:
         return self.sheet[Prize.LAST2][0]
-
-
-def prizes_won(ticket: str, sheet: PrizeSheet) -> tuple[Prize, ...]:
-    """Every prize a six-digit ticket wins in a draw."""
-    if len(ticket) != NUMBER_LENGTH[Prize.FIRST] or not (ticket.isascii() and ticket.isdigit()):
-        raise InvalidDrawError("A ticket has exactly six digits")
-    part = {Prize.FRONT3: ticket[:3], Prize.LAST3: ticket[-3:], Prize.LAST2: ticket[-2:]}
-    return tuple(prize for prize in Prize if part.get(prize, ticket) in sheet[prize])

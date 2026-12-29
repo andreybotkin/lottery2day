@@ -12,9 +12,7 @@ from lottery2day.forecasting.domain.forecast import Forecast, HistoryEntry, Orig
 from lottery2day.forecasting.domain.neural.school import Verdict
 from lottery2day.forecasting.domain.ports import TrainingRun
 from lottery2day.forecasting.domain.randomness import Check, CheckResult
-from lottery2day.oracles.domain.reading import OracleKind, Reading
 
-type SixDigits = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
 type ModelName = Literal["consensus"] | ExpertName
 type Target = Literal[Prize.FIRST, Prize.FRONT3, Prize.LAST3, Prize.LAST2]
 
@@ -46,15 +44,16 @@ class DrawPage(Schema):
     items: list[DrawOut]
 
 
-class WinOut(Schema):
+class WinningNumbers(Schema):
     held_on: date
-    prizes: list[Prize]
+    prizes: dict[Prize, list[str]]
 
-
-class NumberHistory(Schema):
-    number: str
-    draws_checked: int
-    wins: list[WinOut]
+    @classmethod
+    def of(cls, draw: Draw) -> Self:
+        return cls(
+            held_on=draw.held_on,
+            prizes={prize: list(numbers) for prize, numbers in draw.sheet.items()},
+        )
 
 
 class CheckOut(Schema):
@@ -206,58 +205,3 @@ class TrainingLog(Schema):
     total: int
     champion: TrainingRunOut | None
     recent: list[TrainingRunOut]
-
-
-class LuckyNumberQuestion(Schema):
-    kind: Literal[OracleKind.LUCKY_NUMBER]
-    number: Annotated[int, Field(ge=0, le=999_999)]
-
-
-class BirthdayQuestion(Schema):
-    kind: Literal[OracleKind.BIRTHDAY]
-    born_on: Annotated[date, Field(ge=date(1900, 1, 1))]
-
-
-class DreamQuestion(Schema):
-    kind: Literal[OracleKind.DREAM]
-    symbols: Annotated[list[str], Field(min_length=1, max_length=3)]
-
-
-class ChanceQuestion(Schema):
-    kind: Literal[OracleKind.TAROT, OracleKind.DICE, OracleKind.SIAM_SI]
-
-
-type OracleQuestion = Annotated[
-    LuckyNumberQuestion | BirthdayQuestion | DreamQuestion | ChanceQuestion,
-    Field(discriminator="kind"),
-]
-
-
-class StepOut(Schema):
-    symbol: str
-    digits: list[int]
-    detail: str
-
-
-class ReadingOut(Schema):
-    kind: OracleKind
-    target_date: date
-    steps: list[StepOut]
-    number: str
-
-    @classmethod
-    def of(cls, reading: Reading, target_date: date) -> Self:
-        return cls(
-            kind=reading.kind,
-            target_date=target_date,
-            steps=[
-                StepOut(symbol=step.symbol, digits=list(step.digits), detail=step.detail)
-                for step in reading.steps
-            ],
-            number=reading.number,
-        )
-
-
-class DreamSymbol(Schema):
-    symbol: str
-    digits: list[int]

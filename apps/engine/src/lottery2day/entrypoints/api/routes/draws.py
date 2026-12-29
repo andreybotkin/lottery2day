@@ -1,19 +1,16 @@
-"""Draw history, statistics and the number checker."""
+"""Draw history, winning numbers and statistics."""
 
 from datetime import date
 
 from fastapi import APIRouter
 
-from lottery2day.draws.application.queries import past_wins
 from lottery2day.entrypoints.api.dependencies import ContainerDep, Limit, Offset, SnapshotDep
 from lottery2day.entrypoints.api.schemas import (
     CheckOut,
     DrawOut,
     DrawPage,
-    NumberHistory,
-    SixDigits,
     Statistics,
-    WinOut,
+    WinningNumbers,
 )
 from lottery2day.forecasting.domain.randomness import digit_frequencies
 from lottery2day.forecasting.domain.targets import TARGETS
@@ -36,15 +33,10 @@ def get_draw(held_on: date, container: ContainerDep) -> DrawOut:
     return DrawOut.of(draw)
 
 
-@router.get("/numbers/{number}/wins")
-def check_number(number: SixDigits, snapshot: SnapshotDep) -> NumberHistory:
-    """Every past draw in which this number would have won."""
-    wins = past_wins(number, snapshot.history)
-    return NumberHistory(
-        number=number,
-        draws_checked=len(snapshot.history),
-        wins=[WinOut(held_on=win.held_on, prizes=list(win.prizes)) for win in wins],
-    )
+@router.get("/winning-numbers")
+def list_winning_numbers(snapshot: SnapshotDep) -> list[WinningNumbers]:
+    """All winning numbers, newest first, so that a number can be checked without sending it."""
+    return [WinningNumbers.of(draw) for draw in reversed(snapshot.history)]
 
 
 @router.get("/statistics")

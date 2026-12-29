@@ -36,7 +36,10 @@ def main(arguments: Sequence[str] | None = None) -> None:
     match options.command:
         case "api":
             app = create_app(Container(settings))
-            uvicorn.run(app, host=options.host, port=options.port, log_config=None)
+            # The ingress already logs every request once, and that is enough.
+            uvicorn.run(
+                app, host=options.host, port=options.port, log_config=None, access_log=False
+            )
         case "worker":
             Worker(Container(settings)).run()
         case "dataset":

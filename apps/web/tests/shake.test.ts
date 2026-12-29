@@ -1,40 +1,85 @@
 import { describe, expect, it } from "vitest";
-import { createShakeMeter, STROKES_TO_FALL, type Vector } from "@/features/oracles/shake";
+import { createCup, SCENE, STICK } from "@/features/oracles/cup";
+import { createShakeMeter, REST, type Vector } from "@/features/oracles/shake";
 
 const GRAVITY = 9.8;
 
-/** Feeds readings to a new meter and returns the highest count it reached. */
-function peak(seconds: number, force: (second: number) => Vector, rate = 60) {
-  const measure = createShakeMeter();
-  let highest = 0;
-  for (let index = 0; index < seconds * rate; index++) {
-    const [x, y, z] = force(index / rate);
-    highest = Math.max(highest, measure([x, y, z + GRAVITY], (index / rate) * 1000));
-  }
-  return highest;
+/** Numbers that look random but repeat for the same seed. */
+function randomFrom(seed: number) {
+  let state = seed;
+  return () => (state = (state * 16807) % 2147483647) / 2147483647;
 }
 
-const swing = (strength: number, hertz: number) => (second: number) =>
-  [strength * Math.sin(2 * Math.PI * hertz * second), 0, 0] as const;
+/** Shakes a cup through the readings of a phone. Tells what fell out, and when. */
+function play(
+  force: (second: number) => Vector,
+  { seconds = 6, rate = 60, seed = 1, sign = 1 } = {},
+) {
+  const measure = createShakeMeter();
+  const cup = createCup(randomFrom(seed * 7919));
+  let fellAt = Infinity;
+  let landedAt = Infinity;
+  for (let index = 0; index < seconds * rate; index++) {
+    const second = index / rate;
+    const [x, y, z] = second > fellAt ? [0, 0, 0] : force(second);
+    const motion = measure([x * sign, y * sign, (z + GRAVITY) * sign], second * 1000);
+    cup.step(motion, 1 / rate);
+    if (cup.state.fallen) fellAt = Math.min(fellAt, second);
+    if (cup.state.fallen?.landed) landedAt = Math.min(landedAt, second);
+  }
+  return { fellAt, landedAt, fallen: cup.state.fallen };
+}
 
-describe("shake meter", () => {
-  it.each([20, 60, 100])("notices a shake at %i readings per second", (rate) => {
-    expect(peak(2, swing(22, 3), rate)).toBeGreaterThanOrEqual(STROKES_TO_FALL);
+const swing =
+  (strength: number, hertz: number, tilt = 0) =>
+  (second: number): Vector => [strength * Math.sin(2 * Math.PI * hertz * second) + tilt, 0, 0];
+const SEEDS = Array.from({ length: 60 }, (_, index) => index + 1);
+
+describe("a shaken cup", () => {
+  it.each([20, 60, 100])("loses a stick at %i readings per second", (rate) => {
+    const { fellAt } = play(swing(22, 3), { rate });
+    expect(fellAt).toBeGreaterThan(0.6);
+    expect(fellAt).toBeLessThan(2.5);
   });
 
-  it("ignores a phone at rest and a walk", () => {
-    expect(peak(10, () => [0, 0, 0])).toBe(0);
-    expect(peak(10, swing(5, 2))).toBe(0);
+  it("loses it sooner when shaken harder", () => {
+    expect(play(swing(35, 4)).fellAt).toBeLessThan(play(swing(15, 3)).fellAt);
   });
 
-  it("does not take a jolt for a shake", () => {
-    const jolt = (second: number): Vector => [second > 1 && second < 1.1 ? 40 : 0, 0, 0];
-    expect(peak(3, jolt)).toBeLessThan(STROKES_TO_FALL / 2);
+  it("works in every direction of the phone", () => {
+    const upright = (second: number): Vector => [0, swing(22, 3)(second)[0], 0];
+    expect(play(upright).fellAt).toBeLessThan(2.5);
   });
 
-  it("starts again after a pause", () => {
-    const shake = swing(22, 3);
-    const interrupted = (second: number): Vector => (second % 2 < 0.8 ? shake(second) : [0, 0, 0]);
-    expect(peak(10, interrupted)).toBeLessThan(STROKES_TO_FALL);
+  it("keeps its sticks at rest, on a walk and after a jolt", () => {
+    expect(play(() => [0, 0, 0]).fallen).toBeNull();
+    expect(play(swing(5, 2)).fallen).toBeNull();
+    expect(play((second) => [second > 1 && second < 1.1 ? 40 : 0, 0, 0]).fallen).toBeNull();
+  });
+
+  it.each([1, -1])("drops the stick on the side it is tilted to, with sign %i", (sign) => {
+    const right = SEEDS.map((seed) => play(swing(22, 3, -6), { seed, sign }).fallen!);
+    const share = right.filter(({ x }) => x > SCENE.width / 2).length / SEEDS.length;
+    expect(share).toBeGreaterThan(0.6);
+  });
+});
+
+describe("a fallen stick", () => {
+  it.each([13, 22, 40])("comes to lie flat beside the cup after a shake of %i m/s²", (strength) => {
+    for (const seed of SEEDS) {
+      const { fellAt, landedAt, fallen } = play(swing(strength, 3), { seed, seconds: 9 });
+      expect(landedAt - fellAt).toBeLessThan(2);
+      expect(Math.abs(Math.cos(fallen!.angle))).toBeLessThan(0.05);
+      expect(Math.abs(fallen!.x - SCENE.width / 2)).toBeGreaterThan(70);
+      expect(fallen!.x).toBeGreaterThanOrEqual(STICK.length / 2 - 1);
+      expect(fallen!.x).toBeLessThanOrEqual(SCENE.width - STICK.length / 2 + 1);
+    }
+  });
+
+  it("leaves a still cup behind", () => {
+    const cup = createCup(randomFrom(5));
+    for (let index = 0; index < 120; index++) cup.step(REST, 1 / 60);
+    expect(cup.isStill()).toBe(true);
+    expect(cup.state.tilt).toBeCloseTo(0);
   });
 });
