@@ -16,3 +16,4 @@
 | [0012](0012-arena-profiles-are-personal-data.md) | Treat arena profiles as personal data |
 | [0013](0013-no-gambling-habits.md) | Do not train gambling habits |
 | [0014](0014-only-the-thai-lottery-no-arena.md) | Cover one lottery and drop the arena |
+| [0015](0015-visitors-data-stays-in-the-browser.md) | Ask for the age, and keep visitors' data in the browser |

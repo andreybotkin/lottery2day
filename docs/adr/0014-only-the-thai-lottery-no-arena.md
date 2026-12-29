@@ -1,6 +1,7 @@
 # 0014: Cover one lottery and drop the arena
 
-**Status:** accepted. Replaces the arena parts of [0012](0012-arena-profiles-are-personal-data.md)
+**Status:** accepted. The age is asked again since
+[0015](0015-visitors-data-stays-in-the-browser.md). Replaces the arena parts of [0012](0012-arena-profiles-are-personal-data.md)
 and [0013](0013-no-gambling-habits.md)
 
 ## Context

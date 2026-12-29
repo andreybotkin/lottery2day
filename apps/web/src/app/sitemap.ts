@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { ORACLES, slugOf } from "@/features/oracles/kinds";
+import { ORACLES } from "@/features/oracles/domain/reading";
+import { slugOf } from "@/features/oracles/kinds";
 import { routing } from "@/shared/i18n/routing";
 import { PAGES, siteUrl } from "@/shared/lib/site";
 

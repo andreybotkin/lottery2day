@@ -133,18 +133,17 @@
     "steps": "How it came about",
     "copy": "Copy the number",
     "copied": "Copied",
-    "failed": "No answer this time. Try again.",
     "lucky_number": {
       "name": "Lucky number",
       "teaser": "The number that follows you everywhere",
       "label": "Your favourite number",
-      "help": "From 0 to 999999. The same number gives the same result until the next draw."
+      "help": "From 0 to 999999. The same number gives the same result until the next draw. It stays in your browser."
     },
     "birthday": {
       "name": "Birthday",
       "teaser": "The planet of the day you were born",
       "label": "Your date of birth",
-      "help": "For people aged 20 and over. We do not store the date."
+      "help": "For people aged 20 and over. The date stays in your browser and is not sent to us."
     },
     "tarot": {
       "name": "Tarot",
@@ -375,7 +374,7 @@
     "sections": {
       "necessary": {
         "title": "Necessary",
-        "body": "We remember your cookie choice and the language you pick. These need no consent because the site cannot do what you ask without them. To choose between Thai and English on your first visit, we check whether you are in Thailand by your IP address or your browser's time zone. We do this on our own server or in your browser and do not store the result."
+        "body": "Your browser remembers your cookie choice, the language you pick and that you confirmed your age. These need no consent because the site cannot do what you ask without them. They stay on your device and are not sent to us. On your first visit we choose between Thai and English by the language setting of your browser. We do not look up where you are. Light or dark colours follow your device, so there is nothing to store."
       },
       "analytics": {
         "title": "Analytics",
@@ -387,7 +386,7 @@
       },
       "typed": {
         "title": "What you type",
-        "body": "Your birthday, lucky number and dreams are used once to work out a number and are not stored."
+        "body": "Your birthday, lucky number, dreams and any number you check are used only inside your browser. They are not sent to us and not stored."
       },
       "change": {
         "title": "Changing your mind",
@@ -404,12 +403,16 @@
         "lifetime": "Until you clear it; we ask again after a year"
       },
       "locale": {
-        "purpose": "The language you chose (cookie)",
-        "lifetime": "1 year"
+        "purpose": "The language you chose (local storage)",
+        "lifetime": "Until you clear it"
       },
       "ga": {
         "purpose": "Google Analytics: tells visits and visitors apart (cookies, only with consent)",
         "lifetime": "Up to 2 years"
+      },
+      "age": {
+        "purpose": "When you confirmed that you are 20 or older (local storage)",
+        "lifetime": "Until you clear it; we ask again after a year"
       }
     },
     "updated": "Last changed on 29 December 2026."
@@ -429,7 +432,7 @@
       },
       "identifiers": {
         "title": "No accounts, but still personal data",
-        "body": "There are no accounts here, and we never ask for your name, email or phone number. Still, an IP address or the random identifier in an analytics cookie can point to you together with other information. We do not call such data anonymous and protect it as personal data."
+        "body": "There are no accounts here, and we never ask for your name, email or phone number. Your birthday, lucky number and dreams stay in your browser, which works out your number itself. Still, an IP address or the random identifier in an analytics cookie can point to you together with other information. We do not call such data anonymous and protect it as personal data."
       },
       "refusal": {
         "title": "You choose what to give",
@@ -437,11 +440,11 @@
       },
       "recipients": {
         "title": "Who receives data",
-        "body": "Our hosting and email provider in Germany, which stores data on our behalf, and, only if you allow analytics, Google. We never sell data, show advertising or build profiles of visitors. We hand data to authorities only if the law obliges us to."
+        "body": "Our hosting and email provider in Germany, which processes data on our behalf, and, only if you allow analytics, Google. We never sell data, show advertising or build profiles of visitors. We hand data to authorities only if the law obliges us to."
       },
       "hosting": {
         "title": "Servers in Germany",
-        "body": "The site runs on servers in Germany, so what you send to it leaves Thailand. We rely on section 28(3) of the PDPA: the transfer is necessary to give you the service you ask for."
+        "body": "The site runs on servers in Germany, so the connection data your browser sends leaves Thailand. We rely on section 28(3) of the PDPA: the transfer is necessary to give you the service you ask for."
       },
       "google": {
         "title": "Google Analytics",
@@ -457,7 +460,7 @@
       },
       "age": {
         "title": "People under 20",
-        "body": "The site is for people aged 20 and over. We do not knowingly keep data about anyone younger. If you think we do, write to us and we will delete it."
+        "body": "The site is for people aged 20 and over, and we ask about this on your first visit. Only your browser remembers the answer, and we do not check it. We do not knowingly keep data about anyone younger. If you think we do, write to us and we will delete it."
       },
       "security": {
         "title": "Security",
@@ -476,22 +479,22 @@
     "kept": "Kept for",
     "rows": {
       "logs": {
-        "data": "Connection log: IP address, time, page address without search terms, and result",
-        "purpose": "To find faults and fend off attacks",
-        "basis": "Our legitimate interest in a safe site, section 24(5)",
-        "kept": "14 days"
+        "data": "Connection data: IP address, time and the address of the page",
+        "purpose": "To send you the page",
+        "basis": "Needed for the service you ask for, section 24(3)",
+        "kept": "Not stored: we keep no access log. Entries from before 30 December 2026 are deleted within 14 days"
       },
       "language": {
-        "data": "Whether your IP address belongs to a Thai network",
+        "data": "The preferred language of your browser",
         "purpose": "To greet you in Thai or English",
         "basis": "Our legitimate interest in a readable site, section 24(5)",
         "kept": "Not stored"
       },
       "oracles": {
-        "data": "What you tell an oracle: birthday, lucky number, dreams",
-        "purpose": "To work out your number",
-        "basis": "Needed for the service you ask for, PDPA section 24(3)",
-        "kept": "Not stored"
+        "data": "What you type or choose in the game: birthday, lucky number, dreams, a number to check",
+        "purpose": "To work out your result inside your browser",
+        "basis": "None needed, because we never receive it",
+        "kept": "Not sent and not stored"
       },
       "analytics": {
         "data": "Google Analytics: cookie identifier, pages and clicks, browser and device, approximate location",
@@ -521,7 +524,7 @@
       },
       "age": {
         "title": "20 and over",
-        "body": "The site is meant for people aged 20 and over, the age at which lottery tickets may be sold in Thailand. If you are younger, please do not use it."
+        "body": "The site is meant for people aged 20 and over, the age at which lottery tickets may be sold in Thailand. We ask you to confirm this when you enter. If you are younger, please do not use the site."
       },
       "forecasts": {
         "title": "Forecasts are entertainment",
@@ -584,5 +587,15 @@
       }
     },
     "updated": "Last changed on 29 December 2026."
+  },
+  "age": {
+    "title": "Are you 20 or older?",
+    "body": "This is a free game about the Thai lottery, made for adults. It is not connected with the lottery and does not recommend buying tickets.",
+    "yes": "I am 20 or older",
+    "no": "I am younger",
+    "youngerTitle": "This site is for people aged 20 and over",
+    "younger": "Thailand sets the same age for buying lottery tickets. You can still read our page about <responsible>responsible play</responsible>.",
+    "back": "Go back",
+    "links": "<terms>Terms of use</terms>, <privacy>privacy policy</privacy>"
   }
 }

@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/shared/i18n/navigation";
-import { ORACLES, slugOf } from "./kinds";
+import { ORACLES } from "./domain/reading";
+import { slugOf } from "./kinds";
 import { OracleSign } from "./OracleSign";
 
 export function OracleGrid() {

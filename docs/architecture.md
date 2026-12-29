@@ -21,12 +21,15 @@ worker, so a busy site cannot delay a forecast and training cannot slow down a p
 |---|---|---|
 | `draws` | What was drawn, and how sure we are | `Draw`, `PrizeSheet`, `Claim`, `reconcile` |
 | `forecasting` | What comes next, and how good we are at it | `Expert`, `HedgePool`, `Ensemble`, `Forecast` |
-| `oracles` | Playful ways to a number | `Reading`, `Step` |
 
-Dependencies point one way: `oracles → forecasting → draws`. Inside a context,
+Dependencies point one way: `forecasting → draws`. Inside a context,
 `domain` holds the rules and knows no framework, `application` holds the use cases and knows only
 ports, and `infrastructure` holds the adapters. `entrypoints/container.py` is the only place that
 connects them. Import Linter checks all of this on every change.
+
+The playful part has no server side. The oracles and the number check are pure functions in the web
+application (`src/features/oracles/domain`, `src/features/draws/wins.ts`). They run in the browser on
+public data, so what a visitor types [never leaves the device](adr/0015-visitors-data-stays-in-the-browser.md).
 
 ## Life of a forecast
 

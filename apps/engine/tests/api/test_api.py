@@ -65,10 +65,11 @@ def test_draws(api: TestClient) -> None:
     assert api.get("/api/v1/draws/2026-12-18").status_code == 404
 
 
-def test_number_checker(api: TestClient) -> None:
-    result = api.get("/api/v1/numbers/605203/wins").json()
-    assert "first" in result["wins"][0]["prizes"]
-    assert api.get("/api/v1/numbers/12/wins").status_code == 422
+def test_winning_numbers_cover_the_whole_history(api: TestClient) -> None:
+    draws = api.get("/api/v1/winning-numbers").json()
+    assert len(draws) == 60
+    assert draws[0]["held_on"] == "2026-12-17"
+    assert draws[0]["prizes"]["first"] == ["605203"]
 
 
 def test_model_history_and_comparison(api: TestClient) -> None:
@@ -87,23 +88,6 @@ def test_statistics_and_training(api: TestClient) -> None:
     assert sum(statistics["frequencies"]["last2"][0]) == 60
     assert len(statistics["audit"]) == 28
     assert api.get("/api/v1/training").json()["champion"]["verdict"] == "founding"
-
-
-@pytest.mark.parametrize(
-    "question",
-    [
-        {"kind": "lucky_number", "number": 9},
-        {"kind": "birthday", "born_on": "1990-12-05"},
-        {"kind": "dream", "symbols": ["snake", "gold"]},
-        {"kind": "tarot"},
-        {"kind": "dice"},
-        {"kind": "siam_si"},
-    ],
-)
-def test_every_oracle_gives_a_number(api: TestClient, question: dict[str, object]) -> None:
-    reading = api.post("/api/v1/oracles", json=question).json()
-    assert len(reading["number"]) == 6
-    assert reading["steps"]
 
 
 def test_health(api: TestClient) -> None:

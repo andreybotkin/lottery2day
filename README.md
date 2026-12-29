@@ -73,10 +73,10 @@ flowchart LR
   sources([Three result sources]) --> worker
 ```
 
-The engine is a modular monolith in Python 3.14 with three bounded contexts: `draws`, `forecasting`
-and `oracles`. Import Linter keeps the domain free of frameworks and the
-dependencies pointing one way. The TypeScript types of the web application are generated from the
-API schema.
+The engine is a modular monolith in Python 3.14 with two bounded contexts: `draws` and
+`forecasting`. Import Linter keeps the domain free of frameworks and the dependencies pointing one
+way. The TypeScript types of the web application are generated from the API schema. The oracles run
+in the browser, so birthdays, dreams and lucky numbers never reach a server.
 
 | Read | To learn |
 |---|---|
@@ -112,7 +112,6 @@ described in [SECURITY.md](SECURITY.md).
   [tarot-json](https://github.com/metabismuth/tarot-json).
 - Typefaces: [Chonburi](https://fonts.google.com/specimen/Chonburi) by Cadson Demak and
   [IBM Plex](https://www.ibm.com/plex/), both under the SIL Open Font License.
-- Thai networks from the public statistics of [APNIC](https://www.apnic.net/).
 
 The code is available under the [MIT License](LICENSE). Notices for what comes from others are in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

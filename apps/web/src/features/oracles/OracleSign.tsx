@@ -1,7 +1,7 @@
 import Image from "next/image";
-import type { OracleKind } from "@/shared/api/types";
 import { LEANS } from "./cup";
 import { Die } from "./Die";
+import type { OracleKind } from "./domain/reading";
 
 /** A small object that stands for an oracle on the overview. */
 export function OracleSign({ kind }: { kind: OracleKind }) {

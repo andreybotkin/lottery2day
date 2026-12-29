@@ -1,9 +1,9 @@
 """Response and request bodies of the public API."""
 
 from datetime import date, datetime
-from typing import Annotated, Literal, Self
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict
 
 from lottery2day.draws.domain.model import Draw, Prize, Verification
 from lottery2day.forecasting.domain.evaluation import Skill
@@ -52,7 +52,7 @@ class WinningNumbers(Schema):
     def of(cls, draw: Draw) -> Self:
         return cls(
             held_on=draw.held_on,
-            prizes={prize: list(numbers) for prize, numbers in draw.sheet.items()},
+            prizes={prize: list(numbers) for prize, numbers in draw.sheet.numbers.items()},
         )
 
 

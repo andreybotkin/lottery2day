@@ -2,7 +2,6 @@ import "server-only";
 import { cache } from "react";
 import type {
   DrawPage,
-  DreamSymbol,
   Forecast,
   Model,
   ModelBoard,
@@ -29,4 +28,3 @@ export const getHistory = (model: Model, target: Target) =>
 export const getBoard = (target: Target) => get<ModelBoard>(`/models/${target}`);
 export const getStatistics = () => get<Statistics>("/statistics");
 export const getTraining = () => get<TrainingLog>("/training");
-export const getDreamBook = () => get<DreamSymbol[]>("/oracles/dream-book");

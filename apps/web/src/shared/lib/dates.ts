@@ -33,12 +33,12 @@ export function yearFraction(day: string): number {
 /** Results are broadcast from 14:30 in Bangkok. */
 export const broadcastTime = (day: string) => new Date(`${day}T14:30:00+07:00`);
 
-/** The minimum age for buying a lottery ticket in Thailand. The engine checks it as well. */
+/** The minimum age for buying a lottery ticket in Thailand. */
 const ADULT_AGE = 20;
 
-/** The latest day of birth, as YYYY-MM-DD, of somebody who may play today. */
-export function latestAdultBirthday(today: Date): string {
-  const day = new Date(today);
+/** The latest day of birth, as YYYY-MM-DD, of somebody who may play on the given day. */
+export function latestAdultBirthday(on: Date): string {
+  const day = new Date(on);
   day.setUTCFullYear(day.getUTCFullYear() - ADULT_AGE);
   return day.toISOString().slice(0, 10);
 }

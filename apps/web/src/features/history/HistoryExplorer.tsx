@@ -53,9 +53,10 @@ export function HistoryExplorer({ initial, nextDraw }: HistoryExplorerProps) {
     const controller = new AbortController();
     pending.current = controller;
     try {
-      const loaded = await call<ModelHistory>(`/models/${nextModel}/history/${nextTarget}`, {
-        signal: controller.signal,
-      });
+      const loaded = await call<ModelHistory>(
+        `/models/${nextModel}/history/${nextTarget}`,
+        controller.signal,
+      );
       setHistory(loaded);
       setShown(loaded.entries.length - 1);
       setSelected(lastHit(loaded.entries));

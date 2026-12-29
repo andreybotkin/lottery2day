@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import "../globals.css";
+import { AgeGate } from "@/features/age/AgeGate";
+import { OpenAgeGate } from "@/features/age/OpenAgeGate";
 import { Analytics } from "@/features/consent/Analytics";
 import { ConsentBanner } from "@/features/consent/ConsentBanner";
 import { SettleLocale } from "@/features/locale/SettleLocale";
@@ -57,6 +59,8 @@ export default async function LocaleLayout({ children, params }: Props) {
       </head>
       <body className="flex min-h-dvh flex-col max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         <NextIntlClientProvider>
+          <AgeGate />
+          <OpenAgeGate />
           <a
             href="#content"
             className="fixed top-2 left-2 z-50 button-primary -translate-y-20 focus:translate-y-0"

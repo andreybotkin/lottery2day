@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import type { Reading } from "@/shared/api/types";
+import type { Reading } from "./domain/reading";
 import type messages from "../../../messages/en.json";
 import { Rosette } from "@/shared/ui/Rosette";
 

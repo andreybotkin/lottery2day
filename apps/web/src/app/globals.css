@@ -54,6 +54,10 @@
     background: var(--color-desk);
     scrollbar-color: var(--color-engraving) transparent;
   }
+  /* Nothing scrolls behind the age gate. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
   body {
     color: var(--color-ink);
     font-family: var(--font-sans);

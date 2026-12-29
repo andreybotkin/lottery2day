@@ -2,18 +2,25 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { call } from "@/shared/api/client";
-import type { DreamSymbol, OracleKind, Reading } from "@/shared/api/types";
 import { formatDay } from "@/shared/lib/dates";
 import { Digits } from "@/shared/ui/Digits";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
-import type messages from "../../../messages/en.json";
+import { consultSiamSi, consultTarot, rollDice } from "./domain/chance";
+import {
+  consultBirthday,
+  consultDream,
+  consultLuckyNumber,
+  DREAMS,
+  MAX_DREAMS,
+  type Dream,
+} from "./domain/personal";
+import { chance } from "./domain/random";
+import type { Consensus, OracleKind, Reading } from "./domain/reading";
 import { ReadingSteps } from "./ReadingSteps";
 import { SiamSiScene } from "./SiamSiScene";
 import { TarotCards } from "./TarotCards";
 import { useShake } from "./useShake";
 
-const MAX_DREAMS = 3;
 /** How long a stick of Siam Si is in the air. Its number shows once it lies on the floor. */
 const FALL_MS = 1000;
 /** How long the cards turn and the dice roll before the result deserves attention. */
@@ -25,18 +32,20 @@ const REVEAL_MS: Partial<Record<OracleKind, number>> = {
 
 interface OracleTableProps {
   kind: OracleKind;
-  dreamBook: readonly DreamSymbol[];
+  consensus: Consensus;
+  /** The day of the draw that the number is for. */
+  draw: string;
   /** Nobody born after this day may play. */
   latestBirthday: string;
 }
 
-/** Where a visitor asks an oracle and receives a number. */
-export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProps) {
+/** Where a visitor asks an oracle. The number is worked out here, and no answer is sent anywhere. */
+export function OracleTable({ kind, consensus, draw, latestBirthday }: OracleTableProps) {
   const t = useTranslations();
   const locale = useLocale();
   const [reading, setReading] = useState<Reading | null>(null);
-  const [status, setStatus] = useState<"idle" | "asking" | "failed">("idle");
-  const [dreams, setDreams] = useState<readonly string[]>([]);
+  const [asking, setAsking] = useState(false);
+  const [dreams, setDreams] = useState<readonly Dream[]>([]);
   const [copied, setCopied] = useState(false);
   const result = useRef<HTMLElement>(null);
 
@@ -50,27 +59,21 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
     return () => clearTimeout(timer);
   }, [reading]);
 
-  const draw = async (body: ReturnType<typeof question>, suspense = 0) => {
-    setStatus("asking");
+  const reveal = async (consult: () => Reading, suspense = 0) => {
+    setAsking(true);
     setReading(null);
     setCopied(false);
-    try {
-      const [answer] = await Promise.all([
-        call<Reading>("/oracles", { body }),
-        new Promise((resolve) => setTimeout(resolve, suspense)),
-      ]);
-      setReading(answer);
-      setStatus("idle");
-    } catch {
-      setStatus("failed");
-    }
+    // Even without suspense the old reading leaves the page first, so that the new one plays afresh.
+    await new Promise((resolve) => setTimeout(resolve, suspense));
+    setReading(consult());
+    setAsking(false);
   };
 
   const { armed, motion, arm, disarm } = useShake(kind === "siam_si");
   const [cup, setCup] = useState({ round: 0, shakesItself: false });
 
   const startCup = async () => {
-    setStatus("asking");
+    setAsking(true);
     if (armed) {
       disarm();
       setCup({ ...cup, shakesItself: true });
@@ -79,18 +82,19 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
     setReading(null);
     const ready = await arm();
     setCup({ round: cup.round + 1, shakesItself: !ready });
-    if (ready) setStatus("idle");
+    if (ready) setAsking(false);
   };
   const takeStick = () => {
     disarm();
     navigator.vibrate?.(80);
-    void draw({ kind: "siam_si" }, FALL_MS);
+    void reveal(() => consultSiamSi(consensus, chance), FALL_MS);
   };
 
   const ask = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (kind === "siam_si") return startCup();
-    return draw(question(kind, new FormData(event.currentTarget), dreams));
+    const form = new FormData(event.currentTarget);
+    return reveal(() => consult({ kind, form, dreams, consensus, draw }));
   };
 
   const copy = async (number: string) => {
@@ -136,7 +140,7 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
           <fieldset>
             <legend className="font-semibold">{t("play.dream.label")}</legend>
             <div className="mt-3 flex flex-wrap gap-2">
-              {dreamBook.map(({ symbol }) => {
+              {DREAMS.map((symbol) => {
                 const chosen = dreams.includes(symbol);
                 return (
                   <button
@@ -149,7 +153,7 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
                     }
                     className="button-quiet px-4 aria-pressed:border-day aria-pressed:bg-day aria-pressed:text-on-day"
                   >
-                    {t(`dreams.${symbol as keyof (typeof messages)["dreams"]}`)}
+                    {t(`dreams.${symbol}`)}
                   </button>
                 );
               })}
@@ -177,11 +181,10 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
         <button
           type="submit"
           className={`${armed ? "button-quiet" : "button-primary"} max-lg:w-full`}
-          disabled={status === "asking" || (kind === "dream" && dreams.length === 0)}
+          disabled={asking || (kind === "dream" && dreams.length === 0)}
         >
           {armed ? t("play.siam_si.without") : reading && hasOwnButton ? t("play.again") : button}
         </button>
-        {status === "failed" && <p role="alert">{t("play.failed")}</p>}
       </form>
 
       <aside
@@ -191,7 +194,7 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
       >
         <p className="text-soft">
           {t("play.result", {
-            date: reading ? formatDay(reading.target_date, locale) : "…",
+            date: formatDay(draw, locale),
           })}
         </p>
         {reading ? (
@@ -219,15 +222,27 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
   );
 }
 
-function question(kind: OracleKind, form: FormData, symbols: readonly string[]) {
+interface Question {
+  kind: OracleKind;
+  form: FormData;
+  dreams: readonly Dream[];
+  consensus: Consensus;
+  draw: string;
+}
+
+function consult({ kind, form, dreams, consensus, draw }: Question): Reading {
   switch (kind) {
     case "lucky_number":
-      return { kind, number: Number(form.get("number")) };
+      return consultLuckyNumber(Number(form.get("number")), consensus, draw);
     case "birthday":
-      return { kind, born_on: form.get("born_on") };
+      return consultBirthday(String(form.get("born_on")), consensus, draw);
     case "dream":
-      return { kind, symbols };
-    default:
-      return { kind };
+      return consultDream(dreams, consensus, draw);
+    case "tarot":
+      return consultTarot(consensus, chance);
+    case "siam_si":
+      return consultSiamSi(consensus, chance);
+    case "dice":
+      return rollDice(chance);
   }
 }

@@ -5,7 +5,7 @@ type Schemas = components["schemas"];
 export type Forecast = Schemas["ForecastOut"];
 export type Draw = Schemas["DrawOut"];
 export type DrawPage = Schemas["DrawPage"];
-export type NumberHistory = Schemas["NumberHistory"];
+export type WinningNumbers = Schemas["WinningNumbers"];
 export type Statistics = Schemas["Statistics"];
 export type ModelHistory = Schemas["ModelHistory"];
 export type HistoryEntry = Schemas["HistoryEntryOut"];
@@ -13,10 +13,7 @@ export type ModelBoard = Schemas["ModelBoard"];
 export type Tally = Schemas["Tally"];
 export type Skill = Schemas["SkillOut"];
 export type TrainingLog = Schemas["TrainingLog"];
-export type Reading = Schemas["ReadingOut"];
-export type DreamSymbol = Schemas["DreamSymbol"];
 export type Prize = Schemas["Prize"];
-export type OracleKind = Schemas["OracleKind"];
 
 export const TARGETS = ["first", "front3", "last3", "last2"] as const;
 /** The same prizes in the order of choice: the likeliest to be hit comes first. */

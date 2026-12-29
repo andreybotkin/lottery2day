@@ -38,6 +38,8 @@ metadata:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
+    # No access log, see ADR 0015.
+    traefik.ingress.kubernetes.io/router.observability.accesslogs: "false"
     traefik.ingress.kubernetes.io/router.middlewares: lottery2day-www-to-apex@kubernetescrd,lottery2day-edge@kubernetescrd,lottery2day-compress@kubernetescrd
 spec:
   ingressClassName: traefik
@@ -63,6 +65,7 @@ metadata:
   name: http-redirect
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.observability.accesslogs: "false"
     traefik.ingress.kubernetes.io/router.middlewares: lottery2day-http-to-https@kubernetescrd
 spec:
   ingressClassName: traefik

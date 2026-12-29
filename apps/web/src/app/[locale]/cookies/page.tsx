@@ -15,7 +15,8 @@ export const generateMetadata = async ({ params }: Props) =>
 /** Everything the site may keep on a device. Add a row here with every new entry. */
 const ENTRIES = [
   { id: "consent", name: "lottery2day.consent" },
-  { id: "locale", name: "NEXT_LOCALE" },
+  { id: "age", name: "lottery2day.age" },
+  { id: "locale", name: "lottery2day.locale" },
   { id: "ga", name: "_ga, _ga_*" },
 ] as const;
 

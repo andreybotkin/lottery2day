@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
-import type { Reading } from "@/shared/api/types";
 import type messages from "../../../messages/en.json";
 import { Die } from "./Die";
+import type { Reading, Step } from "./domain/reading";
 import type { CardSlug } from "./TarotCards";
 
 type Messages = typeof messages;
@@ -31,7 +31,7 @@ export function ReadingSteps({ reading }: { reading: Reading }) {
     );
   }
 
-  const nameOf = ({ symbol, detail }: Reading["steps"][number]): string => {
+  const nameOf = ({ symbol, detail }: Step): string => {
     switch (reading.kind) {
       case "tarot":
         return `${t(`tarot.${symbol as CardSlug}`)}, ${t(`steps.${detail as "upright" | "reversed"}`)}`;

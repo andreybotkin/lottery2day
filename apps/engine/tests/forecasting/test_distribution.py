@@ -1,5 +1,4 @@
 import itertools
-import math
 
 import numpy as np
 import pytest
@@ -35,11 +34,6 @@ def test_mixture_is_a_weighted_average() -> None:
     mixed = DigitDistribution.mixture([a, b], [0.25, 0.75])
     expected = 0.25 * a.probabilities + 0.75 * b.probabilities
     assert np.allclose(mixed.probabilities, expected)
-
-
-def test_tilting_multiplies_the_odds() -> None:
-    tilted = DigitDistribution.uniform(1).tilted({7: 1.0})
-    assert tilted.probability("7") / tilted.probability("3") == pytest.approx(math.e)
 
 
 @pytest.mark.parametrize("matrix", [np.zeros((2, 10)), np.ones((2, 10)), np.full((2, 5), 0.2)])

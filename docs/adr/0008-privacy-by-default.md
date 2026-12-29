@@ -1,6 +1,7 @@
 # 8. Analytics after consent, geography without third parties
 
-**Status:** accepted
+**Status:** accepted. The choice of language is replaced by
+[0015](0015-visitors-data-stays-in-the-browser.md)
 
 ## Context
 

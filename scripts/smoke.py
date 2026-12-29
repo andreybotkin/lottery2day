@@ -15,6 +15,7 @@ LOCALES = ("en", "th")
 PAGES = ("", "/history", "/play", "/play/tarot", "/lab", "/draws", "/method", "/cookies",
          "/privacy", "/terms", "/responsible-play")
 SEALED = ("target_date", "based_on", "picks", "weights", "consensus")
+AGE_GATE = 'id="age-gate"'
 DISCLAIMERS = {"en": "not a recommendation", "th": "ไม่ใช่คำแนะนำ"}
 
 
@@ -22,8 +23,8 @@ class Site:
     def __init__(self, url: str) -> None:
         self.url = url.rstrip("/")
 
-    def text(self, path: str) -> str:
-        request = Request(self.url + path, headers={"User-Agent": "smoke-test"})
+    def text(self, path: str, **headers: str) -> str:
+        request = Request(self.url + path, headers={"User-Agent": "smoke-test", **headers})
         with urlopen(request, timeout=20) as response:
             return response.read().decode()
 
@@ -37,8 +38,16 @@ def every_page_answers(site: Site) -> str:
             html = site.text(f"/{locale}{page}")
             assert f'<html lang="{locale}"' in html, f"/{locale}{page} has the wrong language"
             assert DISCLAIMERS[locale] in html, f"/{locale}{page} has no disclaimer"
+            assert AGE_GATE in html, f"/{locale}{page} does not ask for the age"
             assert "googletagmanager.com/gtm.js" not in html, f"/{locale}{page} tracks without consent"
     return f"{len(LOCALES) * len(PAGES)} pages"
+
+
+def language_follows_the_browser(site: Site) -> str:
+    for wish, locale in (("th-TH,th;q=0.9,en;q=0.8", "th"), ("en-GB", "en"), ("de", "en")):
+        html = site.text("/", **{"Accept-Language": wish})
+        assert f'<html lang="{locale}"' in html, f"{wish} does not lead to {locale}"
+    return ", ".join(LOCALES)
 
 
 def forecast_is_sealed(site: Site) -> str:
@@ -72,6 +81,7 @@ def network_is_trained(site: Site) -> str:
 
 CHECKS: tuple[Callable[[Site], str], ...] = (
     every_page_answers,
+    language_follows_the_browser,
     forecast_is_sealed,
     forecast_follows_latest_draw,
     history_is_filled,

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { oracleFrom } from "@/features/oracles/kinds";
 import { OracleTable } from "@/features/oracles/OracleTable";
 import { latestAdultBirthday } from "@/shared/lib/dates";
-import { getDreamBook } from "@/shared/api/server";
+import { getForecast } from "@/shared/api/server";
 import { Link } from "@/shared/i18n/navigation";
 import { describe } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
@@ -25,12 +25,14 @@ export default async function OraclePage({ params }: Props) {
   const kind = oracleFrom((await params).oracle);
   if (!kind) notFound();
   const t = await getTranslations("play");
+  const { consensus, target_date } = await getForecast();
   return (
     <>
       <PageHeader title={t(`${kind}.name`)}>{t(`${kind}.teaser`)}</PageHeader>
       <OracleTable
         kind={kind}
-        dreamBook={kind === "dream" ? await getDreamBook() : []}
+        consensus={consensus.first ?? []}
+        draw={target_date}
         latestBirthday={latestAdultBirthday(new Date())}
       />
       <Link href="/play" className="mt-6 button-quiet">

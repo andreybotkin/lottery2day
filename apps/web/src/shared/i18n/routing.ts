@@ -3,9 +3,9 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["en", "th"],
   defaultLocale: "en",
-  // `proxy.ts` chooses the language of an address that names none, not the browser's settings.
+  // `proxy.ts` chooses the language of an address that names none.
   localeDetection: false,
-  // Set by `LocaleSwitch`, when the visitor picks a language, and at no other time.
+  // `LocaleSwitch` keeps a language picked by hand in local storage, where no server sees it.
   localeCookie: false,
 });
 

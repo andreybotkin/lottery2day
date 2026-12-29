@@ -38,7 +38,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/numbers/{number}/wins": {
+  "/api/v1/winning-numbers": {
     parameters: {
       query?: never;
       header?: never;
@@ -46,10 +46,10 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Check Number
-     * @description Every past draw in which this number would have won.
+     * List Winning Numbers
+     * @description All winning numbers, newest first, so that a number can be checked without sending it.
      */
-    get: operations["check_number_api_v1_numbers__number__wins_get"];
+    get: operations["list_winning_numbers_api_v1_winning_numbers_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -169,68 +169,10 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/oracles": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Consult Oracle
-     * @description Ask an oracle for a number. Nothing about the question is stored.
-     */
-    post: operations["consult_oracle_api_v1_oracles_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/oracles/dream-book": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Dream Symbols */
-    get: operations["list_dream_symbols_api_v1_oracles_dream_book_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    /** BirthdayQuestion */
-    BirthdayQuestion: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      kind: "birthday";
-      /**
-       * Born On
-       * Format: date
-       */
-      born_on: string;
-    };
-    /** ChanceQuestion */
-    ChanceQuestion: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      kind: "tarot" | "dice" | "siam_si";
-    };
     /**
      * Check
      * @enum {string}
@@ -270,23 +212,6 @@ export interface components {
       total: number;
       /** Items */
       items: components["schemas"]["DrawOut"][];
-    };
-    /** DreamQuestion */
-    DreamQuestion: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      kind: "dream";
-      /** Symbols */
-      symbols: string[];
-    };
-    /** DreamSymbol */
-    DreamSymbol: {
-      /** Symbol */
-      symbol: string;
-      /** Digits */
-      digits: number[];
     };
     /**
      * ExpertName
@@ -351,16 +276,6 @@ export interface components {
       /** Chance */
       chance: number;
     };
-    /** LuckyNumberQuestion */
-    LuckyNumberQuestion: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      kind: "lucky_number";
-      /** Number */
-      number: number;
-    };
     /** ModelBoard */
     ModelBoard: {
       prize: components["schemas"]["Prize"];
@@ -388,20 +303,6 @@ export interface components {
       simulated: components["schemas"]["Tally"];
       live: components["schemas"]["Tally"];
     };
-    /** NumberHistory */
-    NumberHistory: {
-      /** Number */
-      number: string;
-      /** Draws Checked */
-      draws_checked: number;
-      /** Wins */
-      wins: components["schemas"]["WinOut"][];
-    };
-    /**
-     * OracleKind
-     * @enum {string}
-     */
-    OracleKind: "lucky_number" | "birthday" | "tarot" | "dice" | "siam_si" | "dream";
     /**
      * Origin
      * @enum {string}
@@ -426,19 +327,6 @@ export interface components {
       | "third"
       | "fourth"
       | "fifth";
-    /** ReadingOut */
-    ReadingOut: {
-      kind: components["schemas"]["OracleKind"];
-      /**
-       * Target Date
-       * Format: date
-       */
-      target_date: string;
-      /** Steps */
-      steps: components["schemas"]["StepOut"][];
-      /** Number */
-      number: string;
-    };
     /** SkillOut */
     SkillOut: {
       /** Advantage */
@@ -461,15 +349,6 @@ export interface components {
       };
       /** Audit */
       audit: components["schemas"]["CheckOut"][];
-    };
-    /** StepOut */
-    StepOut: {
-      /** Symbol */
-      symbol: string;
-      /** Digits */
-      digits: number[];
-      /** Detail */
-      detail: string;
     };
     /**
      * Tally
@@ -544,15 +423,17 @@ export interface components {
         [key: string]: number;
       };
     };
-    /** WinOut */
-    WinOut: {
+    /** WinningNumbers */
+    WinningNumbers: {
       /**
        * Held On
        * Format: date
        */
       held_on: string;
       /** Prizes */
-      prizes: components["schemas"]["Prize"][];
+      prizes: {
+        [key: string]: string[];
+      };
     };
   };
   responses: never;
@@ -626,13 +507,11 @@ export interface operations {
       };
     };
   };
-  check_number_api_v1_numbers__number__wins_get: {
+  list_winning_numbers_api_v1_winning_numbers_get: {
     parameters: {
       query?: never;
       header?: never;
-      path: {
-        number: string;
-      };
+      path?: never;
       cookie?: never;
     };
     requestBody?: never;
@@ -643,16 +522,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["NumberHistory"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
+          "application/json": components["schemas"]["WinningNumbers"][];
         };
       };
     };
@@ -818,63 +688,6 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  consult_oracle_api_v1_oracles_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json":
-          | components["schemas"]["LuckyNumberQuestion"]
-          | components["schemas"]["BirthdayQuestion"]
-          | components["schemas"]["DreamQuestion"]
-          | components["schemas"]["ChanceQuestion"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ReadingOut"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  list_dream_symbols_api_v1_oracles_dream_book_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["DreamSymbol"][];
         };
       };
     };

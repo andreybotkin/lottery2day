@@ -36,7 +36,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
     match options.command:
         case "api":
             app = create_app(Container(settings))
-            # The ingress already logs every request once, and that is enough.
+            # Nobody keeps a record of requests, see ADR 0015.
             uvicorn.run(
                 app, host=options.host, port=options.port, log_config=None, access_log=False
             )

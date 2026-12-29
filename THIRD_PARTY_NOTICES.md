@@ -9,7 +9,6 @@ What this repository contains from others, apart from the packages listed in `ap
 | Tarot cards | `apps/web/public/tarot` | Drawings by Pamela Colman Smith (1878–1951), published in 1909, through [tarot-json](https://github.com/metabismuth/tarot-json) | Copyright expired in countries that protect works for up to 70 years after the author's death; tarot-json is under MIT |
 | Chonburi | npm package | Cadson Demak | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 | IBM Plex Sans, IBM Plex Sans Thai | npm packages | IBM Corp. | [SIL Open Font License 1.1](https://openfontlicense.org/) |
-| Networks in Thailand | `apps/web/src` | Public delegation statistics of [APNIC](https://www.apnic.net/) | Facts |
 
 ## Notices for the MIT License
 

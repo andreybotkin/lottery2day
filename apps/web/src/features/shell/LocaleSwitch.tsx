@@ -4,13 +4,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { CHOSEN_LOCALE } from "@/features/locale/choose";
 import { Link, usePathname } from "@/shared/i18n/navigation";
 import { routing, type Locale } from "@/shared/i18n/routing";
+import { storedItem } from "@/shared/lib/storedItem";
 
-const YEAR = 365 * 24 * 60 * 60;
+const chosen = storedItem(CHOSEN_LOCALE);
 const NAMES: Record<Locale, string> = { en: "English", th: "ไทย" };
-
-const remember = (locale: Locale) => {
-  document.cookie = `${CHOSEN_LOCALE}=${locale}; Path=/; SameSite=Lax; Max-Age=${YEAR}`;
-};
 
 export function LocaleSwitch() {
   const t = useTranslations("nav");
@@ -23,7 +20,7 @@ export function LocaleSwitch() {
           <Link
             href={pathname}
             locale={locale}
-            onClick={() => remember(locale)}
+            onClick={() => chosen.write(locale)}
             lang={locale}
             aria-label={NAMES[locale]}
             aria-current={locale === current ? "true" : undefined}
