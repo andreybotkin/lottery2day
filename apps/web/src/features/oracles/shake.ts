@@ -1,9 +1,11 @@
-export type Vector = readonly [x: number, y: number, z: number];
+import { add, cross, dot, scale, unit, type Vector } from "./vector";
 
-/** What the things in a phone feel, in m/s² and as the visitor sees the screen. */
+/** What the things in a phone feel, in m/s² and as seen by the person who holds it. */
 export interface Motion {
   /** Pull to the right. A phone tilted to the right pulls there as well. */
   side: number;
+  /** Pull away from the visitor. */
+  ahead: number;
   /** Push upwards. */
   up: number;
   strength: number;
@@ -11,7 +13,7 @@ export interface Motion {
   shaking: boolean;
 }
 
-export const REST: Motion = { side: 0, up: 0, strength: 0, shaking: false };
+export const REST: Motion = { side: 0, ahead: 0, up: 0, strength: 0, shaking: false };
 
 /** Walking stays below this acceleration in m/s², a deliberate shake goes well above it. */
 const STROKE_FORCE = 10;
@@ -21,7 +23,18 @@ const PAUSE_MS = 700;
 /** How fast the estimate of gravity follows the readings. */
 const GRAVITY_SHARE = 0.1;
 
-const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** With more than this share of gravity along its short side, the phone is held across. */
+const ACROSS = 0.8;
+
+/**
+ * Where right and ahead are for the visitor, given where up is, all as seen by the phone. Ahead is
+ * the top of a phone that lies flat, the back of one that stands, and anything in between.
+ */
+function bearings(up: Vector) {
+  const edge: Vector = Math.abs(up[0]) > ACROSS ? [0, -Math.sign(up[0]), 0] : [1, 0, 0];
+  const ahead = unit(cross(up, edge));
+  return { right: cross(ahead, up), ahead };
+}
 
 /** Turns the readings of a phone into its motion. A stroke counts if it opposes the last one. */
 export function createShakeMeter() {
@@ -32,17 +45,9 @@ export function createShakeMeter() {
 
   /** Takes a reading that includes gravity, because not every phone can tell the two apart. */
   return (reading: Vector, at: number): Motion => {
-    const [x, y, z]: Vector = gravity ?? reading;
-    gravity = [
-      x + (reading[0] - x) * GRAVITY_SHARE,
-      y + (reading[1] - y) * GRAVITY_SHARE,
-      z + (reading[2] - z) * GRAVITY_SHARE,
-    ];
-    const force: Vector = [
-      reading[0] - gravity[0],
-      reading[1] - gravity[1],
-      reading[2] - gravity[2],
-    ];
+    gravity ??= reading;
+    gravity = add(scale(gravity, 1 - GRAVITY_SHARE), scale(reading, GRAVITY_SHARE));
+    const force = add(reading, scale(gravity, -1));
     const strength = Math.hypot(...force);
     if (last && at - lastAt > PAUSE_MS) {
       last = null;
@@ -55,9 +60,15 @@ export function createShakeMeter() {
     }
     // Safari reports the opposite sign. A phone in use faces its owner, which tells them apart.
     const sign = gravity[1] + gravity[2] < 0 ? -1 : 1;
+    const up = unit(scale(gravity, sign));
+    const { right, ahead } = bearings(up);
+    // Things in the phone lag behind, so they feel the opposite of its own acceleration.
+    const pull = scale(force, -sign);
+    const roll = Math.abs(up[0]) > ACROSS ? 0 : -gravity[0] * sign;
     return {
-      side: -reading[0] * sign,
-      up: -(force[1] + force[2]) * sign,
+      side: dot(pull, right) + roll,
+      ahead: dot(pull, ahead),
+      up: dot(pull, up),
       strength,
       shaking: strokes >= STROKES_OF_A_SHAKE,
     };

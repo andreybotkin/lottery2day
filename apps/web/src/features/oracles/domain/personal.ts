@@ -1,19 +1,8 @@
 import { latestAdultBirthday, weekday } from "@/shared/lib/dates";
-import { seeded } from "./random";
-import {
-  digitalRoot,
-  digitsOf,
-  readSigns,
-  type Consensus,
-  type OracleKind,
-  type Reading,
-  type Step,
-} from "./reading";
+import { digitalRoot, NUMBER_DIGITS, readSigns, type Reading } from "./reading";
 
-// Oracles that answer to something personal. The same answer gives the same number until the next
-// draw, and it never leaves the browser.
+// Oracles that answer to something personal. The answer never leaves the browser.
 
-export const MAX_LUCKY_NUMBER = 999_999;
 export const MAX_DREAMS = 3;
 
 /** In Thai astrology every weekday, here from Sunday on, has a planet with a number of its own. */
@@ -50,57 +39,66 @@ export const DREAM_BOOK = {
   turtle: [6, 9],
   flowers: [4, 6],
   money: [2, 8],
+  boss: [9, 5],
   tree: [4, 1],
   moon: [1, 5],
 } as const;
 export type Dream = keyof typeof DREAM_BOOK;
 export const DREAMS = Object.keys(DREAM_BOOK) as Dream[];
 
-const read = (
-  kind: OracleKind,
-  answer: string,
-  steps: readonly Step[],
-  consensus: Consensus,
-  draw: string,
-) => readSigns(kind, steps, consensus, seeded(`${kind}|${draw}|${answer}`));
-
-export function consultLuckyNumber(number: number, consensus: Consensus, draw: string): Reading {
-  if (!Number.isInteger(number) || number < 0 || number > MAX_LUCKY_NUMBER) {
-    throw new RangeError(`A lucky number is between 0 and ${MAX_LUCKY_NUMBER}`);
+/** Takes the number as it was typed, so 07 stays 07. */
+export function consultLuckyNumber(typed: string, forecast: string): Reading {
+  if (!/^\d+$/.test(typed) || typed.length > NUMBER_DIGITS) {
+    throw new RangeError(`A lucky number has one to ${NUMBER_DIGITS} digits`);
   }
-  const detail = String(number);
-  const steps = [
-    { symbol: "number", digits: digitsOf(number), detail },
-    { symbol: "root", digits: [digitalRoot(number)], detail },
-  ];
-  return read("lucky_number", detail, steps, consensus, draw);
+  return readSigns("lucky_number", [{ symbol: "number", digits: typed, detail: "" }], forecast);
 }
 
+/** The Buddhist era, which Thai documents use, is this many years ahead. */
+const BUDDHIST_ERA = 543;
+const FIRST_BUDDHIST_YEAR = 2400;
+
+/** Reads DDMMYYYY, with a year of either era, as YYYY-MM-DD. There is no 30 February. */
+export function parseBirthday(typed: string): string | null {
+  if (!/^\d{8}$/.test(typed)) return null;
+  const [day, month, year] = [typed.slice(0, 2), typed.slice(2, 4), Number(typed.slice(4))];
+  const common = year >= FIRST_BUDDHIST_YEAR ? year - BUDDHIST_ERA : year;
+  const written = `${common}-${month}-${day}`;
+  const date = new Date(`${written}T00:00:00Z`);
+  const exists = !Number.isNaN(date.getTime()) && date.toISOString().startsWith(written);
+  return exists && common >= 1900 ? written : null;
+}
+
+/** The planet that rules the weekday of a birthday. */
+export const planetOf = (bornOn: string) => PLANETS[weekday(bornOn)]!;
+
 /** `bornOn` and `draw` are days written as YYYY-MM-DD. */
-export function consultBirthday(bornOn: string, consensus: Consensus, draw: string): Reading {
+export function consultBirthday(bornOn: string, draw: string): Reading {
   if (bornOn > latestAdultBirthday(new Date(draw))) {
     throw new RangeError("The game is for adults");
   }
-  const { day, planet, number } = PLANETS[weekday(bornOn)]!;
-  const dayOfMonth = Number(bornOn.slice(-2));
+  const { day, planet, number } = planetOf(bornOn);
+  const [, month = "", dayOfMonth = ""] = bornOn.split("-");
   const sum = [...bornOn.replaceAll("-", "")].reduce((total, digit) => total + Number(digit), 0);
-  const steps = [
-    { symbol: "day", digits: digitsOf(dayOfMonth), detail: String(dayOfMonth) },
-    { symbol: planet, digits: [number], detail: day },
-    { symbol: "life_path", digits: [digitalRoot(sum)], detail: bornOn },
+  const signs = [
+    { symbol: "day", digits: dayOfMonth, detail: "" },
+    { symbol: "month", digits: month, detail: "" },
+    { symbol: planet, digits: String(number), detail: day },
+    { symbol: "life_path", digits: String(digitalRoot(sum)), detail: "" },
   ];
-  return read("birthday", bornOn, steps, consensus, draw);
+  return readSigns("birthday", signs, "");
 }
 
-export function consultDream(
-  dreams: readonly Dream[],
-  consensus: Consensus,
-  draw: string,
-): Reading {
-  const chosen = [...new Set(dreams)].sort();
+/** The dreams come into the number in the order in which they were chosen. */
+export function consultDream(dreams: readonly Dream[], forecast: string): Reading {
+  const chosen = [...new Set(dreams)];
   if (chosen.length === 0 || chosen.length > MAX_DREAMS) {
     throw new RangeError(`Choose one to ${MAX_DREAMS} dreams`);
   }
-  const steps = chosen.map((dream) => ({ symbol: dream, digits: DREAM_BOOK[dream], detail: "" }));
-  return read("dream", chosen.join(","), steps, consensus, draw);
+  const signs = chosen.map((dream) => ({
+    symbol: dream,
+    digits: DREAM_BOOK[dream].join(""),
+    detail: "",
+  }));
+  return readSigns("dream", signs, forecast);
 }

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { LEANS } from "./cup";
+import { CupPicture } from "./CupPicture";
 import { Die } from "./Die";
 import type { OracleKind } from "./domain/reading";
 
@@ -40,34 +40,12 @@ export function OracleSign({ kind }: { kind: OracleKind }) {
   }
 }
 
+/** The full cup of the Siam Si page, cut out of its scene. */
 function SiamSiCup() {
   return (
-    <svg viewBox="0 0 120 130" aria-hidden className="h-28">
-      {LEANS.map((angle, index) => (
-        <g key={angle} transform={`rotate(${angle} 60 120)`}>
-          <rect
-            x={57}
-            y={6 + (index % 3) * 9}
-            width={6}
-            height={90}
-            rx={2}
-            className="fill-engraving"
-          />
-          <rect x={57} y={6 + (index % 3) * 9} width={6} height={12} rx={2} className="fill-day" />
-        </g>
-      ))}
-      <CupBody />
+    <svg viewBox="128 74 104 130" aria-hidden className="h-28">
+      <CupPicture />
     </svg>
-  );
-}
-
-/** The cup without its sticks, 120 wide and standing at 128. */
-export function CupBody() {
-  return (
-    <>
-      <path d="M28 58h64l-7 66a5 5 0 0 1-5 4H40a5 5 0 0 1-5-4z" className="fill-day" />
-      <path d="M31 72h58M34 112h52" className="stroke-on-day" strokeWidth={3} />
-    </>
   );
 }
 

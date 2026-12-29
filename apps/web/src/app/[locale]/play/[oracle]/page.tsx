@@ -27,7 +27,9 @@ export default async function OraclePage({ params }: Props) {
   const kind = oracleFrom((await params).oracle);
   if (!kind) notFound();
   const t = await getTranslations("play");
-  const { consensus, target_date } = await getForecast();
+  const { picks, target_date } = await getForecast();
+  const forecast = picks.consensus?.first?.[0];
+  if (!forecast) throw new Error("The engine has no main forecast for the first prize");
   return (
     <>
       <Breadcrumbs
@@ -37,7 +39,7 @@ export default async function OraclePage({ params }: Props) {
       <PageHeader title={t(`${kind}.name`)}>{t(`${kind}.teaser`)}</PageHeader>
       <OracleTable
         kind={kind}
-        consensus={consensus.first ?? []}
+        forecast={forecast}
         draw={target_date}
         latestBirthday={latestAdultBirthday(new Date())}
       />

@@ -1,125 +1,80 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
-import { AT_REST, createCup, SCENE, STICK, type Cup } from "./cup";
-import { CupBody } from "./OracleSign";
+import { useRef, useState, type RefObject } from "react";
+import { createCup, STICKS, type Cup } from "./cup";
+import { CupPicture, StickPicture } from "./CupPicture";
+import { chance } from "./domain/random";
+import { numberSticks } from "./domain/chance";
+import { drawCup, drawFallen, FULL_CUP, MAT, PICTURE, type DrawnStick } from "./drawing";
 import { REST, type Motion } from "./shake";
+import { useSimulation, type ShakenBy } from "./useSimulation";
 
 interface SiamSiSceneProps {
-  /** Who shakes the cup. */
-  shakenBy: "nobody" | "phone" | "itself";
+  shakenBy: ShakenBy;
   motion: RefObject<Motion>;
-  /** The number on the fallen stick, once the oracle has told it. */
-  number?: string;
   onFall: () => void;
+  /** Tells the number of the stick once it lies on the mat. */
+  onLand: (stick: number) => void;
 }
 
-const { width, height, floor } = SCENE;
-const CENTRE = width / 2;
-const INSIDE = floor - 8;
-
-/** The motion of a cup in a steady hand, for everyone who does not shake a phone. */
-function createHand(): (seconds: number) => Motion {
-  const force = (20 + 8 * Math.random()) * (Math.random() < 0.5 ? -1 : 1);
-  const pace = 2 * Math.PI * (3 + Math.random());
-  return (seconds) => {
-    const side = force * Math.sin(pace * seconds);
-    return { side, up: Math.abs(side) / 2, strength: Math.abs(side), shaking: true };
-  };
-}
+/** How long the cup may go on trembling after the stick has come to rest, in seconds. */
+const AFTERMATH = 1;
 
 /** A cup that moves as it is shaken, until a stick falls out. Give it a new key to refill it. */
-export function SiamSiScene({ shakenBy, motion, number, onFall }: SiamSiSceneProps) {
-  const cupRef = useRef<SVGGElement>(null);
-  const sticksRef = useRef<SVGGElement>(null);
-  const fallenRef = useRef<SVGGElement>(null);
-  const labelRef = useRef<SVGGElement>(null);
-  // Once it moves it goes on until the stick lies still, also after the shaking is over.
-  const [started, setStarted] = useState(false);
-  if (shakenBy !== "nobody" && !started) setStarted(true);
+export function SiamSiScene({ shakenBy, motion, onFall, onLand }: SiamSiSceneProps) {
+  const scene = useRef<SVGSVGElement>(null);
+  const [numbers] = useState(() => numberSticks(STICKS, chance));
+  const [fallen, setFallen] = useState<number | null>(null);
 
-  const paint = (cup: Cup, calm: boolean) => {
-    const { tilt, hop, fallen } = cup.state;
-    if (!calm) {
-      cupRef.current?.setAttribute(
-        "transform",
-        `translate(0 ${-hop}) rotate(${tilt} ${CENTRE} ${floor})`,
-      );
-    }
-    AT_REST.forEach((_, index) => {
-      const stick = sticksRef.current?.children[index];
-      if (index === fallen?.index) stick?.setAttribute("visibility", "hidden");
-      if (calm) return;
-      const { lean, lift } = cup.poseOf(index);
-      stick?.setAttribute("transform", inCup(lean, lift));
-    });
-    if (!fallen || (calm && !fallen.landed)) return;
-    const angle = (fallen.angle * 180) / Math.PI;
-    fallenRef.current?.setAttribute("visibility", "visible");
-    fallenRef.current?.setAttribute(
-      "transform",
-      `translate(${fallen.x} ${fallen.y}) rotate(${angle})`,
-    );
-    if (!fallen.landed) return;
-    labelRef.current?.setAttribute("transform", `translate(${fallen.x} ${floor - 20})`);
-    labelRef.current?.setAttribute("visibility", "visible");
-  };
-
-  const motionAt = useEffectEvent((seconds: number, hand: ReturnType<typeof createHand>) =>
-    shakenBy === "itself" ? hand(seconds) : motion.current,
-  );
-  const announce = useEffectEvent(onFall);
-  const show = useEffectEvent(paint);
-
-  useEffect(() => {
-    if (!started) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cup = createCup();
-    const hand = createHand();
-    let fell = false;
-    let before: number | null = null;
-    let elapsed = 0;
-    let frame = requestAnimationFrame(function next(now) {
-      const seconds = before === null ? 0 : (now - before) / 1000;
-      before = now;
-      elapsed += seconds;
-      cup.step(fell ? REST : motionAt(elapsed, hand), seconds);
-      show(cup, calm);
-      if (cup.state.fallen && !fell) {
-        fell = true;
-        announce();
-      }
-      if (!cup.state.fallen?.landed || !cup.isStill()) frame = requestAnimationFrame(next);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [started]);
+  useSimulation({
+    shakenBy,
+    motion,
+    begin: (calm) => {
+      const cup = createCup();
+      let fell = false;
+      let landedFor: number | null = null;
+      return (current, seconds) => {
+        cup.step(fell ? REST : current, seconds);
+        if (scene.current) paint(scene.current, cup, calm);
+        if (!cup.fallen) return true;
+        if (!fell) {
+          fell = true;
+          onFall();
+        }
+        if (!cup.fallen.landed) return true;
+        if (landedFor === null) {
+          const stick = numbers[cup.fallen.index]!;
+          setFallen(stick);
+          onLand(stick);
+        }
+        landedFor = (landedFor ?? 0) + seconds;
+        return landedFor < AFTERMATH && !cup.isStill();
+      };
+    },
+  });
 
   return (
     <svg
-      viewBox={`0 0 ${width} ${height}`}
+      ref={scene}
+      viewBox={`0 0 ${PICTURE.width} ${PICTURE.height}`}
       aria-hidden
       className="mx-auto w-full max-w-md overflow-visible"
     >
-      <path d={`M0 ${floor}H${width}`} className="stroke-rule" strokeWidth={1.5} />
-      <g ref={cupRef}>
-        <g ref={sticksRef}>
-          {AT_REST.map(({ lean, lift }) => (
-            <g key={lean} transform={inCup(lean, lift)}>
-              <Stick />
-            </g>
-          ))}
-        </g>
-        <g transform={`translate(${CENTRE - 60} ${floor - 128})`}>
-          <CupBody />
-        </g>
+      <path d={MAT} className="fill-stub" />
+      <path data-part="cup-shadow" d={FULL_CUP.shadow} className="fill-black opacity-10" />
+      <g data-part="fallen" visibility="hidden">
+        <path data-part="fallen-shadow" className="stroke-black opacity-10" strokeWidth={6} />
+        <StickPicture />
       </g>
-      <g ref={fallenRef} visibility="hidden">
-        <Stick />
-      </g>
-      <g ref={labelRef} visibility="hidden">
-        {number && (
-          <text textAnchor="middle" className="roll fill-ink font-display text-4xl">
-            {number}
+      <CupPicture />
+      <g data-part="number" visibility="hidden">
+        {fallen !== null && (
+          <text
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="roll fill-ink font-display text-4xl"
+          >
+            {fallen}
           </text>
         )}
       </g>
@@ -127,16 +82,32 @@ export function SiamSiScene({ shakenBy, motion, number, onFall }: SiamSiScenePro
   );
 }
 
-const inCup = (lean: number, lift: number) =>
-  `rotate(${lean} ${CENTRE} ${INSIDE}) translate(${CENTRE} ${INSIDE - STICK.length / 2 - lift})`;
+/** Sixty times a second, too often for React. A calm scene only shows how it ends. */
+function paint(scene: SVGSVGElement, cup: Cup, calm: boolean) {
+  const part = (name: string) => scene.querySelector(`[data-part="${name}"]`)!;
+  const { fallen } = cup;
+  const sticks = part("sticks").children;
+  if (fallen) sticks[fallen.index]?.setAttribute("visibility", "hidden");
+  if (!calm) {
+    const drawn = drawCup(cup.view());
+    part("cup-shadow").setAttribute("d", drawn.shadow);
+    part("inside").setAttribute("d", drawn.inside);
+    part("wall").setAttribute("d", drawn.wall);
+    part("bands").setAttribute("d", drawn.bands);
+    drawn.sticks.forEach((stick, index) => paintStick(sticks[index]!, stick));
+  }
+  if (!fallen || (calm && !fallen.landed)) return;
+  const drawn = drawFallen(fallen);
+  part("fallen").setAttribute("visibility", "visible");
+  part("fallen-shadow").setAttribute("d", drawn.shadow);
+  paintStick(part("fallen").lastElementChild!, drawn);
+  if (!fallen.landed) return;
+  part("number").setAttribute("transform", `translate(${drawn.number.join(" ")})`);
+  part("number").setAttribute("visibility", "visible");
+}
 
-/** A stick around its own centre, with the dyed end up. */
-function Stick() {
-  const shape = { x: -STICK.width / 2, y: -STICK.length / 2, width: STICK.width, rx: 2 };
-  return (
-    <>
-      <rect {...shape} height={STICK.length} className="fill-engraving" />
-      <rect {...shape} height={14} className="fill-day" />
-    </>
-  );
+function paintStick(stick: Element, { body, dyed, width }: DrawnStick) {
+  stick.setAttribute("stroke-width", String(width));
+  stick.firstElementChild!.setAttribute("d", body);
+  stick.lastElementChild!.setAttribute("d", dyed);
 }

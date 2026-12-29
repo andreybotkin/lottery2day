@@ -26,24 +26,33 @@ export function Die({ value, order = 0 }: { value: number; order?: number }) {
   return (
     <span className="die block" role="img" aria-label={String(value)}>
       <span className="die-cube block" style={turned}>
-        {Object.entries(FACES).map(([face, [faceX, faceY]]) => (
-          <span
-            key={face}
-            className="die-face"
-            style={{
-              transform: `rotateX(${faceX}deg) rotateY(${faceY}deg) translateZ(calc(var(--size) / 2))`,
-            }}
-          >
-            {PIPS[Number(face)]?.map((cell) => (
-              <span
-                key={cell}
-                className="die-pip"
-                style={{ gridArea: `${Math.ceil(cell / 3)} / ${((cell - 1) % 3) + 1}` }}
-              />
-            ))}
-          </span>
-        ))}
+        <DieFaces />
       </span>
     </span>
+  );
+}
+
+/** The six sides of a cube with an edge of --size. */
+export function DieFaces() {
+  return (
+    <>
+      {Object.entries(FACES).map(([face, [faceX, faceY]]) => (
+        <span
+          key={face}
+          className="die-face"
+          style={{
+            transform: `rotateX(${faceX}deg) rotateY(${faceY}deg) translateZ(calc(var(--size) / 2))`,
+          }}
+        >
+          {PIPS[Number(face)]?.map((cell) => (
+            <span
+              key={cell}
+              className="die-pip"
+              style={{ gridArea: `${Math.ceil(cell / 3)} / ${((cell - 1) % 3) + 1}` }}
+            />
+          ))}
+        </span>
+      ))}
+    </>
   );
 }

@@ -16,7 +16,7 @@ The best way to protect data is not to receive it.
 - **Age.** A dialog asks every visitor on entry. The terms, the policies and the page about
   responsible play stay open to everyone. Only the browser remembers the answer, for a year. A refusal
   is not remembered.
-- **Oracles and the number check** run in the browser. The server sends public data: the consensus
+- **Oracles and the number check** run in the browser. The server sends public data: the main
   forecast and the winning numbers. The API has no address that accepts a visitor's answer, and the
   web application forwards nothing but `GET`.
 - **Language** follows the `Accept-Language` header. A language picked by hand is kept in local

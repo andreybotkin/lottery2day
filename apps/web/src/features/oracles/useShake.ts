@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { createShakeMeter, REST, type Vector } from "./shake";
+import { createShakeMeter, REST } from "./shake";
+import type { Vector } from "./vector";
 
 const SENSOR_TIMEOUT_MS = 500;
 

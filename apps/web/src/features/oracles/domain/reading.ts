@@ -1,53 +1,37 @@
-import { pick, type Random } from "./random";
-
 export const ORACLES = ["lucky_number", "tarot", "dice", "siam_si", "birthday", "dream"] as const;
 export type OracleKind = (typeof ORACLES)[number];
 
-/** One visible step: `symbol` names what was used and `digits` what it stands for. */
+export const NUMBER_DIGITS = 6;
+
+/** A part of the number: `symbol` names what it comes from and `digits` is what it adds. */
 export interface Step {
   symbol: string;
-  digits: readonly number[];
+  digits: string;
   detail: string;
 }
 
-/** How an oracle got from the visitor's answer to a six-digit number. */
+/** A six-digit number and where it comes from. The steps, put together, are the number. */
 export interface Reading {
   kind: OracleKind;
   steps: readonly Step[];
   number: string;
 }
 
-/** For every position of the number, the probability of each digit. */
-export type Consensus = readonly (readonly number[])[];
-
 /**
- * How strongly the first mention of a digit pulls the number towards it. Repeats add less and less,
- * so that three signs with the same digit do not lead to six equal ones.
+ * Writes the signs down one after another, so that everybody can find them in the number. Where they
+ * have fewer than six digits, the main forecast keeps the places before them.
  */
-const PULL = 1.1;
-
-/** Blends the digits of the signs with the consensus forecast and draws a number. */
-export function readSigns(
-  kind: OracleKind,
-  steps: readonly Step[],
-  consensus: Consensus,
-  random: Random,
-): Reading {
-  const mentions = Array<number>(10).fill(0);
-  for (const digit of steps.flatMap((step) => step.digits)) mentions[digit]! += 1;
-  const affinity = mentions.map((count) => Math.exp(PULL * Math.sqrt(count)));
-  const number = consensus
-    .map((row) =>
-      pick(
-        row.map((probability, digit) => probability * affinity[digit]!),
-        random,
-      ),
-    )
-    .join("");
-  return { kind, steps, number };
+export function readSigns(kind: OracleKind, signs: readonly Step[], forecast: string): Reading {
+  const missing = NUMBER_DIGITS - signs.reduce((sum, { digits }) => sum + digits.length, 0);
+  const steps =
+    missing > 0
+      ? [{ symbol: "forecast", digits: forecast.slice(0, missing), detail: "" }, ...signs]
+      : signs;
+  return { kind, steps, number: steps.map(({ digits }) => digits).join("") };
 }
 
-export const digitsOf = (value: number): number[] => [...String(value)].map(Number);
+/** Two digits, as on a ticket: 7 is 07. */
+export const inTwoDigits = (value: number) => String(value).padStart(2, "0");
 
 /** Adds the digits up again and again until one is left. */
 export const digitalRoot = (value: number) => (value === 0 ? 0 : 1 + ((value - 1) % 9));

@@ -1,7 +1,8 @@
 import { below, type Random } from "./random";
-import { digitsOf, readSigns, type Consensus, type Reading, type Step } from "./reading";
+import { inTwoDigits, readSigns, type Reading, type Step } from "./reading";
 
-// Oracles that leave it to chance.
+// Oracles that leave it to chance. Everything gets its number before the game starts. Which card,
+// stick or side comes up is then up to the visitor and to the physics.
 
 const MAJOR_ARCANA = [
   "fool",
@@ -27,41 +28,51 @@ const MAJOR_ARCANA = [
   "judgement",
   "world",
 ] as const;
-const SPREAD = 3;
-const STICKS = 28;
-const NUMBER_DIGITS = 6;
-const FACES = 6;
-/** Of the 36 results of two dice, the first 30 cover each digit three times. Others are rerolled. */
-const FAIR_PAIRS = 30;
+/** How many cards make a number. */
+export const SPREAD = 3;
 
-/** Draws three cards. A reversed card stands for the digits that complete its own to nine. */
-export function consultTarot(consensus: Consensus, random: Random): Reading {
-  const deck = MAJOR_ARCANA.map((symbol, value) => ({ symbol, digits: digitsOf(value) }));
-  const steps = Array.from({ length: SPREAD }, (): Step => {
-    const { symbol, digits } = deck.splice(below(deck.length, random), 1)[0]!;
+function shuffled<T>(items: readonly T[], random: Random): T[] {
+  const mixed = [...items];
+  for (let last = mixed.length - 1; last > 0; last--) {
+    const other = below(last + 1, random);
+    [mixed[last], mixed[other]] = [mixed[other]!, mixed[last]!];
+  }
+  return mixed;
+}
+
+/** All cards in a random order, each with a number from 00 to 21. Reversed ones read backwards. */
+export const shuffleDeck = (random: Random): Step[] =>
+  shuffled(MAJOR_ARCANA, random).map((symbol) => {
+    const digits = inTwoDigits(MAJOR_ARCANA.indexOf(symbol));
     return below(2, random) === 1
-      ? { symbol, digits: digits.map((digit) => 9 - digit), detail: "reversed" }
+      ? { symbol, digits: [...digits].reverse().join(""), detail: "reversed" }
       : { symbol, digits, detail: "upright" };
   });
-  return readSigns("tarot", steps, consensus, random);
-}
 
-/** Shakes the cup until one numbered stick falls out. */
-export function consultSiamSi(consensus: Consensus, random: Random): Reading {
-  const stick = 1 + below(STICKS, random);
-  const steps = [{ symbol: "stick", digits: digitsOf(stick), detail: String(stick) }];
-  return readSigns("siam_si", steps, consensus, random);
-}
+export const readCards = (cards: readonly Step[]): Reading => readSigns("tarot", cards, "");
 
-/** Two dice per digit and nothing else: every number is exactly equally likely. */
-export function rollDice(random: Random): Reading {
-  const steps: Step[] = [];
-  while (steps.length < NUMBER_DIGITS) {
-    const [first, second] = [below(FACES, random), below(FACES, random)];
-    const value = first * FACES + second;
-    if (value < FAIR_PAIRS) {
-      steps.push({ symbol: "dice", digits: [value % 10], detail: `${first + 1},${second + 1}` });
-    }
-  }
-  return { kind: "dice", steps, number: steps.map((step) => step.digits[0]).join("") };
-}
+/** Gives every stick in the cup a number from 1 on, in a random order. */
+export const numberSticks = (count: number, random: Random): number[] =>
+  shuffled(
+    Array.from({ length: count }, (_, index) => index + 1),
+    random,
+  );
+
+export const readStick = (stick: number, forecast: string): Reading =>
+  readSigns(
+    "siam_si",
+    [{ symbol: "stick", digits: inTwoDigits(stick), detail: String(stick) }],
+    forecast,
+  );
+
+/** Two dice per digit: the last digit of their sum. */
+export const readDice = (pairs: readonly (readonly [number, number])[]): Reading =>
+  readSigns(
+    "dice",
+    pairs.map(([first, second]) => ({
+      symbol: "dice",
+      digits: String((first + second) % 10),
+      detail: `${first},${second}`,
+    })),
+    "",
+  );

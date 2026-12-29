@@ -1,132 +1,164 @@
 import { describe, expect, it } from "vitest";
-import { consultSiamSi, consultTarot, rollDice } from "@/features/oracles/domain/chance";
+import {
+  numberSticks,
+  readCards,
+  readDice,
+  readStick,
+  shuffleDeck,
+  SPREAD,
+} from "@/features/oracles/domain/chance";
 import {
   consultBirthday,
   consultDream,
   consultLuckyNumber,
+  DREAM_BOOK,
   DREAMS,
+  parseBirthday,
 } from "@/features/oracles/domain/personal";
-import { chance, pick, seeded } from "@/features/oracles/domain/random";
-import { digitalRoot, readSigns } from "@/features/oracles/domain/reading";
+import { chance } from "@/features/oracles/domain/random";
+import { digitalRoot, type Reading } from "@/features/oracles/domain/reading";
 
-const UNIFORM = Array.from({ length: 6 }, () => Array<number>(10).fill(0.1));
+const FORECAST = "482913";
 const DRAW = "2027-01-02";
 
 const times = <T>(count: number, make: (index: number) => T) =>
   Array.from({ length: count }, (_, index) => make(index));
 
-/** How often each digit occurs in `numbers`. */
-const countDigits = (numbers: readonly string[]) =>
-  times(10, (digit) => numbers.join("").split(String(digit)).length - 1);
+/** What each part of the number is called and what it adds. */
+const partsOf = ({ steps }: Reading) => steps.map(({ symbol, digits }) => [symbol, digits]);
 
-describe("randomness", () => {
-  it("repeats itself for the same text only", () => {
-    const [a, b, c] = [seeded("a"), seeded("a"), seeded("b")];
-    const first = times(5, a);
-    expect(times(5, b)).toEqual(first);
-    expect(times(5, c)).not.toEqual(first);
-  });
+it("chance stays between 0 and 1", () => {
+  for (const value of times(1000, chance)) {
+    expect(value).toBeGreaterThanOrEqual(0);
+    expect(value).toBeLessThan(1);
+  }
+});
 
-  it("stays between 0 and 1", () => {
-    for (const value of [...times(1000, chance), ...times(1000, seeded("a"))]) {
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThan(1);
-    }
-  });
-
-  it("picks by weight", () => {
-    const random = seeded("weights");
-    const picks = times(10_000, () => pick([1, 0, 3], random));
-    expect(picks).not.toContain(1);
-    expect(picks.filter((it) => it === 2).length / picks.length).toBeCloseTo(0.75, 1);
-  });
+it("every number has six digits, and its steps spell it out", () => {
+  const readings = [
+    ...times(200, () => readCards(shuffleDeck(chance).slice(0, SPREAD))),
+    ...times(36, (index) => readDice(times(6, () => [1 + (index % 6), 1 + Math.floor(index / 6)]))),
+    ...times(28, (index) => readStick(index + 1, FORECAST)),
+    ...times(6, (index) => consultLuckyNumber("7".repeat(index + 1), FORECAST)),
+    ...times(3, (index) => consultDream(DREAMS.slice(0, index + 1), FORECAST)),
+    consultBirthday("1990-12-05", DRAW),
+  ];
+  for (const { steps, number } of readings) {
+    expect(number).toMatch(/^\d{6}$/);
+    expect(steps.map(({ digits }) => digits).join("")).toBe(number);
+  }
 });
 
 describe("personal oracles", () => {
-  it("repeat themselves for the same draw", () => {
-    const reading = consultLuckyNumber(7, UNIFORM, DRAW);
-    expect(consultLuckyNumber(7, UNIFORM, DRAW)).toEqual(reading);
-    expect(consultLuckyNumber(7, UNIFORM, "2027-01-17").number).not.toBe(reading.number);
+  it("put a lucky number at the end, as it was typed", () => {
+    expect(consultLuckyNumber("7", FORECAST).number).toBe("482917");
+    expect(consultLuckyNumber("07", FORECAST).number).toBe("482907");
+    expect(partsOf(consultLuckyNumber("123456", FORECAST))).toEqual([["number", "123456"]]);
   });
 
-  it("favour a lucky number", () => {
-    const numbers = times(336, (index) => consultLuckyNumber(7, UNIFORM, `draw ${index}`).number);
-    const counts = countDigits(numbers);
-    const others = counts.filter((_, digit) => digit !== 7);
-    expect(counts[7]).toBeGreaterThan(2 * Math.max(...others));
-  });
-
-  it("accept lucky numbers from 0 to 999999", () => {
-    expect(consultLuckyNumber(0, UNIFORM, DRAW).number).toMatch(/^\d{6}$/);
-    for (const number of [-1, 1.5, 1_000_000, NaN]) {
-      expect(() => consultLuckyNumber(number, UNIFORM, DRAW)).toThrow(RangeError);
+  it("accept lucky numbers of one to six digits", () => {
+    for (const typed of ["", "-1", "1.5", "1234567", "abc"]) {
+      expect(() => consultLuckyNumber(typed, FORECAST)).toThrow(RangeError);
     }
   });
 
-  it("read a birthday by the planet of its weekday", () => {
+  it("read a birthday by its day, its month, its planet and its sum", () => {
     // 5 December 1990 was a Wednesday, the day of Mercury, whose number is 4.
-    expect(consultBirthday("1990-12-05", UNIFORM, DRAW).steps).toEqual([
-      { symbol: "day", digits: [5], detail: "5" },
-      { symbol: "mercury", digits: [4], detail: "wednesday" },
-      { symbol: "life_path", digits: [9], detail: "1990-12-05" },
+    expect(partsOf(consultBirthday("1990-12-05", DRAW))).toEqual([
+      ["day", "05"],
+      ["month", "12"],
+      ["mercury", "4"],
+      ["life_path", "9"],
     ]);
   });
 
   it("read birthdays of adults only", () => {
-    expect(() => consultBirthday("2007-01-02", UNIFORM, DRAW)).not.toThrow();
-    expect(() => consultBirthday("2007-01-03", UNIFORM, DRAW)).toThrow(RangeError);
+    expect(() => consultBirthday("2007-01-02", DRAW)).not.toThrow();
+    expect(() => consultBirthday("2007-01-03", DRAW)).toThrow(RangeError);
   });
 
-  it("read one to three dreams, in any order", () => {
-    expect(consultDream(["snake"], UNIFORM, DRAW).steps[0]?.digits).toEqual([5, 6]);
-    expect(consultDream(["snake", "cat"], UNIFORM, DRAW)).toEqual(
-      consultDream(["cat", "snake"], UNIFORM, DRAW),
-    );
-    expect(() => consultDream([], UNIFORM, DRAW)).toThrow(RangeError);
-    expect(() => consultDream(DREAMS.slice(0, 4), UNIFORM, DRAW)).toThrow(RangeError);
+  it("read a typed birthday in either era", () => {
+    expect(parseBirthday("05121990")).toBe("1990-12-05");
+    expect(parseBirthday("05122533")).toBe("1990-12-05");
+    expect(parseBirthday("29022000")).toBe("2000-02-29");
+    for (const typed of [
+      "",
+      "0512199",
+      "30022000",
+      "29022001",
+      "00121990",
+      "05131990",
+      "05121890",
+    ]) {
+      expect(parseBirthday(typed)).toBeNull();
+    }
+  });
+
+  it("read one to three dreams in the order of the visitor", () => {
+    expect(consultDream(["snake"], FORECAST).number).toBe("482956");
+    expect(consultDream(["snake", "cat"], FORECAST).number).toBe("485642");
+    expect(consultDream(["cat", "snake", "dog"], FORECAST).number).toBe("425611");
+    expect(() => consultDream([], FORECAST)).toThrow(RangeError);
+    expect(() => consultDream(DREAMS.slice(0, 4), FORECAST)).toThrow(RangeError);
+  });
+
+  it("have two digits for every dream", () => {
+    for (const digits of Object.values(DREAM_BOOK)) expect(digits.join("")).toMatch(/^\d{2}$/);
   });
 });
 
 describe("oracles of chance", () => {
-  it("draw three different cards", () => {
-    const random = seeded("tarot");
-    for (const { steps, number } of times(200, () => consultTarot(UNIFORM, random))) {
-      expect(new Set(steps.map((step) => step.symbol)).size).toBe(3);
-      expect(number).toMatch(/^\d{6}$/);
-    }
+  it("shuffle a full deck, in which every card can lie on top either way", () => {
+    const decks = times(2000, () => shuffleDeck(chance));
+    for (const deck of decks) expect(new Set(deck.map(({ symbol }) => symbol)).size).toBe(22);
+    expect(new Set(decks.map(([top]) => `${top!.symbol} ${top!.detail}`)).size).toBe(44);
   });
 
-  it("shake one of 28 sticks out of the cup", () => {
-    const random = seeded("sticks");
-    const sticks = times(1000, () => Number(consultSiamSi(UNIFORM, random).steps[0]?.detail));
-    expect([...new Set(sticks)].sort((a, b) => a - b)).toEqual(times(28, (index) => index + 1));
+  it("read upright cards forwards and reversed ones backwards", () => {
+    const digits = new Map(
+      times(50, () => shuffleDeck(chance))
+        .flat()
+        .map((card) => [`${card.symbol} ${card.detail}`, card.digits]),
+    );
+    expect(digits.get("moon upright")).toBe("18");
+    expect(digits.get("moon reversed")).toBe("81");
+    expect(digits.get("magician upright")).toBe("01");
+    expect(digits.get("fool reversed")).toBe("00");
   });
 
-  it("give every digit the same chance with dice", () => {
-    const random = seeded("dice");
-    for (const count of countDigits(times(5000, () => rollDice(random).number))) {
-      expect(Math.abs(count - 3000)).toBeLessThan(240);
+  it("read cards in the order in which they were taken", () => {
+    const card = (symbol: string, digits: string) => ({ symbol, digits, detail: "upright" });
+    const cards = [card("moon", "18"), card("magician", "01"), card("fool", "00")];
+    expect(readCards(cards).number).toBe("180100");
+  });
+
+  it("give every stick in the cup a number of its own", () => {
+    const cups = times(1000, () => numberSticks(28, chance));
+    for (const cup of cups) {
+      expect([...cup].sort((a, b) => a - b)).toEqual(times(28, (index) => index + 1));
     }
+    expect(new Set(cups.map(([first]) => first)).size).toBe(28);
+  });
+
+  it("put the number of the stick at the end", () => {
+    expect(readStick(27, FORECAST).number).toBe("482927");
+    expect(readStick(7, FORECAST).number).toBe("482907");
+  });
+
+  it("take the last digit of the sum of two dice", () => {
+    const { steps, number } = readDice([
+      [5, 6],
+      [1, 1],
+      [4, 6],
+      [3, 4],
+      [6, 6],
+      [1, 2],
+    ]);
+    expect(steps[0]).toEqual({ symbol: "dice", digits: "1", detail: "5,6" });
+    expect(number).toBe("120723");
   });
 });
 
-describe("signs", () => {
-  it("do not fill the whole number when they repeat", () => {
-    const random = seeded("signs");
-    const signs = times(3, () => ({ symbol: "same", digits: [1], detail: "" }));
-    const numbers = times(2000, () => readSigns("tarot", signs, UNIFORM, random).number);
-    const ones = countDigits(numbers)[1]! / 12_000;
-    expect(ones).toBeGreaterThan(0.3);
-    expect(ones).toBeLessThan(0.5);
-    expect(numbers.filter((it) => it === "111111").length).toBeLessThan(40);
-  });
-
-  it("follow a consensus that is sure", () => {
-    const sure = times(6, (position) => times(10, (digit) => (digit === position ? 1 : 0)));
-    expect(readSigns("tarot", [], sure, chance).number).toBe("012345");
-  });
-
-  it("have a digital root", () => {
-    expect([0, 9, 10, 1990].map(digitalRoot)).toEqual([0, 9, 1, 1]);
-  });
+it("a digital root is a single digit", () => {
+  expect([0, 9, 10, 1990].map(digitalRoot)).toEqual([0, 9, 1, 1]);
 });

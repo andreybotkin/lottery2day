@@ -124,60 +124,78 @@
   },
   "play": {
     "title": "Make your own number",
-    "intro": "Six ways to a six-digit number. Your signs are blended with the main forecast, and you see every step.",
+    "intro": "Six ways to a six-digit number. What you draw goes into it digit by digit, and the main forecast fills the places that stay open.",
     "back": "All six ways",
     "ask": "Get my number",
     "again": "Try again",
     "result": "Your number for {date}",
-    "steps": "How it came about",
     "copy": "Copy the number",
     "copied": "Copied",
     "lucky_number": {
       "name": "Lucky number",
       "teaser": "The number that follows you everywhere",
       "label": "Your favourite number",
-      "help": "From 0 to 999999. The same number gives the same result until the next draw. It stays in your browser."
+      "help": "Up to six digits. They come at the end of the result, and the main forecast for this draw fills the places before them. Your number stays in your browser."
     },
     "birthday": {
       "name": "Birthday",
       "teaser": "The planet of the day you were born",
       "label": "Your date of birth",
-      "help": "For people aged 20 and over. The date stays in your browser and is not sent to us."
+      "help": "The result is made of the day, the month, the number of your weekday’s planet and the sum of your whole birth date. For people aged 20 and over. The date stays in your browser and is not sent to us.",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "order": "Day, month and year, such as 05 12 1990.",
+      "wrong": "There is no such date.",
+      "young": "The games are for people aged 20 and over.",
+      "planet": "{weekday}, the day of planet number {number}: {planet}"
     },
     "tarot": {
       "name": "Tarot",
       "teaser": "Three cards from the 1909 deck",
-      "ask": "Draw three cards",
-      "help": "A reversed card stands for the digits that complete its own to nine."
+      "help": "What is on each card is settled before you touch the heap. Every card gives two digits: its number, from 00 to 21. A reversed card is read backwards, so 18 becomes 81.",
+      "pick": "{count, plural, one {Take one more card} other {Take # cards}}",
+      "push": "Push the heap apart with your finger, then tap the card you want.",
+      "card": "Card {number}, face down"
     },
     "dice": {
       "name": "Dice",
       "teaser": "Pure chance, no forecast involved",
-      "ask": "Roll the dice",
-      "help": "Two dice for every digit. This one ignores the forecast, so all numbers are equally likely."
+      "ask": "Throw the dice",
+      "help": "Twelve dice roll in the tray and line up from left to right, two for every digit. Add the two up, and the last digit of the sum counts. The forecast plays no part here.",
+      "shake": "Shake your phone to throw the dice",
+      "hint": "They land when you stop.",
+      "without": "Throw without shaking"
     },
     "siam_si": {
       "name": "Siam Si",
       "teaser": "Shake the temple cup until a stick falls",
       "ask": "Shake the cup",
-      "shake": "Shake your phone until a stick falls",
+      "shake": "Shake your phone forwards and back until a stick falls",
       "without": "Draw without shaking",
-      "help": "The cup holds 28 numbered sticks, as in many Thai temples."
+      "help": "The cup holds 28 sticks, as in many Thai temples. Each gets its number before you start, and the one that falls out is yours. Its number comes at the end, and the main forecast for this draw fills the places before it.",
+      "hint": "From side to side works too."
     },
     "dream": {
       "name": "Dream",
       "teaser": "What you saw last night, in digits",
       "label": "What did you dream of? Choose up to three.",
-      "help": "In the spirit of Thai dream books, which differ from each other.",
+      "help": "Every dream gives two digits, in the order you choose them. They come at the end, and the main forecast for this draw fills the places before them. Thai dream books differ from each other, and this one is only in their spirit.",
       "book": "Every dream and its digits",
       "bookHelp": "These links come from folklore. They do not change the chance of any number."
+    },
+    "open": "{count, plural, =0 {Your digits fill the whole number.} one {The main forecast fills # place.} other {The main forecast fills # places.}}",
+    "keys": {
+      "clear": "Clear",
+      "erase": "Delete the last digit"
     }
   },
   "steps": {
-    "number": "Its digits",
-    "root": "The sum of its digits, down to one",
-    "day": "Your day of the month",
-    "life_path": "All digits of your birthday, summed down to one",
+    "forecast": "Main forecast",
+    "number": "Your number",
+    "day": "Day of the month",
+    "month": "Month",
+    "life_path": "All digits of the date, summed down to one",
     "moon": "Moon",
     "mars": "Mars",
     "mercury": "Mercury",
@@ -186,8 +204,7 @@
     "saturn": "Saturn",
     "sun": "Sun",
     "stick": "Stick",
-    "reversed": "reversed",
-    "upright": "upright"
+    "reversed": "reversed"
   },
   "weekdays": {
     "monday": "Monday",
@@ -250,6 +267,7 @@
     "turtle": "Turtle",
     "flowers": "Flowers",
     "money": "Money",
+    "boss": "Boss",
     "tree": "Tree",
     "moon": "Moon"
   },
@@ -662,7 +680,7 @@
     },
     "dice": {
       "title": "Six-digit random number with online dice",
-      "description": "Roll two dice for every digit. No forecast is involved, so every number is equally likely."
+      "description": "Roll two dice for every digit, add them up and read your six-digit number. Pure chance, no forecast involved."
     },
     "siam_si": {
       "title": "Siam Si online: shake the Thai fortune sticks",
