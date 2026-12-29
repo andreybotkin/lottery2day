@@ -1,0 +1,16 @@
+name: Task
+description: One reviewable unit of work
+labels: [task]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: What is true when this is done?
+    validations:
+      required: true
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      placeholder: "#38"

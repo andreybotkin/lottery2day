@@ -1,0 +1,125 @@
+[project]
+name = "lottery2day"
+version = "0.1.0"
+description = "Draw history, consensus forecasting, oracles and arena for lottery2day.com"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = [
+  "alembic>=1.20,<2",
+  "fastapi>=0.170,<1",
+  "httpx>=0.29,<1",
+  "numpy>=2.6,<3",
+  "psycopg[binary]>=3.3,<4",
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.10,<3",
+  "scipy>=1.18,<2",
+  "sqlalchemy>=2.1,<3",
+  "uvicorn>=0.38,<1",
+]
+
+[project.scripts]
+lottery2day = "lottery2day.entrypoints.cli:main"
+
+[dependency-groups]
+dev = [
+  "import-linter>=2.5",
+  "mypy>=1.18",
+  "pytest>=9",
+  "ruff>=0.14",
+  "scipy-stubs>=1.16",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lottery2day"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["A", "ARG", "B", "C4", "C90", "DTZ", "E", "F", "I", "N", "PERF", "PL", "PT", "RET", "RUF", "S", "SIM", "UP", "W"]
+ignore = [
+  "PLR0913", # Explicit keyword arguments are clearer than parameter objects at composition roots.
+  "RUF001",  # Thai source text is matched on purpose.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ARG002", "S101", "PLR2004"]
+"migrations/**" = ["N999"]
+
+[tool.mypy]
+strict = true
+packages = ["lottery2day"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["database: needs a PostgreSQL server in TEST_DATABASE_URL"]
+
+[tool.importlinter]
+root_package = "lottery2day"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Domain layers stay free of frameworks and infrastructure"
+type = "forbidden"
+source_modules = [
+  "lottery2day.shared",
+  "lottery2day.draws.domain",
+  "lottery2day.forecasting.domain",
+  "lottery2day.oracles.domain",
+  "lottery2day.arena.domain",
+  "lottery2day.catalog",
+]
+forbidden_modules = [
+  "lottery2day.platform",
+  "lottery2day.entrypoints",
+  "lottery2day.draws.application",
+  "lottery2day.draws.infrastructure",
+  "lottery2day.forecasting.application",
+  "lottery2day.forecasting.infrastructure",
+  "lottery2day.arena.application",
+  "lottery2day.arena.infrastructure",
+  "sqlalchemy",
+  "fastapi",
+  "httpx",
+  "pydantic",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application layers know ports, not adapters"
+type = "forbidden"
+source_modules = [
+  "lottery2day.draws.application",
+  "lottery2day.forecasting.application",
+  "lottery2day.arena.application",
+]
+forbidden_modules = [
+  "lottery2day.platform",
+  "lottery2day.entrypoints",
+  "lottery2day.draws.infrastructure",
+  "lottery2day.forecasting.infrastructure",
+  "lottery2day.arena.infrastructure",
+  "sqlalchemy",
+  "fastapi",
+]
+
+[[tool.importlinter.contracts]]
+name = "Contexts depend in one direction"
+type = "layers"
+layers = [
+  "lottery2day.entrypoints",
+  "lottery2day.arena",
+  "lottery2day.oracles",
+  "lottery2day.forecasting",
+  "lottery2day.draws",
+  "lottery2day.catalog",
+  "lottery2day.platform",
+  "lottery2day.shared",
+]

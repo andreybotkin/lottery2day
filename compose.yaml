@@ -1,0 +1,48 @@
+name: lottery2day
+
+x-engine: &engine
+  build:
+    context: .
+    dockerfile: apps/engine/Dockerfile
+  environment:
+    LOTTERY2DAY_DATABASE_URL: postgresql+psycopg://lottery2day:lottery2day@postgres:5432/lottery2day
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: lottery2day
+      POSTGRES_PASSWORD: lottery2day
+      POSTGRES_DB: lottery2day
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U lottery2day]
+      interval: 2s
+      retries: 20
+
+  migrate:
+    <<: *engine
+    command: [alembic, upgrade, head]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *engine
+    command: [lottery2day, api, --host, 0.0.0.0]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *engine
+    command: [lottery2day, worker]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: apps/web
+    environment:
+      ENGINE_URL: http://api:8000
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
