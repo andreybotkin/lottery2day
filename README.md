@@ -24,8 +24,9 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
 - **Shows hits and misses.** Every draw since 1996 is a mark on a ring. Switch between the main
   forecast and the models behind it, or replay thirty years in fourteen seconds.
 - **Checks its facts.** 764 draws since 1995, compared between independent sources.
-- **Learns in the background.** A challenger network trains every few hours and replaces the
-  champion only if it is clearly better.
+- **Learns in the background.** Every few hours a copy of the network takes a lesson in artificial
+  lotteries whose true odds are known. It replaces the champion only if it does clearly better in a
+  new exam. Real draws are never used for training.
 - **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number. In the
   arena people and models compete by the same rules.
 - **Speaks** English and Thai, and is designed for a phone first.
@@ -38,10 +39,27 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
 ## Does it work?
 
 As software, yes. As a way to win, no. In a blind simulation of 740 draws the main forecast hit the
-last two digits 31 times, and blind guessing would be expected to hit them 37 times. No model beats
+last two digits 38 times, and blind guessing would be expected to hit them 37 times. No model beats
 chance reliably, and the site says so next to every score. What the project does show is how to
 measure a forecast fairly: forecast first, look at the result, then learn, and always compare with
 chance.
+
+What can be improved is how rarely a model is fooled by a fair lottery and how quickly it would
+notice an unfair one. We test that by hiding known patterns in invented histories:
+
+| Advantage of the main forecast over chance, in thousandths of a bit per digit | First version | Now |
+|---|---:|---:|
+| Fair lottery (0 is right) | −0.7 | 0.1 |
+| The last ten years of real draws | −1.2 | 0.0 |
+| Digits tend to repeat | 3.9 | 19.9 |
+| Digits tend to move up by one | 1.9 | 13.4 |
+| Absent digits tend to return | 6.2 | 16.0 |
+| Every machine is slightly worn | 1.7 | 4.0 |
+| One heavy ball per position | 21.9 | 21.7 |
+
+Each pattern was hidden in four invented histories, the same ones for both versions.
+`apps/engine/benchmarks/planted_patterns.py` repeats this with other histories, so its numbers differ
+a little.
 
 ## How it is built
 

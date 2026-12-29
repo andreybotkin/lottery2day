@@ -1460,13 +1460,9 @@
           "verdict": {
             "$ref": "#/components/schemas/Verdict"
           },
-          "hidden": {
+          "steps": {
             "type": "integer",
-            "title": "Hidden"
-          },
-          "steps_per_draw": {
-            "type": "integer",
-            "title": "Steps Per Draw"
+            "title": "Steps"
           },
           "learning_rate": {
             "type": "number",
@@ -1483,8 +1479,7 @@
         "required": [
           "finished_at",
           "verdict",
-          "hidden",
-          "steps_per_draw",
+          "steps",
           "learning_rate",
           "against_chance",
           "against_champion"

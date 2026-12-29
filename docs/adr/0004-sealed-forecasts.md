@@ -1,6 +1,6 @@
 # 0004: Forecasts are sealed and append-only
 
-**Status:** accepted
+**Status:** accepted. One exception was made before the first draw: [0009](0009-start-over-once.md)
 
 ## Context
 

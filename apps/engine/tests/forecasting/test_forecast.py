@@ -21,6 +21,8 @@ from lottery2day.forecasting.domain.forecast import (
     settling_draw,
     track_record,
 )
+from lottery2day.forecasting.domain.neural.network import DigitNet
+from lottery2day.forecasting.domain.neural.school import Architecture, newborn
 from lottery2day.forecasting.domain.ports import TrainingRun
 
 
@@ -63,22 +65,26 @@ class NoRuns:
     def champion(self) -> TrainingRun | None:
         return None
 
+    def champion_network(self) -> DigitNet | None:
+        return None
+
     def recent(self, limit: int) -> Sequence[TrainingRun]:
         return []
 
     def count(self) -> int:
         return 0
 
-    def add(self, run: TrainingRun) -> None:
+    def add(self, run: TrainingRun, network: DigitNet) -> None:
         raise NotImplementedError
 
 
 HISTORY = random_history(40)
+NET = newborn(Architecture(hidden=8, blocks=1), seed=1)
 
 
 def test_a_forecast_is_published_once() -> None:
     forecasts = Forecasts()
-    publish = PublishForecast(Draws(HISTORY), forecasts, NoRuns(), lambda: NOW)
+    publish = PublishForecast(Draws(HISTORY), forecasts, NoRuns(), NET, lambda: NOW)
     published = publish.execute()
     assert published is not None
     assert published.target_date == date(2027, 1, 2)
@@ -90,7 +96,7 @@ def test_a_forecast_is_published_once() -> None:
 
 def test_the_next_forecast_waits_for_the_result() -> None:
     after_sales_close = datetime(2027, 1, 2, 7, 30, tzinfo=UTC)
-    publish = PublishForecast(Draws(HISTORY), Forecasts(), NoRuns(), lambda: after_sales_close)
+    publish = PublishForecast(Draws(HISTORY), Forecasts(), NoRuns(), NET, lambda: after_sales_close)
     assert publish.execute() is None
 
 
@@ -103,13 +109,15 @@ def test_on_the_draw_day_the_result_must_be_confirmed(
 ) -> None:
     result = make_draw(date(2027, 1, 2), verification=verification)
     evening = datetime(2027, 1, 2, 9, 0, tzinfo=UTC)
-    publish = PublishForecast(Draws([*HISTORY, result]), Forecasts(), NoRuns(), lambda: evening)
+    publish = PublishForecast(
+        Draws([*HISTORY, result]), Forecasts(), NoRuns(), NET, lambda: evening
+    )
     assert (publish.execute() is not None) is is_published
 
 
 def test_the_seal_covers_the_content() -> None:
     forecasts = Forecasts()
-    SimulateBlindly(Draws(HISTORY), forecasts, lambda: NOW).execute()
+    SimulateBlindly(Draws(HISTORY), forecasts, NET, lambda: NOW).execute()
     seals = {forecast.seal for forecast in forecasts.all()}
     assert len(seals) == len(HISTORY) - WARM_UP_DRAWS
 
@@ -119,7 +127,7 @@ def test_the_simulation_is_blind() -> None:
 
     def simulated(history: Sequence[Draw]) -> Sequence[Forecast]:
         forecasts = Forecasts()
-        SimulateBlindly(Draws(history), forecasts, lambda: NOW).execute()
+        SimulateBlindly(Draws(history), forecasts, NET, lambda: NOW).execute()
         return forecasts.all()
 
     changed = [*HISTORY[:30], *(make_draw(draw.held_on) for draw in HISTORY[30:])]
@@ -159,7 +167,7 @@ def test_a_postponed_draw_settles_its_forecast() -> None:
 
 def test_track_record_skips_draws_without_a_result() -> None:
     forecasts = Forecasts()
-    SimulateBlindly(Draws(HISTORY), forecasts, lambda: NOW).execute()
+    SimulateBlindly(Draws(HISTORY), forecasts, NET, lambda: NOW).execute()
     draws = {draw.held_on: draw for draw in HISTORY[:-1]}
     record = track_record(forecasts.all(), draws, CONSENSUS, Prize.LAST2)
     assert len(record) == len(HISTORY) - WARM_UP_DRAWS - 1

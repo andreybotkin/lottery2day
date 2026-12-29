@@ -53,7 +53,8 @@ sequenceDiagram
 1. On draw afternoons the worker asks the sources every ten minutes.
 2. A result needs two agreeing sources on the day itself. From the next day one is enough.
 3. The forecast for the next draw is published once and sealed with a SHA-256 hash.
-4. Training continues in the background. A promoted network takes part from the next forecast on.
+4. Training continues in the background, in [artificial lotteries](adr/0010-artificial-lotteries.md).
+   A promoted network takes part from the next forecast on.
 
 ## How the consensus works
 
@@ -62,11 +63,15 @@ average. After each draw a model's weight is multiplied by `exp(-loss)`, where t
 surprise (negative log-likelihood) at the real result. One percent of the weight is then shared out
 evenly, so no model is written off forever. See [ADR 0003](adr/0003-hedge-consensus.md).
 
+Inside every expert the same rule mixes [bold and cautious versions](adr/0011-experts-tune-themselves.md)
+of its idea, so a worthless idea fades into chance.
+
 The uniform model, which knows nothing, is a full member of the pool. When it holds most of the
 weight, the consensus is telling us that history does not help.
 
 ## Honest measurement
 
+- The neural network never trains on real draws, and no model is chosen by its score on them.
 - Every score is *prequential*: forecast first, look at the result, then learn.
 - Past forecasts come from a [blind simulation](adr/0005-blind-simulation.md) and are labelled so.
 - Hits are always shown next to the hits that blind guessing would be expected to make.

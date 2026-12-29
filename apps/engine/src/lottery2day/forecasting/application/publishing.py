@@ -8,7 +8,7 @@ from lottery2day.draws.domain.ports import DrawRepository
 from lottery2day.draws.domain.schedule import next_draw_date, scheduled_between
 from lottery2day.forecasting.domain.evaluation import Ensemble, build_experts
 from lottery2day.forecasting.domain.forecast import Forecast, Origin, compose_forecast
-from lottery2day.forecasting.domain.neural.expert import NeuralConfig
+from lottery2day.forecasting.domain.neural.network import DigitNet
 from lottery2day.forecasting.domain.ports import ForecastRepository, TrainingRunRepository
 from lottery2day.shared.clock import BANGKOK, Clock
 
@@ -26,11 +26,13 @@ class PublishForecast:
         draws: DrawRepository,
         forecasts: ForecastRepository,
         runs: TrainingRunRepository,
+        foundation: DigitNet,
         clock: Clock,
     ) -> None:
         self._draws = draws
         self._forecasts = forecasts
         self._runs = runs
+        self._foundation = foundation
         self._clock = clock
 
     def execute(self) -> Forecast | None:
@@ -47,8 +49,7 @@ class PublishForecast:
             logger.info("Waiting for a second source for the draw of %s", latest.held_on)
             return None
 
-        champion = self._runs.champion()
-        ensemble = Ensemble(build_experts(champion.config if champion else NeuralConfig()))
+        ensemble = Ensemble(build_experts(self._runs.champion_network() or self._foundation))
         ensemble.live_through(self._draws.history())
         forecast = compose_forecast(
             ensemble,
@@ -65,13 +66,19 @@ class PublishForecast:
 class SimulateBlindly:
     """Fill the past with the forecasts the engine would have published at the time.
 
-    The founding network configuration is used on purpose: a tuned one was selected with
-    knowledge of the very draws being simulated.
+    The network learned from artificial lotteries only, so it has never seen these draws.
     """
 
-    def __init__(self, draws: DrawRepository, forecasts: ForecastRepository, clock: Clock) -> None:
+    def __init__(
+        self,
+        draws: DrawRepository,
+        forecasts: ForecastRepository,
+        foundation: DigitNet,
+        clock: Clock,
+    ) -> None:
         self._draws = draws
         self._forecasts = forecasts
+        self._foundation = foundation
         self._clock = clock
 
     def execute(self) -> int:
@@ -84,7 +91,7 @@ class SimulateBlindly:
         return len(simulated)
 
     def _replay(self, history: Sequence[Draw]) -> Iterator[Forecast]:
-        ensemble = Ensemble(build_experts(NeuralConfig()))
+        ensemble = Ensemble(build_experts(self._foundation))
         ensemble.live_through(history[:WARM_UP_DRAWS])
         previous = history[:WARM_UP_DRAWS][-1]
         for draw in history[WARM_UP_DRAWS:]:

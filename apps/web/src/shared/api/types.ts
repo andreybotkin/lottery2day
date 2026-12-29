@@ -11,6 +11,7 @@ export type ModelHistory = Schemas["ModelHistory"];
 export type HistoryEntry = Schemas["HistoryEntryOut"];
 export type ModelBoard = Schemas["ModelBoard"];
 export type Tally = Schemas["Tally"];
+export type Skill = Schemas["SkillOut"];
 export type TrainingLog = Schemas["TrainingLog"];
 export type Lottery = Schemas["LotteryOut"];
 export type Reading = Schemas["ReadingOut"];

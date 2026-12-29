@@ -2,7 +2,7 @@
 ENGINE := apps/engine
 WEB := apps/web
 
-.PHONY: help install check check-engine check-web api-types up down dataset smoke
+.PHONY: help install check check-engine check-web api-types up down dataset network smoke
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "%-14s %s\n", $$1, $$2}'
@@ -31,6 +31,9 @@ down: ## Stop the stack and delete its data
 
 dataset: ## Rebuild the historical dataset from its sources
 	cd $(ENGINE) && uv run lottery2day dataset
+
+network: ## Train the neural network that ships with the engine (about half an hour)
+	cd $(ENGINE) && uv run lottery2day network
 
 smoke: ## Check a running site: make smoke URL=https://lottery2day.com
 	python3 scripts/smoke.py $(or $(URL),http://localhost:3000)

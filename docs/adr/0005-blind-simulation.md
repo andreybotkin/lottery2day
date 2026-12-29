@@ -12,8 +12,8 @@ The first start replays all draws in order. For each one, the engine makes the f
 have published with only the draws before it. The first 24 draws are used for learning only. These
 forecasts are stored with the origin `simulated` and are never mixed with `live` ones in totals.
 
-The simulation uses the founding configuration of the network, not a later champion: champions are
-selected on recent draws, so using one would leak the future into the past.
+The network never trains on real draws ([0010](0010-artificial-lotteries.md)), so its weights carry no
+knowledge of the draws being simulated.
 
 ## Limits
 

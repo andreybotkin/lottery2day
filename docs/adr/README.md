@@ -10,3 +10,6 @@
 | [0006](0006-own-neural-network.md) | Write the neural network on NumPy |
 | [0007](0007-polite-sources.md) | Respect the limits of the sources |
 | [0008](0008-privacy-by-default.md) | Analytics after consent, geography without third parties |
+| [0009](0009-start-over-once.md) | Replace the first forecasts once |
+| [0010](0010-artificial-lotteries.md) | Teach the network in artificial lotteries |
+| [0011](0011-experts-tune-themselves.md) | Let every expert choose its own confidence |

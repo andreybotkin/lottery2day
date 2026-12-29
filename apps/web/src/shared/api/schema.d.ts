@@ -690,10 +690,8 @@ export interface components {
        */
       finished_at: string;
       verdict: components["schemas"]["Verdict"];
-      /** Hidden */
-      hidden: number;
-      /** Steps Per Draw */
-      steps_per_draw: number;
+      /** Steps */
+      steps: number;
       /** Learning Rate */
       learning_rate: number;
       against_chance: components["schemas"]["SkillOut"];

@@ -1,75 +1,203 @@
-"""What the neural expert sees: the recent past, digit by digit."""
+"""What DigitNet sees: for every digit at every position, the evidence that it is favoured.
 
-import math
-from collections import deque
-from datetime import date
+All arrays may carry one leading batch dimension, so the same code follows the real lottery and
+many artificial ones at once.
+"""
 
 import numpy as np
 
-from lottery2day.draws.domain.model import Draw, Prize
-from lottery2day.forecasting.domain.experts.base import digit_counts
+from lottery2day.forecasting.domain.evidence import PLACE_OF_ROW, PLACES, TARGET_ROWS
 from lottery2day.forecasting.domain.neural.network import Array
-from lottery2day.forecasting.domain.targets import DIGITS, TARGETS, positions
+from lottery2day.forecasting.domain.targets import DIGITS
 
+MONTHS = 12
+_CHANCE = 1.0 / DIGITS
+_HALF_LIVES = np.array([6.0, 24.0, 96.0, np.inf], dtype=np.float32)
+_DECAY = 0.5 ** (1.0 / _HALF_LIVES)
 _LAGS = 3
-_HALF_LIVES = (8.0, 48.0)
-_WEEKDAYS = 7
-_MONTHS = 12
+_LIMIT = 5.0
 
-OUTPUT_POSITIONS = sum(positions(target) for target in TARGETS)
-FEATURES = OUTPUT_POSITIONS * DIGITS * (_LAGS + len(_HALF_LIVES) + 1) + _WEEKDAYS + 4
+FEATURES = 2 * (4 * len(_HALF_LIVES) + 3) + 2 * len(_HALF_LIVES) + _LAGS + 7
 
 
-def position_slices() -> dict[Prize, slice]:
-    """Where each target sits among the network's output positions."""
-    slices, start = {}, 0
-    for target in TARGETS:
-        slices[target] = slice(start, start + positions(target))
-        start += positions(target)
-    return slices
+class _Counts:
+    """Fading digit counts at several half-lives, and the noise to expect in them."""
 
+    def __init__(self, shape: tuple[int, ...]) -> None:
+        self._excess = np.zeros((len(_HALF_LIVES), *shape, DIGITS), dtype=np.float32)
+        self._seen = np.zeros((len(_HALF_LIVES), *shape, 1), dtype=np.float32)
+        self._noise = np.zeros_like(self._seen)
 
-def digit_shares(draw: Draw) -> tuple[Array, Array]:
-    """Per output position, the share of each digit, and a mask of the prizes awarded."""
-    shares, mask = [], []
-    for target in TARGETS:
-        counts = digit_counts(draw.sheet[target], positions(target))
-        totals = counts.sum(axis=1, keepdims=True)
-        shares.append(counts / np.maximum(totals, 1.0))
-        mask.append((totals[:, 0] > 0).astype(np.float64))
-    return np.concatenate(shares), np.concatenate(mask)
+    def add(self, counts: Array) -> None:
+        total = counts.sum(axis=-1, keepdims=True)
+        decay = _DECAY.reshape(-1, *([1] * counts.ndim))
+        self._excess = self._excess * decay + (counts - total * _CHANCE)
+        self._seen = self._seen * decay + total
+        self._noise = self._noise * decay**2 + total
 
+    def describe(self) -> tuple[list[Array], list[Array]]:
+        """Surprise, bias, evidence and spread per position, then the spread of all positions.
 
-class FeatureState:
-    """Summaries of past draws, updated in constant time per draw. All inputs are centred."""
-
-    def __init__(self) -> None:
-        shape = (OUTPUT_POSITIONS, DIGITS)
-        self._recent: deque[Array] = deque((np.zeros(shape) for _ in range(_LAGS)), maxlen=_LAGS)
-        self._averages = [np.zeros(shape) for _ in _HALF_LIVES]
-        self._gaps = np.zeros(shape)
-
-    def vector(self, on: date) -> Array:
-        year_angle = 2 * math.pi * (on.month - 1) / _MONTHS
-        month_angle = 2 * math.pi * (on.day - 1) / 31
-        weekday = np.zeros(_WEEKDAYS)
-        weekday[on.weekday()] = 1.0
-        calendar = [
-            math.sin(year_angle),
-            math.cos(year_angle),
-            math.sin(month_angle),
-            math.cos(month_angle),
+        The overall spread tells how biased the lottery is as a whole.
+        """
+        surprise = _surprise(self._excess, self._noise)
+        spread = _spread(surprise, axis=(-1,))
+        details = [
+            *(surprise / 2.0),
+            *_bias(self._excess, self._seen),
+            *(np.log1p(self._seen) / 5.0),
+            *spread,
         ]
-        gaps = np.tanh(self._gaps / DIGITS - 1.0)
-        parts = [*self._recent, *self._averages, gaps]
-        return np.concatenate([*(part.ravel() for part in parts), weekday, calendar])
+        return details, list(spread.mean(axis=-2, keepdims=True))
 
-    def update(self, shares: Array, mask: Array) -> None:
-        awarded = mask[:, None]
-        centred = (shares - 1.0 / DIGITS) * awarded
-        self._recent.append(centred)
-        self._averages = [
-            average + (1.0 - 0.5 ** (1.0 / half_life)) * awarded * (centred - average)
-            for average, half_life in zip(self._averages, _HALF_LIVES, strict=True)
+    def forget(self, worlds: Array) -> None:
+        for array in (self._excess, self._seen, self._noise):
+            array[:, worlds] = 0.0
+
+
+class _MonthlyCounts:
+    """Digit counts for each month of the year."""
+
+    def __init__(self, batch: tuple[int, ...], rows: int) -> None:
+        self._batched = bool(batch)
+        self._everyone = np.arange(batch[0]) if batch else np.arange(1)
+        shape = (len(self._everyone), MONTHS, rows)
+        self._excess = np.zeros((*shape, DIGITS), dtype=np.float32)
+        self._seen = np.zeros((*shape, 1), dtype=np.float32)
+
+    def add(self, counts: Array, month: Array) -> None:
+        total = counts.sum(axis=-1, keepdims=True)
+        self._excess[self._everyone, month] += counts - total * _CHANCE
+        self._seen[self._everyone, month] += total
+
+    def describe(self, month: Array) -> list[Array]:
+        excess, seen = self._excess[self._everyone, month], self._seen[self._everyone, month]
+        surprise = _surprise(excess, seen)
+        columns = [surprise / 2.0, _bias(excess, seen), _spread(surprise, axis=(-2, -1))]
+        if self._batched:
+            return columns
+        return [column.squeeze(0) for column in columns]
+
+    def forget(self, worlds: Array) -> None:
+        self._excess[worlds] = 0.0
+        self._seen[worlds] = 0.0
+
+
+class _Habit:
+    """Whether digits marked by a signal come up more often than they should."""
+
+    def __init__(self, batch: tuple[int, ...]) -> None:
+        self._gain = np.zeros((*batch, 1, 1), dtype=np.float32)
+        self._noise = np.zeros_like(self._gain)
+
+    def add(self, signal: Array, counts: Array) -> None:
+        total = counts.sum(axis=-1, keepdims=True)
+        centred = signal - signal.mean(axis=-1, keepdims=True)
+        self._gain += (centred * counts).sum(axis=(-2, -1), keepdims=True)
+        self._noise += (_CHANCE * total * centred**2).sum(axis=(-2, -1), keepdims=True)
+
+    def strength(self) -> Array:
+        """Evidence for the habit, in units of two standard deviations."""
+        result: Array = 0.5 * self._gain / np.sqrt(self._noise + 1.0)
+        return result
+
+    def forget(self, worlds: Array) -> None:
+        self._gain[worlds] = 0.0
+        self._noise[worlds] = 0.0
+
+
+class Memory:
+    """Everything the network remembers about past draws, updated in constant time per draw."""
+
+    def __init__(self, batch: tuple[int, ...] = ()) -> None:
+        cells = (*batch, TARGET_ROWS, DIGITS)
+        self._cells = cells
+        self._own = _Counts(cells[:-1])
+        self._support = _Counts((*batch, PLACES))
+        self._own_months = _MonthlyCounts(batch, TARGET_ROWS)
+        self._support_months = _MonthlyCounts(batch, PLACES)
+        self._repeats, self._overdue = _Habit(batch), _Habit(batch)
+        self._lags = np.zeros((_LAGS, *cells), dtype=np.float32)
+        self._numbers_since = np.zeros(cells, dtype=np.float32)
+
+    def features(self, month: Array) -> Array:
+        """Inputs for the next draw, shaped (..., rows, 10, FEATURES). Months count from 0."""
+        own, own_spread = self._own.describe()
+        support, support_spread = self._support.describe()
+        by_place = [*support, *self._support_months.describe(month)]
+        waiting = self._waiting()
+        repeats, overdue = self._repeats.strength(), self._overdue.strength()
+        columns = [
+            *own,
+            *self._own_months.describe(month),
+            *(_per_row(column) for column in by_place),
+            *own_spread,
+            *support_spread,
+            *self._lags,
+            repeats,
+            np.abs(repeats),
+            repeats * self._lags[-1],
+            overdue,
+            np.abs(overdue),
+            overdue * waiting,
+            waiting,
         ]
-        self._gaps = np.where(awarded * shares > 0, 0.0, self._gaps + awarded)
+        stacked = np.stack([np.broadcast_to(column, self._cells) for column in columns], axis=-1)
+        result: Array = np.clip(stacked, -_LIMIT, _LIMIT)
+        return result
+
+    def add(self, own: Array, support: Array, month: Array) -> None:
+        """Learn a draw from its digit counts per row and per place."""
+        self._repeats.add(self._lags[-1], own)
+        self._overdue.add(self._waiting(), own)
+        self._own.add(own)
+        self._support.add(support)
+        self._own_months.add(own, month)
+        self._support_months.add(support, month)
+        total = own.sum(axis=-1, keepdims=True)
+        lag = np.where(total > 0, own / np.maximum(total, 1.0) - _CHANCE, 0.0)
+        self._lags = np.concatenate([self._lags[1:], lag[None]]).astype(np.float32)
+        since = np.where(own > 0, 0.0, self._numbers_since + total)
+        self._numbers_since = since.astype(np.float32)
+
+    def forget(self, worlds: Array) -> None:
+        """Start over in the selected entries of a batch."""
+        for part in (
+            self._own,
+            self._support,
+            self._own_months,
+            self._support_months,
+            self._repeats,
+            self._overdue,
+        ):
+            part.forget(worlds)
+        self._lags[:, worlds] = 0.0
+        self._numbers_since[worlds] = 0.0
+
+    def _waiting(self) -> Array:
+        """Below zero for a digit that has just come up, up to one for a long absent one."""
+        result: Array = np.tanh(self._numbers_since * _CHANCE - 1.0)
+        return result
+
+
+def _surprise(excess: Array, noise: Array) -> Array:
+    """How many standard deviations each digit is above chance."""
+    result: Array = excess / np.sqrt(_CHANCE * (1.0 - _CHANCE) * noise + 1.0)
+    return result
+
+
+def _bias(excess: Array, seen: Array) -> Array:
+    """How much more often than expected each digit came up, cautious while data is scarce."""
+    result: Array = 5.0 * excess / (seen + 50.0)
+    return result
+
+
+def _spread(surprise: Array, axis: tuple[int, ...]) -> Array:
+    """Near zero if the digits vary as much as chance makes them vary."""
+    result: Array = (surprise**2).mean(axis=axis, keepdims=True) - 1.0
+    return result
+
+
+def _per_row(column: Array) -> Array:
+    """Hand the evidence of a ticket place to every forecast row at that place."""
+    return column if column.shape[-2] == 1 else column[..., PLACE_OF_ROW, :]

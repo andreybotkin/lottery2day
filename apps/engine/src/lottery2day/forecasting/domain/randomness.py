@@ -9,7 +9,7 @@ from scipy.stats import chi2
 
 from lottery2day.draws.domain.model import Draw, Prize
 from lottery2day.forecasting.domain.distribution import Matrix
-from lottery2day.forecasting.domain.experts.base import digit_counts
+from lottery2day.forecasting.domain.evidence import digit_counts
 from lottery2day.forecasting.domain.targets import DIGITS, TARGETS, positions
 
 SIGNIFICANCE = 0.05

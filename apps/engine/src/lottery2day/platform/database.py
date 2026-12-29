@@ -8,6 +8,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     MetaData,
     String,
     Table,
@@ -58,6 +59,8 @@ training_runs = Table(
     Column("finished_at", DateTime(timezone=True), nullable=False, index=True),
     Column("verdict", String(16), nullable=False),
     Column("content", JSONB, nullable=False),
+    # The weights of a network that became the champion.
+    Column("network", LargeBinary),
 )
 
 players = Table(

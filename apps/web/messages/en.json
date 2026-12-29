@@ -37,7 +37,7 @@
     },
     "neural": {
       "name": "Neural network",
-      "idea": "Our own network looks for patterns in recent draws and keeps learning."
+      "idea": "Our own network has studied artificial lotteries with hidden flaws. It looks for the same flaws in the real one."
     },
     "frequency": {
       "name": "All-time favourites",
@@ -45,7 +45,7 @@
     },
     "hot": {
       "name": "Hot digits",
-      "idea": "Digits from the last year or two are on a roll."
+      "idea": "Digits that came up recently are on a roll."
     },
     "overdue": {
       "name": "Overdue digits",
@@ -57,7 +57,7 @@
     },
     "calendar": {
       "name": "Calendar",
-      "idea": "Every month has its own favourite digits."
+      "idea": "Every month, season and draw day has its own favourite digits."
     },
     "uniform": {
       "name": "Blind luck",
@@ -313,11 +313,11 @@
     "auditOdd": "{odd} of {total} tests found something unusual in {draws} draws, after correcting for the number of tests. A fair lottery triggers this about once in twenty audits.",
     "auditDetail": "{check, select, uniformity {Even digits} other {No memory}}: {prize}, position {position}, p = {p}",
     "training": "Training in the background",
-    "trainingHelp": "Every few hours a changed copy of our neural network learns the whole history again. It replaces the champion only if it is clearly better, and only for the next forecast.",
+    "trainingHelp": "Every few hours a copy of our neural network takes a lesson in artificial lotteries whose true odds we know. It replaces the champion only if it does clearly better in a new exam, and only for the next forecast. Real draws are never used for training, so its score against luck stays honest.",
     "runs": "{count, plural, one {# run so far} other {# runs so far}}",
     "finished": "Finished",
     "verdict": "Verdict",
-    "size": "Neurons",
+    "exam": "Exam against the champion",
     "advantage": "Against luck, bits per digit",
     "verdicts": {
       "founding": "First champion",
@@ -366,7 +366,7 @@
       },
       "models": {
         "title": "Models",
-        "body": "Seven models turn popular ideas, such as hot digits, overdue digits or favourite months, into probabilities. One of them is a neural network of our own. One is blind luck, so we always know what no knowledge looks like."
+        "body": "Seven models turn popular ideas, such as hot digits, overdue digits or favourite months, into probabilities. One of them is a neural network of our own. One is blind luck, so we always know what no knowledge looks like. Each model holds its idea with several strengths and listens to the cautious ones when the idea does not work."
       },
       "weights": {
         "title": "Weights",

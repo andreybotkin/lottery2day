@@ -15,9 +15,9 @@ from lottery2day.draws.domain.model import Draw, Prize, Verification
 from lottery2day.forecasting.domain.evaluation import Skill
 from lottery2day.forecasting.domain.experts.base import ExpertName
 from lottery2day.forecasting.domain.forecast import Forecast, HistoryEntry, Origin, Outcome
+from lottery2day.forecasting.domain.neural.school import Verdict
 from lottery2day.forecasting.domain.ports import TrainingRun
 from lottery2day.forecasting.domain.randomness import Check, CheckResult
-from lottery2day.forecasting.domain.tuning import Verdict
 from lottery2day.oracles.domain.reading import OracleKind, Reading
 
 type TicketNumber = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
@@ -191,8 +191,7 @@ class SkillOut(Schema):
 class TrainingRunOut(Schema):
     finished_at: datetime
     verdict: Verdict
-    hidden: int
-    steps_per_draw: int
+    steps: int
     learning_rate: float
     against_chance: SkillOut
     against_champion: SkillOut
@@ -202,9 +201,8 @@ class TrainingRunOut(Schema):
         return cls(
             finished_at=run.finished_at,
             verdict=run.verdict,
-            hidden=run.config.hidden,
-            steps_per_draw=run.config.steps_per_draw,
-            learning_rate=run.config.learning_rate,
+            steps=run.lesson.steps,
+            learning_rate=run.lesson.learning_rate,
             against_chance=SkillOut.of(run.against_chance),
             against_champion=SkillOut.of(run.against_champion),
         )

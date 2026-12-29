@@ -7,20 +7,23 @@ from typing import Protocol
 
 from lottery2day.forecasting.domain.evaluation import Skill
 from lottery2day.forecasting.domain.forecast import Forecast
-from lottery2day.forecasting.domain.neural.expert import NeuralConfig
-from lottery2day.forecasting.domain.tuning import Verdict
+from lottery2day.forecasting.domain.neural.network import DigitNet
+from lottery2day.forecasting.domain.neural.school import Lesson, Verdict
 
 
 @dataclass(frozen=True, slots=True)
 class TrainingRun:
-    """One background experiment with the neural expert."""
+    """One lesson of the neural network and how it was judged."""
 
     finished_at: datetime
     history_end: date
-    config: NeuralConfig
+    lesson: Lesson
     verdict: Verdict
     against_chance: Skill
+    """On recent real draws. It is reported and never used to choose a network."""
+
     against_champion: Skill
+    """In an exam of artificial lotteries. This decides."""
 
 
 class ForecastRepository(Protocol):
@@ -40,8 +43,14 @@ class ForecastRepository(Protocol):
 class TrainingRunRepository(Protocol):
     def champion(self) -> TrainingRun | None: ...
 
+    def champion_network(self) -> DigitNet | None:
+        """The network that forecasts, if any training run has finished."""
+        ...
+
     def recent(self, limit: int) -> Sequence[TrainingRun]: ...
 
     def count(self) -> int: ...
 
-    def add(self, run: TrainingRun) -> None: ...
+    def add(self, run: TrainingRun, network: DigitNet) -> None:
+        """Record a run. The network is kept only if it became the champion."""
+        ...

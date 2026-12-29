@@ -3,12 +3,14 @@
 from abc import ABC, abstractmethod
 from datetime import date
 from enum import StrEnum
+from typing import override
 
 import numpy as np
 
 from lottery2day.draws.domain.model import Draw, Prize
+from lottery2day.forecasting.domain.aggregation import HedgePool
 from lottery2day.forecasting.domain.distribution import DigitDistribution, Matrix
-from lottery2day.forecasting.domain.targets import DIGITS, TARGETS, positions
+from lottery2day.forecasting.domain.evidence import ROWS, support_counts, target_counts
 
 
 class ExpertName(StrEnum):
@@ -37,13 +39,42 @@ class Expert(ABC):
     def observe(self, draw: Draw) -> None: ...
 
 
-def digit_counts(numbers: tuple[str, ...], length: int) -> Matrix:
-    """How often each digit occurs at each position, as a (positions, 10) matrix."""
-    counts = np.zeros((length, DIGITS))
-    for number in numbers:
-        counts[np.arange(length), [int(character) for character in number]] += 1
-    return counts
+class TunedExpert(Expert):
+    """One idea, held with several strengths at once.
 
+    A popular idea never says how strongly to believe in it. So every expert keeps a range of
+    versions, from very cautious to bold, and listens more to those that forecast better. If the
+    idea is worthless, the cautious versions win and the forecast stays close to chance.
+    """
 
-def zeros_per_target(*leading: int) -> dict[Prize, Matrix]:
-    return {target: np.zeros((*leading, positions(target), DIGITS)) for target in TARGETS}
+    _SHARE = 0.002
+
+    def __init__(self, versions: int) -> None:
+        self._pool = HedgePool(np.ones(versions), self._SHARE)
+        self._cached: tuple[date, Matrix] | None = None
+
+    @abstractmethod
+    def _versions(self, on: date) -> Matrix:
+        """The forecast of every version, shaped (versions, rows, 10)."""
+
+    @abstractmethod
+    def _learn(self, targets: Matrix, support: Matrix, on: date) -> None:
+        """Take in the digit counts of a draw."""
+
+    @override
+    def predict(self, target: Prize, on: date) -> DigitDistribution:
+        blended = np.tensordot(self._pool.weights, self._forecasts(on), axes=1)
+        return DigitDistribution.from_scores(blended[ROWS[target]])
+
+    @override
+    def observe(self, draw: Draw) -> None:
+        targets = target_counts(draw)
+        losses = -(targets * np.log(self._forecasts(draw.held_on))).sum(axis=(1, 2))
+        self._pool.update(losses)
+        self._learn(targets, support_counts(draw), draw.held_on)
+        self._cached = None
+
+    def _forecasts(self, on: date) -> Matrix:
+        if self._cached is None or self._cached[0] != on:
+            self._cached = (on, self._versions(on))
+        return self._cached[1]

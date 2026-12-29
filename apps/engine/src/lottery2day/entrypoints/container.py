@@ -16,6 +16,8 @@ from lottery2day.draws.infrastructure.sources.lottery_co_th import LotteryCoThSo
 from lottery2day.draws.infrastructure.sources.sanook import SanookSource
 from lottery2day.forecasting.application.publishing import PublishForecast, SimulateBlindly
 from lottery2day.forecasting.application.training import TrainChallenger
+from lottery2day.forecasting.domain.neural.network import DigitNet
+from lottery2day.forecasting.infrastructure import weights
 from lottery2day.forecasting.infrastructure.repository import (
     SqlForecastRepository,
     SqlTrainingRunRepository,
@@ -67,13 +69,21 @@ class Container:
         )
 
     @cached_property
+    def foundation(self) -> DigitNet:
+        return weights.load_foundation()
+
+    @cached_property
     def publish_forecast(self) -> PublishForecast:
-        return PublishForecast(self.draws, self.forecasts, self.training_runs, self.clock)
+        return PublishForecast(
+            self.draws, self.forecasts, self.training_runs, self.foundation, self.clock
+        )
 
     @cached_property
     def simulate_blindly(self) -> SimulateBlindly:
-        return SimulateBlindly(self.draws, self.forecasts, self.clock)
+        return SimulateBlindly(self.draws, self.forecasts, self.foundation, self.clock)
 
     @cached_property
     def train_challenger(self) -> TrainChallenger:
-        return TrainChallenger(self.draws, self.training_runs, self.clock, np.random.default_rng())
+        return TrainChallenger(
+            self.draws, self.training_runs, self.foundation, self.clock, np.random.default_rng()
+        )

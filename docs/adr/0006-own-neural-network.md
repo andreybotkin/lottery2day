@@ -1,6 +1,6 @@
 # 0006: Write the neural network on NumPy
 
-**Status:** accepted
+**Status:** accepted. The training part is replaced by [0010](0010-artificial-lotteries.md)
 
 ## Context
 
