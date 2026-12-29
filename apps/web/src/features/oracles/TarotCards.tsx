@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type messages from "../../../messages/en.json";
 import { CardBack, type Departure } from "./CardHeap";
-import { SPREAD } from "./domain/chance";
+import { SPREAD_PLACES } from "./CardReading";
 import type { Step } from "./domain/reading";
 
 export type CardSlug = keyof (typeof messages)["tarot"];
@@ -17,13 +17,14 @@ interface TakenCard {
 
 /** Room for three cards. Each flies in from the heap and turns over. */
 export function TarotCards({ cards }: { cards: readonly TakenCard[] }) {
+  const t = useTranslations("spread");
   return (
     <ul className="relative z-10 mx-auto grid max-w-[17rem] grid-cols-3 gap-3 sm:max-w-md sm:gap-6">
-      {Array.from({ length: SPREAD }, (_, index) => {
+      {SPREAD_PLACES.map((place, index) => {
         const card = cards[index];
         return (
-          <li key={index} className="text-center">
-            <div className="card-place">{card && <FlyingCard {...card} />}</div>
+          <li key={place} className="text-center">
+            <div className="card-place">{card ? <FlyingCard {...card} /> : t(place)}</div>
             {/* The heap below must not move while somebody reaches for it. */}
             <div className="mt-2 min-h-24">{card && <Caption step={card.step} />}</div>
           </li>

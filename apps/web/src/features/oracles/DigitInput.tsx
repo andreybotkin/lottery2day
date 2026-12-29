@@ -6,10 +6,8 @@ interface DigitInputProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** Places that belong together. Without names they are one plain number. */
-  groups: readonly { name?: string; length: number }[];
-  /** Digits come in from this side. */
-  from: "left" | "right";
+  /** Places that belong together, from left to right. */
+  groups: readonly { name: string; length: number }[];
   isWrong?: boolean;
   /** What the digits mean so far, or what is wrong with them. */
   note?: ReactNode;
@@ -26,13 +24,13 @@ const digitsOf = (typed: string) =>
  * the clipboard and a screen reader work as everywhere. It keeps the phone's own keyboard away.
  */
 export function DigitInput(props: DigitInputProps) {
-  const { label, value, onChange, groups, from, isWrong = false, note } = props;
+  const { label, value, onChange, groups, isWrong = false, note } = props;
   const t = useTranslations("play.keys");
   const id = useId();
   const total = groups.reduce((sum, { length }) => sum + length, 0);
   const isFull = value.length === total;
-  const shown = from === "left" ? value.padEnd(total) : value.padStart(total);
-  const next = isFull ? -1 : from === "left" ? value.length : total - 1 - value.length;
+  const shown = value.padEnd(total);
+  const next = isFull ? -1 : value.length;
   const startOf = (index: number) =>
     groups.slice(0, index).reduce((sum, { length }) => sum + length, 0);
   const digitKey = (digit: string) => (
@@ -57,11 +55,9 @@ export function DigitInput(props: DigitInputProps) {
           return (
             <span key={index} className="block" style={{ flex: length }}>
               <Slots digits={shown.slice(start, start + length)} next={next - start} />
-              {name && (
-                <span aria-hidden className="mt-1 block text-center text-sm text-soft">
-                  {name}
-                </span>
-              )}
+              <span aria-hidden className="mt-1 block text-center text-sm text-soft">
+                {name}
+              </span>
             </span>
           );
         })}

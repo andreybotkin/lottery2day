@@ -1,4 +1,5 @@
 import type { Reading } from "./domain/reading";
+import type { Meanings } from "./meanings";
 
 /** What every game on the oracle's table gets. */
 export interface GameProps {
@@ -8,6 +9,7 @@ export interface GameProps {
   draw: string;
   /** Nobody born after this day may play. */
   latestBirthday: string;
+  meanings: Meanings;
   /** Tells the finished number, or null as soon as a new game starts. */
   onReading: (reading: Reading | null) => void;
 }

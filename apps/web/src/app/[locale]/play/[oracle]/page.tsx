@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { oracleFrom, slugOf } from "@/features/oracles/kinds";
 import { DREAMS } from "@/features/oracles/domain/personal";
 import { DreamBook } from "@/features/oracles/DreamBook";
+import { loadMeanings } from "@/features/oracles/meanings";
 import { OracleTable } from "@/features/oracles/OracleTable";
 import { latestAdultBirthday } from "@/shared/lib/dates";
 import { getForecast } from "@/shared/api/server";
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function OraclePage({ params }: Props) {
-  const kind = oracleFrom((await params).oracle);
+  const { locale, oracle } = await params;
+  const kind = oracleFrom(oracle);
   if (!kind) notFound();
   const t = await getTranslations("play");
   const { picks, target_date } = await getForecast();
@@ -41,6 +43,7 @@ export default async function OraclePage({ params }: Props) {
         kind={kind}
         forecast={forecast}
         draw={target_date}
+        meanings={await loadMeanings(kind, locale)}
         latestBirthday={latestAdultBirthday(new Date())}
       />
       {kind === "dream" && <DreamBook />}

@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { formatDay } from "@/shared/lib/dates";
-import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { BirthdayGame } from "./BirthdayGame";
 import { DiceGame } from "./DiceGame";
 import type { OracleKind, Reading } from "./domain/reading";
@@ -22,8 +21,15 @@ const GAMES: Record<OracleKind, ComponentType<GameProps>> = {
   dice: DiceGame,
   siam_si: SiamSiGame,
 };
-/** Time to look at the last sign before the page moves on to the number. */
-const LOOK_MS: Partial<Record<OracleKind, number>> = { tarot: 1900, dice: 1400, siam_si: 1400 };
+/**
+ * How long to look at the signs before the page moves on to the number. The page stays where it is
+ * for readers of a card or a stick, and for hands on the drums.
+ */
+const LOOK_MS: Partial<Record<OracleKind, number>> = {
+  birthday: 0,
+  dream: 0,
+  dice: 1400,
+};
 
 type OracleTableProps = Omit<GameProps, "onReading"> & { kind: OracleKind };
 
@@ -37,10 +43,11 @@ export function OracleTable({ kind, ...question }: OracleTableProps) {
 
   // On a phone the number lies below the fold.
   useEffect(() => {
-    if (!reading) return;
+    const wait = reading && LOOK_MS[reading.kind];
+    if (typeof wait !== "number") return;
     const timer = setTimeout(
       () => result.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
-      LOOK_MS[reading.kind] ?? 0,
+      wait,
     );
     return () => clearTimeout(timer);
   }, [reading]);
@@ -80,7 +87,6 @@ export function OracleTable({ kind, ...question }: OracleTableProps) {
             ??????
           </p>
         )}
-        <Disclaimer className="mt-auto text-sm text-soft" />
       </aside>
     </div>
   );

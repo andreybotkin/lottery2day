@@ -1,5 +1,5 @@
 import { latestAdultBirthday, weekday } from "@/shared/lib/dates";
-import { digitalRoot, NUMBER_DIGITS, readSigns, type Reading } from "./reading";
+import { digitalRoot, NUMBER_DIGITS, readSigns, type Reading, type Step } from "./reading";
 
 // Oracles that answer to something personal. The answer never leaves the browser.
 
@@ -46,12 +46,19 @@ export const DREAM_BOOK = {
 export type Dream = keyof typeof DREAM_BOOK;
 export const DREAMS = Object.keys(DREAM_BOOK) as Dream[];
 
-/** Takes the number as it was typed, so 07 stays 07. */
-export function consultLuckyNumber(typed: string, forecast: string): Reading {
-  if (!/^\d+$/.test(typed) || typed.length > NUMBER_DIGITS) {
-    throw new RangeError(`A lucky number has one to ${NUMBER_DIGITS} digits`);
+/** Digits that the visitor chose, `mine`, among those that the main forecast keeps. */
+export function readLuckyNumber(digits: string, mine: readonly boolean[]): Reading {
+  if (digits.length !== NUMBER_DIGITS || mine.length !== NUMBER_DIGITS) {
+    throw new RangeError(`A number has ${NUMBER_DIGITS} digits`);
   }
-  return readSigns("lucky_number", [{ symbol: "number", digits: typed, detail: "" }], forecast);
+  const steps: Step[] = [];
+  [...digits].forEach((digit, index) => {
+    const symbol = mine[index] ? "number" : "forecast";
+    const last = steps.at(-1);
+    if (last?.symbol === symbol) last.digits += digit;
+    else steps.push({ symbol, digits: digit, detail: "" });
+  });
+  return readSigns("lucky_number", steps, "");
 }
 
 /** The Buddhist era, which Thai documents use, is this many years ahead. */

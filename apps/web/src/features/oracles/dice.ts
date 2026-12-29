@@ -10,10 +10,16 @@ export const DICE = 12;
 const HALF = 0.5;
 const GRAVITY = 70;
 /** What a pull of 1 m/s² in the phone does to the dice. */
-const PULL = 7;
-/** Shaking also throws them up, as a hand does. */
+const PULL = 18;
+/** A harder pull adds less and less, so that a wild shake stays inside the tray. */
+const SOFTENED = 14;
+/** Every push also throws them up, as a hand does. That makes light dice, which roll easily. */
 const THROW = 10;
-const FRICTION = 0.35;
+/** The force, in m/s², of a hand that holds still. */
+const TREMOR = 1.2;
+/** Worn edges: a pull also turns the dice over instead of only dragging them along. */
+const ROLL = 3;
+const FRICTION = 0.4;
 const BOUNCE = 0.35;
 /** Resistance of a cube to turning, the same around every axis. */
 const INERTIA = 1 / 6;
@@ -23,6 +29,10 @@ const STEP = 1 / 240;
 const LONGEST_FRAME = 0.05;
 /** They lie still for this long, in seconds, before the throw counts. */
 const PATIENCE = 0.15;
+/** How far the dice must have turned, in radians and on average, to count as thrown. */
+const ROLLED = 2.5;
+/** After the throw a crooked phone pulls less and less. It takes these times, in seconds. */
+const LETTING_GO = { after: 0.6, within: 0.6 };
 const GATHERING = 0.7;
 
 const AXES = [
@@ -129,7 +139,9 @@ export function createDice(random: () => number = Math.random) {
     speed: [0, 0, 0],
     spin: [0, 0, 0],
   }));
-  let wasShaken = false;
+  let rolled = 0;
+  /** How long the phone has been held still. */
+  let calm = 0;
   let quiet = 0;
   /** Once all dice lie flat: their pairs from left to right, and how they get there. */
   let gathering: { from: DieBody; to: Vector; twist: number }[] | null = null;
@@ -143,14 +155,20 @@ export function createDice(random: () => number = Math.random) {
     Math.hypot(...die.spin) < 0.8;
 
   const move = (motion: Motion, dt: number) => {
+    const pushed = Math.max(0, motion.strength - TREMOR);
+    const tilted = Math.max(0, 1 - Math.max(0, calm - LETTING_GO.after) / LETTING_GO.within);
+    const share =
+      ((rolled < ROLLED ? 1 : tilted) * PULL) /
+      (1 + Math.hypot(motion.side, motion.ahead, motion.up) / SOFTENED);
     const pull: Vector = [
-      motion.side * PULL,
-      motion.ahead * PULL,
-      -GRAVITY + motion.up * PULL + (motion.shaking ? motion.strength * THROW : 0),
+      motion.side * share,
+      motion.ahead * share,
+      -GRAVITY + motion.up * share + pushed * THROW,
     ];
     for (const die of dice) {
       die.speed = scale(add(die.speed, scale(pull, dt)), 1 - 0.3 * dt);
       die.spin = scale(die.spin, 1 - 0.8 * dt);
+      die.spin = add(die.spin, scale([-pull[1], pull[0], 0], ROLL * dt));
       die.centre = add(die.centre, scale(die.speed, dt));
       die.turn = turned(die.turn, die.spin, dt);
     }
@@ -161,12 +179,13 @@ export function createDice(random: () => number = Math.random) {
   };
 
   const watch = (motion: Motion, dt: number) => {
-    if (motion.shaking) {
-      wasShaken = true;
+    for (const { spin } of dice) rolled += (Math.hypot(spin[0], spin[1]) * dt) / DICE;
+    calm = motion.strength > 2 * TREMOR ? 0 : calm + dt;
+    if (calm === 0) {
       quiet = 0;
       return;
     }
-    if (!wasShaken) return;
+    if (rolled < ROLLED) return;
     quiet = dice.every(isSettled) ? quiet + dt : 0;
     if (quiet >= PATIENCE) gather();
     // A die that leans on another one gets a knock, as it would at any table.

@@ -133,15 +133,20 @@
     "copied": "Copied",
     "lucky_number": {
       "name": "Lucky number",
-      "teaser": "The number that follows you everywhere",
-      "label": "Your favourite number",
-      "help": "Up to six digits. They come at the end of the result, and the main forecast for this draw fills the places before them. Your number stays in your browser."
+      "teaser": "Six drums to turn, flick or shake",
+      "label": "Turn the drums to your lucky number",
+      "help": "The drums start with the main forecast for this draw. Every drum that you turn is yours, and the others keep the forecast. Your number stays in your browser.",
+      "turn": "Turn one slowly to choose a digit, or flick it and leave it to luck.",
+      "shake": "Turn one slowly to choose a digit, flick it, or shake your phone to spin them all.",
+      "spin": "Spin them all",
+      "reset": "Start over",
+      "drum": "Digit {number}"
     },
     "birthday": {
       "name": "Birthday",
       "teaser": "The planet of the day you were born",
       "label": "Your date of birth",
-      "help": "The result is made of the day, the month, the number of your weekday’s planet and the sum of your whole birth date. For people aged 20 and over. The date stays in your browser and is not sent to us.",
+      "help": "The result is made of the day, the month, the number of your weekday’s planet and the sum of your whole birth date. The date stays in your browser and is not sent to us.",
       "day": "Day",
       "month": "Month",
       "year": "Year",
@@ -152,19 +157,20 @@
     },
     "tarot": {
       "name": "Tarot",
-      "teaser": "Three cards from the 1909 deck",
+      "teaser": "Your past, present and future in three cards",
       "help": "What is on each card is settled before you touch the heap. Every card gives two digits: its number, from 00 to 21. A reversed card is read backwards, so 18 becomes 81.",
       "pick": "{count, plural, one {Take one more card} other {Take # cards}}",
       "push": "Push the heap apart with your finger, then tap the card you want.",
-      "card": "Card {number}, face down"
+      "card": "Card {number}, face down",
+      "reading": "What the cards say"
     },
     "dice": {
       "name": "Dice",
       "teaser": "Pure chance, no forecast involved",
       "ask": "Throw the dice",
       "help": "Twelve dice roll in the tray and line up from left to right, two for every digit. Add the two up, and the last digit of the sum counts. The forecast plays no part here.",
-      "shake": "Shake your phone to throw the dice",
-      "hint": "They land when you stop.",
+      "shake": "Tilt or shake your phone to throw the dice",
+      "hint": "They count once they have rolled and lie still.",
       "without": "Throw without shaking"
     },
     "siam_si": {
@@ -184,7 +190,6 @@
       "book": "Every dream and its digits",
       "bookHelp": "These links come from folklore. They do not change the chance of any number."
     },
-    "open": "{count, plural, =0 {Your digits fill the whole number.} one {The main forecast fills # place.} other {The main forecast fills # places.}}",
     "keys": {
       "clear": "Clear",
       "erase": "Delete the last digit"
@@ -214,12 +219,6 @@
     "friday": "Friday",
     "saturday": "Saturday",
     "sunday": "Sunday"
-  },
-  "fortunes": {
-    "0": "A door you gave up on opens again. Walk in without hurrying.",
-    "1": "Good news travels slowly to you. It is already on its way.",
-    "2": "Hold on to what you have. This is a month for patience.",
-    "3": "Someone remembers a kindness of yours and returns it."
   },
   "tarot": {
     "fool": "The Fool",
@@ -449,7 +448,6 @@
     "updated": "Last changed on 29 December 2026."
   },
   "disclaimer": {
-    "title": "Just a game",
     "short": "This is a game, not a recommendation to buy lottery tickets.",
     "full": "This is a game, not a recommendation to buy lottery tickets. We accept no responsibility for any consequences of using this site. We are in no way connected with the lottery or the organisation that runs it, the Government Lottery Office of Thailand. We sell no tickets and take no bets. This is a non-commercial open-source project, without advertising or paid features, for people aged 20 and over."
   },
@@ -686,5 +684,16 @@
       "title": "Siam Si online: shake the Thai fortune sticks",
       "description": "Shake your phone until one of 28 numbered sticks falls out of the temple cup, then read your fortune and number."
     }
+  },
+  "omens": {
+    "great": "Very good omen",
+    "good": "Good omen",
+    "fair": "Mixed omen",
+    "careful": "Take care"
+  },
+  "spread": {
+    "0": "Past",
+    "1": "Present",
+    "2": "Future"
   }
 }

@@ -42,7 +42,6 @@ export function ForecastTicket({ forecast }: { forecast: Forecast }) {
               {t("forecast.title", { date: formatDay(forecast.target_date, locale) })}
             </h1>
             <p className="text-sm text-soft">{t("forecast.lottery")}</p>
-            <p className="w-full text-sm font-semibold">{t("disclaimer.short")}</p>
           </div>
 
           <ol className="mt-4 grid grid-cols-6 lg:mt-8 lg:gap-3" aria-label={main}>

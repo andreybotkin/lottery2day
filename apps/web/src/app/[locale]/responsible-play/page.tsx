@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import { policyMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
-import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PolicySections, policyLinks } from "@/shared/ui/Policy";
 
@@ -19,7 +18,6 @@ export default function ResponsiblePlayPage() {
   return (
     <>
       <PageHeader title={t("title")}>{t("intro")}</PageHeader>
-      <Disclaimer className="max-w-[75ch] text-lg" />
       <PolicySections
         sections={SECTIONS.map((id) => ({
           id,

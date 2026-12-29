@@ -1,7 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/shared/i18n/navigation";
 import { formatDay } from "@/shared/lib/dates";
-import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { REPOSITORY } from "@/shared/lib/site";
 
 const POLICIES = ["responsible-play", "terms", "privacy", "cookies"] as const;
@@ -19,7 +18,8 @@ export function Footer({ nextDraw }: { nextDraw: string | null }) {
               {t("footer.color", { weekday: formatDay(nextDraw, locale, { weekday: "long" }) })}
             </p>
           )}
-          <Disclaimer />
+          {/* The only place for it, on every page: a game, no liability, no tie to the lottery. */}
+          <p>{t("disclaimer.full")}</p>
           <p>{t("method.sections.limits.body")}</p>
         </div>
         <ul className="flex flex-wrap content-start gap-x-6 md:justify-end">

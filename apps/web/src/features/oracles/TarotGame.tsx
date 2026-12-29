@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { CardReading } from "./CardReading";
 import { CardBackPattern, CardHeap, type Departure } from "./CardHeap";
 import { readCards, shuffleDeck, SPREAD } from "./domain/chance";
 import { chance } from "./domain/random";
@@ -13,7 +14,7 @@ const newGame = (round: number) => ({
   taken: [] as readonly { card: number; from: Departure }[],
 });
 
-export function TarotGame({ onReading }: GameProps) {
+export function TarotGame({ meanings, onReading }: GameProps) {
   const t = useTranslations("play");
   const [{ round, deck, taken }, setGame] = useState(() => newGame(0));
   const isOver = taken.length === SPREAD;
@@ -37,9 +38,12 @@ export function TarotGame({ onReading }: GameProps) {
         cards={taken.map(({ card, from }) => ({ step: deck[card]!, from }))}
       />
       {isOver ? (
-        <button type="button" className="button-primary max-lg:w-full" onClick={startOver}>
-          {t("again")}
-        </button>
+        <>
+          <CardReading cards={taken.map(({ card }) => deck[card]!)} meanings={meanings} />
+          <button type="button" className="button-primary max-lg:w-full" onClick={startOver}>
+            {t("again")}
+          </button>
+        </>
       ) : (
         <div>
           <p role="status" className="font-display text-2xl">

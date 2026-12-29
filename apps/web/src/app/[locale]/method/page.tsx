@@ -2,7 +2,6 @@ import { useTranslations } from "next-intl";
 import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { REPOSITORY, siteUrl } from "@/shared/lib/site";
-import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
 interface Props {
@@ -24,14 +23,9 @@ print(hashlib.sha256(text.encode()).hexdigest() == forecast["seal"])'`;
 
 export default function MethodPage() {
   const t = useTranslations("method");
-  const disclaimer = useTranslations("disclaimer");
   return (
     <>
       <PageHeader title={t("title")}>{t("intro")}</PageHeader>
-      <section id="disclaimer" className="ticket mb-12 p-5 sm:p-8">
-        <h2 className="text-2xl">{disclaimer("title")}</h2>
-        <Disclaimer className="mt-2 max-w-[75ch] text-lg" />
-      </section>
       <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
         {SECTIONS.map((section) => (
           <section key={section} id={section}>

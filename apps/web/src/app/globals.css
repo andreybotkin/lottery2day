@@ -386,6 +386,68 @@
   opacity: 0.45;
 }
 
+/* Drums with digits, as in a combination lock. Three digits of each show. */
+.drum-lock {
+  --face: 3.1rem;
+  --radius: calc(var(--face) * 1.539);
+  --shade: light-dark(oklch(0.45 0.14 var(--hue) / 0.55), rgb(0 0 0 / 0.6));
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+  max-width: 28rem;
+  padding: 0.6rem;
+  border-radius: 1.1rem;
+  background: var(--color-day);
+}
+.drum {
+  position: relative;
+  height: calc(var(--face) * 2.75);
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: var(--color-paper);
+  perspective: 40rem;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.drum:active {
+  cursor: grabbing;
+}
+/* The drum curves away into the shade, and two lines mark the digit that counts. */
+.drum::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--color-day), var(--color-day)) 0 calc(50% - var(--face) / 2) / 100% 2px
+      no-repeat,
+    linear-gradient(var(--color-day), var(--color-day)) 0 calc(50% + var(--face) / 2) / 100% 2px
+      no-repeat,
+    linear-gradient(var(--shade), transparent 34%, transparent 66%, var(--shade));
+}
+.drum-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.drum-face {
+  position: absolute;
+  top: calc(50% - var(--face) / 2);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--face);
+  backface-visibility: hidden;
+  color: var(--color-soft);
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  line-height: 1;
+}
+.drum[data-mine="true"] .drum-face {
+  color: var(--color-day);
+}
+
 /* A heap of cards from above. 1em is a tenth of the width of the table. */
 .card-table {
   container-type: inline-size;
@@ -420,6 +482,10 @@
 
 /* Tarot cards turn over. */
 .card-place {
+  display: grid;
+  align-items: center;
+  color: var(--color-soft);
+  font-size: 0.875rem;
   aspect-ratio: 350 / 600;
   border-radius: 0.7rem;
   outline: 1.5px dashed var(--color-engraving);
@@ -433,7 +499,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   /* The name shows once the card has flown in and turned. */
-  .card-caption {
+  .card-caption,
+  .reading {
     animation: appear 300ms 1s both;
   }
   @keyframes appear {

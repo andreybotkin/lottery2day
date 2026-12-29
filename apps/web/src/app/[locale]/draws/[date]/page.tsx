@@ -9,7 +9,6 @@ import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { formatDay } from "@/shared/lib/dates";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
-import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
 interface Props {
@@ -61,7 +60,6 @@ export default async function DrawPage({ params }: Props) {
         {turn(dates[index + 1], t("previousDraw"))}
         {turn(dates[index - 1], t("nextDraw"))}
       </nav>
-      <Disclaimer className="mt-6 max-w-[75ch] text-soft" />
     </>
   );
 }

@@ -46,7 +46,6 @@ export function BirthdayGame({ draw, latestBirthday, onReading }: GameProps) {
           { name: t("play.birthday.month"), length: 2 },
           { name: t("play.birthday.year"), length: 4 },
         ]}
-        from="left"
         isWrong={isComplete && !isAdult}
         note={note()}
       />

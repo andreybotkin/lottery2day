@@ -27,6 +27,29 @@ describe("dice in a tray", () => {
     expect(game.pairs).toBeNull();
   });
 
+  it("slide when the phone is tilted a little", () => {
+    const game = createDice(randomFrom(2));
+    const middle = () => game.dice.reduce((sum, { centre }) => sum + centre[0], 0) / 12;
+    const before = middle();
+    // 15 degrees to the right.
+    for (let index = 0; index < 60; index++) game.step({ ...REST, side: 2.5 }, FRAME);
+    expect(middle()).toBeGreaterThan(before + 1);
+    expect(game.pairs).toBeNull();
+  });
+
+  it("are thrown by a light shake, but not by a hand that trembles", () => {
+    const shakeWith = (force: number) => {
+      const game = createDice(randomFrom(4));
+      for (let index = 0; index < 480 && !game.pairs; index++) {
+        const ahead = index < 90 ? force * Math.sin(index / 4) : 0;
+        game.step({ ...REST, ahead, strength: Math.abs(ahead) }, FRAME);
+      }
+      return game.pairs;
+    };
+    expect(shakeWith(1)).toBeNull();
+    expect(shakeWith(9)).toHaveLength(PAIRS.length);
+  });
+
   it("come to rest in pairs inside the tray, however they were shaken", () => {
     for (let seed = 1; seed <= 24; seed++) {
       const way = seed % 2 ? "ahead" : "side";

@@ -10,10 +10,10 @@ import {
 import {
   consultBirthday,
   consultDream,
-  consultLuckyNumber,
   DREAM_BOOK,
   DREAMS,
   parseBirthday,
+  readLuckyNumber,
 } from "@/features/oracles/domain/personal";
 import { chance } from "@/features/oracles/domain/random";
 import { digitalRoot, type Reading } from "@/features/oracles/domain/reading";
@@ -39,7 +39,12 @@ it("every number has six digits, and its steps spell it out", () => {
     ...times(200, () => readCards(shuffleDeck(chance).slice(0, SPREAD))),
     ...times(36, (index) => readDice(times(6, () => [1 + (index % 6), 1 + Math.floor(index / 6)]))),
     ...times(28, (index) => readStick(index + 1, FORECAST)),
-    ...times(6, (index) => consultLuckyNumber("7".repeat(index + 1), FORECAST)),
+    ...times(64, (bits) =>
+      readLuckyNumber(
+        FORECAST,
+        times(6, (place) => Boolean(bits & (1 << place))),
+      ),
+    ),
     ...times(3, (index) => consultDream(DREAMS.slice(0, index + 1), FORECAST)),
     consultBirthday("1990-12-05", DRAW),
   ];
@@ -50,16 +55,24 @@ it("every number has six digits, and its steps spell it out", () => {
 });
 
 describe("personal oracles", () => {
-  it("put a lucky number at the end, as it was typed", () => {
-    expect(consultLuckyNumber("7", FORECAST).number).toBe("482917");
-    expect(consultLuckyNumber("07", FORECAST).number).toBe("482907");
-    expect(partsOf(consultLuckyNumber("123456", FORECAST))).toEqual([["number", "123456"]]);
+  it("tell the digits of the visitor from those of the forecast", () => {
+    const mine = [false, true, true, false, false, true];
+    expect(partsOf(readLuckyNumber("477917", mine))).toEqual([
+      ["forecast", "4"],
+      ["number", "77"],
+      ["forecast", "91"],
+      ["number", "7"],
+    ]);
   });
 
-  it("accept lucky numbers of one to six digits", () => {
-    for (const typed of ["", "-1", "1.5", "1234567", "abc"]) {
-      expect(() => consultLuckyNumber(typed, FORECAST)).toThrow(RangeError);
-    }
+  it("read lucky numbers of six digits only", () => {
+    expect(() =>
+      readLuckyNumber(
+        "12345",
+        times(5, () => true),
+      ),
+    ).toThrow(RangeError);
+    expect(() => readLuckyNumber("123456", [])).toThrow(RangeError);
   });
 
   it("read a birthday by its day, its month, its planet and its sum", () => {

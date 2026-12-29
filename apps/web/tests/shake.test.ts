@@ -118,7 +118,7 @@ describe("a shaken cup", () => {
     for (const seed of SEEDS) {
       const { fallen } = play(swing({ hold }), { seed });
       expect(fallen!.centre[1]).toBeGreaterThan(110);
-      expect(Math.abs(fallen!.centre[0])).toBeLessThan(fallen!.centre[1]);
+      expect(Math.abs(fallen!.centre[0])).toBeLessThan(1.3 * fallen!.centre[1]);
     }
   });
 
@@ -126,7 +126,7 @@ describe("a shaken cup", () => {
     const sides = SEEDS.map((seed) => play(swing({ way: "right", phase: seed / 60 }), { seed }));
     for (const { fallen } of sides) {
       expect(Math.abs(fallen!.centre[0])).toBeGreaterThan(80);
-      expect(Math.abs(fallen!.centre[1])).toBeLessThan(70);
+      expect(Math.abs(fallen!.centre[1])).toBeLessThan(95);
     }
     const right = sides.filter(({ fallen }) => fallen!.centre[0] > 0).length;
     expect(right).toBeGreaterThan(10);
@@ -179,7 +179,7 @@ describe("a fallen stick", () => {
       expect(number[1]).toBeGreaterThan(14);
       return landedAt - fellAt;
     }).sort((a, b) => a - b);
-    expect(times[190]).toBeLessThan(1.2);
-    expect(times.at(-1)).toBeLessThan(1.5);
+    expect(times[190]).toBeLessThan(1.35);
+    expect(times.at(-1)).toBeLessThan(1.6);
   });
 });

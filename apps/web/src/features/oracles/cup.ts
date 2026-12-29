@@ -5,16 +5,16 @@ import { add, cross, dot, scale, unit, type Vector } from "./vector";
  * The world of the cup: x runs to the right, y away from the visitor and z up. The cup stands at the
  * origin. Lengths are units of the drawing, angles are degrees unless a name says otherwise.
  */
-export const CUP = { height: 70, rim: 32, base: 25 };
-export const STICK = { length: 90, width: 5.6 };
+export const CUP = { height: 74, rim: 48, base: 38 };
+export const STICK = { length: 98, width: 5.6 };
 /** As many as in most Thai temples. */
 export const STICKS = 28;
 /** Where the sticks stand, just above the bottom of the cup. */
 const BOTTOM = 8;
 /** A stick that has risen this far is out of the cup. */
-const DEPTH = 64;
+const DEPTH = 70;
 /** How far from the axis the middle of a stick can be, at its foot and at the rim. */
-const ROOM = { foot: 20, neck: 28.5 };
+const ROOM = { foot: 33, neck: 44.5 };
 const SPAN = CUP.height - BOTTOM;
 
 /** How much shaking, in m/s, brings out a stick that nothing holds. A hard shake is quicker. */
@@ -184,13 +184,13 @@ export function createCup(random: () => number = Math.random) {
     // Ahead it still drifts to one side, so that the cup does not hide it.
     const heading = unit(
       forward
-        ? [side * Math.min(0.6, 0.5 + Math.abs(lean[0]) / 60), 1, 0]
-        : [side, lean[1] / 60, 0],
+        ? [side * Math.min(0.85, 0.75 + Math.abs(lean[0]) / 60), 1, 0]
+        : [side, lean[1] / 90, 0],
     );
     return {
       index,
       heading,
-      clearance: forward ? 150 : 95,
+      clearance: forward ? 172 : 118,
       centre: scale(add(low, high), 0.5),
       direction: scale(add(high, scale(low, -1)), 1 / STICK.length),
       speed: add(scale(heading, (forward ? 130 : 60) + 2.5 * force), [0, 0, 80 + 3 * force]),

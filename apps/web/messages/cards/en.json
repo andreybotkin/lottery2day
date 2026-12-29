@@ -1,0 +1,90 @@
+{
+  "fool": {
+    "upright": "A fresh start and the courage to begin without knowing the end. Travel light and trust your curiosity.",
+    "reversed": "A leap without looking, or a fear that keeps you at the edge. Check the ground, then take one step."
+  },
+  "magician": {
+    "upright": "You have the tools and the will. What you name clearly, you can make happen.",
+    "reversed": "Talent that lies idle, or words that promise too much. Look closely at what is really on the table."
+  },
+  "high_priestess": {
+    "upright": "Something is known but not yet said. Listen to the quiet voice, for the answer comes from within.",
+    "reversed": "You talk over your own intuition, or a secret stands between people. Make silence and hear it."
+  },
+  "empress": {
+    "upright": "Warmth, growth and plenty. What you care for flourishes, be it people, a home or an idea.",
+    "reversed": "You give to everyone but yourself, or you hold on too tightly. Care for yourself as well."
+  },
+  "emperor": {
+    "upright": "Order, protection and a clear word. Set the rules yourself and keep to them.",
+    "reversed": "Control that has become stiff, or a lack of any structure. Be firm in the matter and mild in tone."
+  },
+  "hierophant": {
+    "upright": "Tradition, a teacher, a shared belief. The tried and tested way helps you now.",
+    "reversed": "A rule that no longer fits you. You may ask why, and find a way of your own."
+  },
+  "lovers": {
+    "upright": "A bond, and a choice made with the whole heart. Say yes only to what you truly mean.",
+    "reversed": "Two who pull in different directions, or a choice put off. Speak about what each of you values."
+  },
+  "chariot": {
+    "upright": "Will and direction bring you forward. Hold both reins, and the opposing forces pull for you.",
+    "reversed": "You push hard and go in circles. Stop, choose one goal, and start again."
+  },
+  "strength": {
+    "upright": "Gentle courage. You win by patience and kindness, not by force.",
+    "reversed": "You doubt yourself, or your temper leads. Be as mild with yourself as with a friend."
+  },
+  "hermit": {
+    "upright": "Time alone that brings light. Step back, and you will see the way more clearly.",
+    "reversed": "Withdrawal that has lasted too long. Someone would like to walk with you. Let them."
+  },
+  "wheel_of_fortune": {
+    "upright": "A turn of events that you did not steer. Move with it, for what is down comes up.",
+    "reversed": "The same pattern comes round again. Notice your part in it, and the wheel can turn another way."
+  },
+  "justice": {
+    "upright": "Cause and effect, and a fair decision. Be honest, first of all with yourself.",
+    "reversed": "Something is out of balance, or blame is in the wrong place. Look at the facts once more."
+  },
+  "hanged_man": {
+    "upright": "A pause that changes the view. Let go of the hurry, and the matter looks different.",
+    "reversed": "You wait where nothing more will come, or you give up too much. It is time to move."
+  },
+  "death": {
+    "upright": "An ending that makes room. It is not about dying but about change that cannot be undone.",
+    "reversed": "You hold on to what is already over. Letting go hurts less than holding on."
+  },
+  "temperance": {
+    "upright": "The right measure and calm mixing of opposites. Go slowly, and it will fit together.",
+    "reversed": "Too much of one thing. Find what is missing and add it drop by drop."
+  },
+  "devil": {
+    "upright": "A tie that you could loosen yourself: a habit, a craving, a dependence. See the chain for what it is.",
+    "reversed": "The chain is coming off. You notice what held you, and you take your freedom back."
+  },
+  "tower": {
+    "upright": "A sudden shock to something that stood on weak ground. What is true remains standing.",
+    "reversed": "You feel the cracks and put off the repair. A change you choose is softer than one that comes over you."
+  },
+  "star": {
+    "upright": "Hope and healing after a hard time. Show yourself as you are, and good things find you.",
+    "reversed": "Your confidence is dim, though the star still shines. Do one small thing that does you good."
+  },
+  "moon": {
+    "upright": "Dreams, moods and things half seen. Not everything is as it looks, so wait for daylight.",
+    "reversed": "The confusion clears. A fear turns out smaller than its shadow."
+  },
+  "sun": {
+    "upright": "Joy, clarity and warmth. Things are as good as they feel, so share them.",
+    "reversed": "The joy is there but behind a cloud. Do not ask too much of the day, and it will brighten."
+  },
+  "judgement": {
+    "upright": "A call that you cannot miss. Look back honestly, forgive, and rise to something new.",
+    "reversed": "You judge yourself too harshly, or you do not hear the call. Draw the line and go on."
+  },
+  "world": {
+    "upright": "A circle closes well. You have arrived, so celebrate before the next journey.",
+    "reversed": "Almost done, but one piece is missing. Finish it, and the way is free."
+  }
+}

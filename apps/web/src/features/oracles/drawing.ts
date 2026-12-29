@@ -8,6 +8,8 @@ export const PICTURE = { width: 360, height: 218, ground: 182 };
 const DOWN = (38 * Math.PI) / 180;
 const DISTANCE = 700;
 const DYED = 14;
+/** Room for half a number at the edge of the picture. */
+const MARGIN = 24;
 const CORNERS = 28;
 
 type Point = readonly [x: number, y: number];
@@ -98,16 +100,17 @@ export function drawFallen(stick: FallenStick) {
   const [low, high] = endsOf(stick);
   const [from, to] = [see(low).at, see(high).at];
   // The number stands beside the stick: above one that lies across, outside of one that points away.
-  const [x, y] = [to[0] - from[0], to[1] - from[1]];
-  const length = Math.hypot(x, y) || 1;
-  const across: Point = [-y / length, x / length];
-  const outwards = Math.sign(stick.centre[0]) * across[0] - across[1];
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const length = Math.hypot(dx, dy) || 1;
+  const across: Point = [-dy / length, dx / length];
+  const outwards = 2 * Math.sign(stick.centre[0]) * across[0] - across[1];
   const away = (outwards < 0 ? -1 : 1) * 36;
   const middle = see(stick.centre).at;
+  const [x, y] = [middle[0] + across[0] * away, middle[1] + across[1] * away];
   return {
     ...drawStick([low, high]),
     shadow: line([see(flatten(low)).at, see(flatten(high)).at]),
-    number: [short(middle[0] + across[0] * away), short(middle[1] + across[1] * away)] as Point,
+    number: [short(Math.max(MARGIN, Math.min(PICTURE.width - MARGIN, x))), short(y)] as Point,
   };
 }
 

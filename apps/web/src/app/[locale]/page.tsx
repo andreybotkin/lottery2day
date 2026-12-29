@@ -11,7 +11,6 @@ import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { formatDay } from "@/shared/lib/dates";
 import { siteUrl } from "@/shared/lib/site";
-import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { StructuredData } from "@/shared/ui/StructuredData";
 
 interface Props {
@@ -48,10 +47,7 @@ export default async function HomePage({ params }: Props) {
       />
       <div>
         <ForecastTicket forecast={forecast} />
-        <div className="mt-4 max-w-[75ch] space-y-3 text-soft max-lg:text-sm">
-          <Disclaimer />
-          <p>{t("forecast.chance")}</p>
-        </div>
+        <p className="mt-4 max-w-[75ch] text-soft max-lg:text-sm">{t("forecast.chance")}</p>
       </div>
 
       {latest && (
