@@ -151,6 +151,26 @@ describe("a shaken cup", () => {
     expect(place([0, 0, 70])[1]).toBeGreaterThan(30);
   });
 
+  it("lets the other sticks drop back once one has fallen", () => {
+    const measure = createShakeMeter();
+    const cup = createCup(randomFrom(9));
+    const readings = swing();
+    let second = 0;
+    for (; !cup.fallen; second += 1 / 60)
+      cup.step(measure(readings(second), second * 1000), 1 / 60);
+    const height = () =>
+      Math.max(
+        ...cup
+          .view()
+          .sticks.filter((_, index) => index !== cup.fallen!.index)
+          .map(({ lift }) => lift),
+      );
+    const before = height();
+    for (let frame = 0; frame < 45; frame++) cup.step(REST, 1 / 60);
+    expect(before).toBeGreaterThan(30);
+    expect(height()).toBeLessThan(25);
+  });
+
   it("comes to rest", () => {
     const cup = createCup(randomFrom(5));
     for (let index = 0; index < 120; index++) cup.step(REST, 1 / 60);

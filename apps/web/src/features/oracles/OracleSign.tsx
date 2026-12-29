@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { CupPicture } from "./CupPicture";
+import { CUP_FRAME } from "./drawing";
 import { Die } from "./Die";
 import type { OracleKind } from "./domain/reading";
 
@@ -43,7 +44,7 @@ export function OracleSign({ kind }: { kind: OracleKind }) {
 /** The full cup of the Siam Si page, cut out of its scene. */
 function SiamSiCup() {
   return (
-    <svg viewBox="128 74 104 130" aria-hidden className="h-28">
+    <svg viewBox={CUP_FRAME} aria-hidden className="h-28">
       <CupPicture />
     </svg>
   );

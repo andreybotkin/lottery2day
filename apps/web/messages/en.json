@@ -160,7 +160,7 @@
       "teaser": "Your past, present and future in three cards",
       "help": "What is on each card is settled before you touch the heap. Every card gives two digits: its number, from 00 to 21. A reversed card is read backwards, so 18 becomes 81.",
       "pick": "{count, plural, one {Take one more card} other {Take # cards}}",
-      "push": "Push the heap apart with your finger, then tap the card you want.",
+      "push": "Tap a card or drag it here.",
       "card": "Card {number}, face down",
       "reading": "What the cards say"
     },

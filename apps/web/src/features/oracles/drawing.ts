@@ -118,3 +118,16 @@ export function drawFallen(stick: FallenStick) {
 export const MAT = `${line(circle(1, 0, 90).map(([x, y]) => see([x * 176, 92 + y * 132, 0]).at))}Z`;
 
 export const FULL_CUP = drawCup(AT_REST);
+
+/** The part of the picture that the full cup takes up, as a view box. */
+export const CUP_FRAME = (() => {
+  const paths = [FULL_CUP.shadow, FULL_CUP.wall, ...FULL_CUP.sticks.map(({ body }) => body)];
+  const numbers = paths
+    .join(" ")
+    .match(/-?[\d.]+/g)!
+    .map(Number);
+  const [xs, ys] = [0, 1].map((rest) => numbers.filter((_, index) => index % 2 === rest));
+  const [left, top] = [Math.min(...xs!) - STICK.width, Math.min(...ys!) - STICK.width];
+  const [right, bottom] = [Math.max(...xs!) + STICK.width, Math.max(...ys!) + STICK.width];
+  return [left, top, right - left, bottom - top].map(short).join(" ");
+})();

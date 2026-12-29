@@ -451,7 +451,8 @@
 /* A heap of cards from above. 1em is a tenth of the width of the table. */
 .card-table {
   container-type: inline-size;
-  margin: 0.75rem auto 0;
+  position: relative;
+  margin: 0.5rem auto 0;
   max-width: 34rem;
 }
 .card-heap {
@@ -461,6 +462,10 @@
   touch-action: none;
   user-select: none;
   cursor: grab;
+}
+/* A card in the hand is above everything, also above the places it is carried to. */
+.card-table:has(.card-heap:active) {
+  z-index: 20;
 }
 .card-heap:active {
   cursor: grabbing;
@@ -485,11 +490,16 @@
   display: grid;
   align-items: center;
   color: var(--color-soft);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   aspect-ratio: 350 / 600;
   border-radius: 0.7rem;
   outline: 1.5px dashed var(--color-engraving);
   outline-offset: -1.5px;
+}
+.card-place[data-waiting="true"] {
+  background: var(--color-stub);
+  outline: 2.5px solid var(--color-day);
+  outline-offset: -2.5px;
 }
 .card-back {
   display: grid;
@@ -498,10 +508,9 @@
   background: var(--color-day);
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The name shows once the card has flown in and turned. */
   .card-caption,
   .reading {
-    animation: appear 300ms 1s both;
+    animation: appear 300ms both;
   }
   @keyframes appear {
     from {

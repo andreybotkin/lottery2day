@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type Ref } from "react";
 import type messages from "../../../messages/en.json";
 import { CardBack, type Departure } from "./CardHeap";
 import { SPREAD_PLACES } from "./CardReading";
@@ -8,25 +8,45 @@ import type { Step } from "./domain/reading";
 
 export type CardSlug = keyof (typeof messages)["tarot"];
 
-const FLIGHT_MS = 520;
+const FLIGHT_MS = 380;
+/** A little longer than a card takes to turn over. */
+const TURN_MS = 750;
 
 interface TakenCard {
   step: Step;
   from: Departure;
 }
 
-/** Room for three cards. Each flies in from the heap and turns over. */
-export function TarotCards({ cards }: { cards: readonly TakenCard[] }) {
+interface TarotCardsProps {
+  ref: Ref<HTMLUListElement>;
+  /** From the past to the future. */
+  cards: readonly (TakenCard | null)[];
+  /** All cards lie open. Until then they leave most of a small screen to the heap. */
+  isRead: boolean;
+  /** Somebody holds a card that could be put here. */
+  isWaiting: boolean;
+  /** A card has turned over. */
+  onOpen: () => void;
+}
+
+/** Places for three cards. Each flies in from the heap and turns over. */
+export function TarotCards({ ref, cards, isRead, isWaiting, onOpen }: TarotCardsProps) {
   const t = useTranslations("spread");
   return (
-    <ul className="relative z-10 mx-auto grid max-w-[17rem] grid-cols-3 gap-3 sm:max-w-md sm:gap-6">
+    <ul
+      ref={ref}
+      className={`relative z-10 grid grid-cols-3 ${
+        isRead ? "mx-auto max-w-[17rem] gap-3 sm:max-w-md sm:gap-6" : "w-44 shrink-0 gap-2 lg:w-72"
+      }`}
+    >
       {SPREAD_PLACES.map((place, index) => {
         const card = cards[index];
         return (
           <li key={place} className="text-center">
-            <div className="card-place">{card ? <FlyingCard {...card} /> : t(place)}</div>
-            {/* The heap below must not move while somebody reaches for it. */}
-            <div className="mt-2 min-h-24">{card && <Caption step={card.step} />}</div>
+            <div className="card-place" data-waiting={isWaiting && !card}>
+              {card ? <FlyingCard {...card} onOpen={onOpen} /> : t(place)}
+            </div>
+            {isRead && card && <Caption step={card.step} />}
           </li>
         );
       })}
@@ -34,9 +54,10 @@ export function TarotCards({ cards }: { cards: readonly TakenCard[] }) {
   );
 }
 
-function FlyingCard({ step, from }: TakenCard) {
+function FlyingCard({ step, from, onOpen }: TakenCard & { onOpen: () => void }) {
   const card = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const opened = useEffectEvent(onOpen);
 
   useEffect(() => {
     const element = card.current!;
@@ -51,9 +72,16 @@ function FlyingCard({ step, from }: TakenCard) {
       duration: isCalm ? 0 : FLIGHT_MS,
       easing: "cubic-bezier(0.3, 0, 0.2, 1)",
     });
-    flight.onfinish = () => setIsOpen(true);
-    return () => flight.cancel();
-  }, [from]);
+    let timer: ReturnType<typeof setTimeout>;
+    flight.onfinish = () => {
+      setIsOpen(true);
+      timer = setTimeout(() => opened(), isCalm ? 0 : TURN_MS);
+    };
+    return () => {
+      clearTimeout(timer);
+      flight.cancel();
+    };
+  }, [from.x, from.y, from.angle, from.width]);
 
   return (
     <div ref={card} className="card" data-open={isOpen}>
@@ -78,7 +106,7 @@ function FlyingCard({ step, from }: TakenCard) {
 function Caption({ step }: { step: Step }) {
   const t = useTranslations();
   return (
-    <p className="card-caption text-sm">
+    <p className="card-caption mt-2 text-sm">
       <span className="block numerals text-3xl text-day">{step.digits}</span>
       <span className="block font-semibold">{t(`tarot.${step.symbol as CardSlug}`)}</span>
       {step.detail === "reversed" && <span className="text-soft">{t("steps.reversed")}</span>}

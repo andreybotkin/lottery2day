@@ -105,6 +105,8 @@ interface Stick {
   pressure: number;
   /** From 0 in the cup to 1 at the point of falling out. */
   out: number;
+  /** How fast it drops back into the cup. */
+  sinking: number;
   rattle: number;
   rattleSpeed: number;
 }
@@ -134,6 +136,7 @@ export function createCup(random: () => number = Math.random) {
     neck: disc(neck),
     pressure: 0,
     out: 0,
+    sinking: 0,
     rattle: 0,
     rattleSpeed: 0,
   }));
@@ -261,11 +264,13 @@ export function createCup(random: () => number = Math.random) {
       stick.rattle = Math.max(0, stick.rattle + stick.rattleSpeed * dt);
       if (stick.rattle === 0) stick.rattleSpeed = Math.abs(stick.rattleSpeed) * 0.3;
 
-      if (fallen) return;
+      if (fallen || !motion.shaking) {
+        sink(stick, dt * freedom);
+        return;
+      }
       // Every stroke lets the sticks slide out a little, and those that are free slide farthest.
-      stick.out = motion.shaking
-        ? stick.out + (motion.strength / EFFORT) * freedom * dt
-        : Math.max(0, stick.out - 0.25 * dt);
+      stick.sinking = 0;
+      stick.out += (motion.strength / EFFORT) * freedom * dt;
       if (slipsOut(stick)) fallen = release(index, motion);
     });
   };
@@ -278,7 +283,9 @@ export function createCup(random: () => number = Math.random) {
     /** Whether the cup has come to rest, so that nothing is left to show. */
     isStill: () =>
       Math.hypot(...tiltSpeed) + hopSpeed < 0.5 &&
-      sticks.every(({ neck, rattleSpeed }) => Math.hypot(neck.vx, neck.vy, rattleSpeed) < 4),
+      sticks.every(
+        ({ neck, rattleSpeed, out }) => out === 0 && Math.hypot(neck.vx, neck.vy, rattleSpeed) < 4,
+      ),
     step(motion: Motion, seconds: number) {
       for (let left = Math.min(seconds, LONGEST_FRAME); left > 1e-6; left -= STEP) {
         const dt = Math.min(STEP, left);
@@ -291,6 +298,17 @@ export function createCup(random: () => number = Math.random) {
 }
 
 export type Cup = ReturnType<typeof createCup>;
+
+/** Nothing holds a stick up once the shaking is over, so it drops to the bottom of the cup. */
+function sink(stick: Stick, dt: number) {
+  if (stick.out === 0) return;
+  stick.sinking += (GRAVITY / DEPTH) * dt;
+  const height = stick.out ** 3 - stick.sinking * dt;
+  stick.out = height > 0 ? Math.cbrt(height) : 0;
+  if (height > 0) return;
+  stick.rattleSpeed = Math.min(60, stick.sinking * 8);
+  stick.sinking = 0;
+}
 
 /** Two sticks that meet push each other away. */
 function press(a: Stick, b: Stick, end: "foot" | "neck") {

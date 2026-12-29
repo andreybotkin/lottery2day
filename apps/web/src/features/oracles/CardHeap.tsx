@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, type PointerEvent, type MouseEvent } from "react";
 import { rosette } from "@/shared/lib/guilloche";
-import { CARD, heapOf, push, slide, TABLE, type HeapCard, type Point } from "./heap";
+import { CARD, carry, gripOn, heapOf, push, slide, TABLE, type HeapCard, type Point } from "./heap";
 
 /** A card on its way out of the heap, as it lay on the screen. */
 export interface Departure {
@@ -18,94 +18,151 @@ interface CardHeapProps {
   count: number;
   /** The cards that have left the heap. */
   taken: readonly number[];
-  onTake: (card: number, from: Departure) => void;
+  /** A card was tapped or, if there is a point on the screen, carried out of the heap to there. */
+  onTake: (card: number, from: Departure, to?: Point) => void;
+  /** A card is in the visitor's hand, or no longer. */
+  onHold: (isHeld: boolean) => void;
 }
 
-/** A finger that moves less than this, in pixels, taps. */
-const TAP = 7;
+/** What a finger does between touching the table and leaving it, in pixels and milliseconds. */
+interface Touch {
+  id: number;
+  start: Point;
+  startedAt: number;
+  at: Point;
+  time: number;
+  card: number | null;
+  /** Where on its card the finger is, once it carries the card. */
+  grip: Point | null;
+  drags: boolean;
+}
+
+/** A finger that moves less than this taps. A quick one may slip farther. */
+const TAP = { still: 9, quick: 26, quickMs: 240 };
+/** A finger that rests this long before it leaves throws nothing. */
+const HELD_MS = 80;
+/** Browsers send a click after a touch that has already been answered. */
+const ECHO_MS = 600;
 const BACK = rosette(Array<number>(10).fill(0.1), { radius: 100, petals: 12 });
 
 const placed = ({ x, y, angle }: HeapCard) =>
   `translate(${x.toFixed(3)}em,${y.toFixed(3)}em) rotate(${angle.toFixed(4)}rad)`;
 
-/** Cards face down in a heap. A finger pushes them apart, and a tap takes the one on top. */
-export function CardHeap({ count, taken, onTake }: CardHeapProps) {
+/**
+ * Cards face down in a heap. A finger carries the card it touches and drags the ones below along. A
+ * tap takes a card, and so does carrying it out of the heap at the top.
+ */
+export function CardHeap({ count, taken, onTake, onHold }: CardHeapProps) {
   const t = useTranslations("play.tarot");
   const table = useRef<HTMLDivElement>(null);
   const cards = useRef<HeapCard[]>(null);
-  const finger = useRef<{ at: Point; time: number; start: Point; drags: boolean; isDown: boolean }>(
-    null,
-  );
+  /** The numbers of the cards from the bottom of the heap to its top. */
+  const order = useRef<number[]>(null);
+  const finger = useRef<Touch>(null);
+  const answeredAt = useRef(-Infinity);
   const frame = useRef(0);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const heap = () => (cards.current ??= heapOf(count));
+  const stack = () => (order.current ??= heap().map((_, index) => index));
+  const lying = () => {
+    const held = finger.current?.grip ? finger.current.card : null;
+    return stack()
+      .filter((index) => index !== held && !taken.includes(index))
+      .map((index) => heap()[index]!);
+  };
 
+  const paint = () => {
+    stack().forEach((index, height) => {
+      const element = table.current?.querySelector<HTMLElement>(`[data-card="${index}"]`);
+      if (!element) return;
+      element.style.transform = placed(heap()[index]!);
+      element.style.zIndex = String(height);
+    });
+  };
   const run = () => {
     if (frame.current) return;
     let before = performance.now();
     frame.current = requestAnimationFrame(function next(now) {
-      const moving = slide(heap(), (now - before) / 1000);
+      const moves = slide(lying(), Math.max(0, now - before) / 1000);
       before = now;
-      heap().forEach((card, index) => {
-        const element = table.current?.querySelector<HTMLElement>(`[data-card="${index}"]`);
-        if (element) element.style.transform = placed(card);
-      });
-      frame.current = moving ? requestAnimationFrame(next) : 0;
+      paint();
+      frame.current = moves || finger.current?.drags ? requestAnimationFrame(next) : 0;
     });
   };
 
-  const pointOf = (event: PointerEvent): Point => {
-    const box = table.current!.getBoundingClientRect();
-    const unit = box.width / TABLE.width;
-    return { x: (event.clientX - box.left) / unit, y: (event.clientY - box.top) / unit };
+  const box = () => table.current!.getBoundingClientRect();
+  const onTable = ({ x, y }: Point): Point => {
+    const { left, top, width } = box();
+    return { x: ((x - left) * TABLE.width) / width, y: ((y - top) * TABLE.width) / width };
+  };
+  const take = (index: number, to?: Point) => {
+    const card = heap()[index]!;
+    const { left, top, width } = box();
+    const unit = width / TABLE.width;
+    const from = { x: left + card.x * unit, y: top + card.y * unit };
+    onTake(index, { ...from, width: CARD.width * unit, angle: card.angle }, to);
   };
 
-  const touch = (event: PointerEvent) => {
-    if (!event.isPrimary || event.button !== 0) return;
+  const touch = (event: PointerEvent<HTMLDivElement>) => {
+    if (finger.current || event.button !== 0) return;
+    // From now on the table hears of the finger, wherever it goes.
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const under = (event.target as Element).closest<HTMLElement>("[data-card]");
     const start = { x: event.clientX, y: event.clientY };
     finger.current = {
-      at: pointOf(event),
-      time: event.timeStamp,
+      id: event.pointerId,
       start,
+      startedAt: event.timeStamp,
+      at: start,
+      time: event.timeStamp,
+      card: under ? Number(under.dataset.card) : null,
+      grip: null,
       drags: false,
-      isDown: true,
     };
   };
   const drag = (event: PointerEvent) => {
     const held = finger.current;
-    if (!held?.isDown || !event.isPrimary) return;
+    if (held?.id !== event.pointerId) return;
+    const to = { x: event.clientX, y: event.clientY };
     if (!held.drags) {
-      const moved = Math.hypot(event.clientX - held.start.x, event.clientY - held.start.y);
-      if (moved < TAP) return;
+      if (Math.hypot(to.x - held.start.x, to.y - held.start.y) < TAP.still) return;
       held.drags = true;
-      // From now on the table hears of the finger, and the card under it is not clicked.
-      table.current?.setPointerCapture(event.pointerId);
+      if (held.card !== null) {
+        const { card } = held;
+        held.grip = gripOn(heap()[card]!, onTable(held.start));
+        order.current = [...stack().filter((index) => index !== card), card];
+        onHold(true);
+      }
     }
-    const at = pointOf(event);
-    const loose = heap().filter((_, index) => !taken.includes(index));
-    push(loose, held.at, at, Math.max(4, event.timeStamp - held.time) / 1000);
-    held.at = at;
+    const seconds = Math.max(4, event.timeStamp - held.time) / 1000;
+    const [before, after] = [onTable(held.at), onTable(to)];
+    push(lying(), before, after, seconds, held.grip ? 0.45 : 1);
+    if (held.grip) carry(heap()[held.card!]!, held.grip, after, seconds);
+    held.at = to;
     held.time = event.timeStamp;
     run();
   };
-  const release = () => {
-    if (finger.current) finger.current.isDown = false;
+  const letGo = (event: PointerEvent) => {
+    const held = finger.current;
+    if (held?.id !== event.pointerId) return;
+    finger.current = null;
+    answeredAt.current = event.timeStamp;
+    const { card, start, at } = held;
+    if (held.grip) onHold(false);
+    if (card === null || event.type === "pointercancel") return;
+    const way = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+    const isQuick = event.timeStamp - held.startedAt < TAP.quickMs;
+    if (way < (isQuick ? TAP.quick : TAP.still)) return take(card);
+    if (at.y < box().top) return take(card, at);
+    if (event.timeStamp - held.time > HELD_MS) {
+      Object.assign(heap()[card]!, { vx: 0, vy: 0, spin: 0 });
+    }
   };
-
-  const take = (event: MouseEvent<HTMLButtonElement>, index: number) => {
-    // Some browsers click after a drag as well. A keyboard clicks without any finger.
-    if (event.detail > 0 && finger.current?.drags) return;
-    const card = heap()[index]!;
-    const box = table.current!.getBoundingClientRect();
-    const unit = box.width / TABLE.width;
-    onTake(index, {
-      x: box.left + card.x * unit,
-      y: box.top + card.y * unit,
-      width: CARD.width * unit,
-      angle: card.angle,
-    });
+  /** For keyboards and screen readers. Fingers and mice have been answered before. */
+  const click = (event: MouseEvent, index: number) => {
+    if (event.timeStamp - answeredAt.current > ECHO_MS) take(index);
   };
 
   return (
@@ -115,8 +172,8 @@ export function CardHeap({ count, taken, onTake }: CardHeapProps) {
         className="card-heap"
         onPointerDown={touch}
         onPointerMove={drag}
-        onPointerUp={release}
-        onPointerCancel={release}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
       >
         {heapOf(count).map((card, index) =>
           taken.includes(index) ? null : (
@@ -125,9 +182,9 @@ export function CardHeap({ count, taken, onTake }: CardHeapProps) {
               type="button"
               data-card={index}
               className="heap-card"
-              style={{ transform: placed(card) }}
+              style={{ transform: placed(card), zIndex: index }}
               aria-label={t("card", { number: index + 1 })}
-              onClick={(event) => take(event, index)}
+              onClick={(event) => click(event, index)}
             >
               <CardBack />
             </button>
