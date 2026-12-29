@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useConfirmed } from "@/features/age/store";
 import { formatDay } from "@/shared/lib/dates";
 import { Digits } from "@/shared/ui/Digits";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
@@ -69,7 +70,9 @@ export function OracleTable({ kind, consensus, draw, latestBirthday }: OracleTab
     setAsking(false);
   };
 
-  const { armed, motion, arm, disarm } = useShake(kind === "siam_si");
+  // The age gate covers the page, but a phone could be shaken behind it.
+  const isAdult = useConfirmed() === true;
+  const { armed, motion, arm, disarm } = useShake(kind === "siam_si" && isAdult);
   const [cup, setCup] = useState({ round: 0, shakesItself: false });
 
   const startCup = async () => {

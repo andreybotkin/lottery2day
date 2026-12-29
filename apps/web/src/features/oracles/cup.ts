@@ -23,6 +23,8 @@ const LONGEST_FRAME = 0.05;
 
 /** How far each stick leans when nobody touches the cup, in degrees. */
 export const LEANS = [-16, -9, -3, 4, 10, 17];
+/** How close to the edge the middle of a lying stick may come. */
+const REACH = STICK.length / 2 + 5;
 const RADIANS = Math.PI / 180;
 
 /** Sticks of a cup at rest stand at different heights. */
@@ -97,9 +99,9 @@ export function createCup(random: () => number = Math.random) {
       x: CENTRE + Math.sin(angle) * reach,
       y: SCENE.floor - BOTTOM - cup.hop - Math.cos(angle) * reach,
       angle,
-      vx: side * (90 + 4 * force),
+      vx: side * (60 + 2.5 * force),
       vy: -(80 + 3 * force),
-      spin: side * (2 + 0.12 * force),
+      spin: side * (1.8 + 0.03 * force),
       landed: false,
     };
   };
@@ -165,12 +167,16 @@ export function createCup(random: () => number = Math.random) {
 
 export type Cup = ReturnType<typeof createCup>;
 
-/** Moves a falling stick: gravity, and a push at either end where it touches something. */
+/** Moves a falling stick: gravity, and a push at either end where it touches the floor. */
 function fall(stick: FallenStick, dt: number) {
   stick.vy += GRAVITY * dt;
   // The foot of the cup is in the way.
   const side = stick.x < CENTRE ? -1 : 1;
   if (stick.y > SCENE.floor - 40 && Math.abs(stick.x - CENTRE) < 88) stick.vx += side * 900 * dt;
+
+  // The edges draw it back without turning it. Against a wall it could come to stand upright.
+  const past = stick.x - Math.max(REACH, Math.min(SCENE.width - REACH, stick.x));
+  if (past !== 0) stick.vx -= (past * 400 + stick.vx * 30) * dt;
 
   stick.x += stick.vx * dt;
   stick.y += stick.vy * dt;
@@ -194,11 +200,6 @@ function fall(stick: FallenStick, dt: number) {
         stick.vx -= grip;
         stick.spin += (grip * ry) / INERTIA;
       }
-    }
-    const past = Math.max(0, stick.x + rx - SCENE.width) + Math.min(0, stick.x + rx);
-    if (past !== 0) {
-      stick.x -= past;
-      if (stick.vx * past > 0) stick.vx *= -BOUNCE;
     }
   }
   if (touching === 2 && Math.hypot(stick.vx, stick.vy) < 12 && Math.abs(stick.spin) < 0.3) {

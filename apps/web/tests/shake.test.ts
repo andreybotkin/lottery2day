@@ -76,6 +76,20 @@ describe("a fallen stick", () => {
     }
   });
 
+  it("lies down before its number is due, however the cup was shaken", () => {
+    const random = randomFrom(4711);
+    const times = Array.from({ length: 1000 }, (_, seed) => {
+      const [strength, hertz, phase] = [12 + 33 * random(), 2.5 + 2 * random(), random()];
+      const { fellAt, landedAt } = play((second) => swing(strength, hertz)(second + phase), {
+        seed: seed + 1,
+        seconds: 9,
+      });
+      return landedAt - fellAt;
+    }).sort((a, b) => a - b);
+    expect(times[950]).toBeLessThan(1);
+    expect(times.at(-1)).toBeLessThan(1.5);
+  });
+
   it("leaves a still cup behind", () => {
     const cup = createCup(randomFrom(5));
     for (let index = 0; index < 120; index++) cup.step(REST, 1 / 60);

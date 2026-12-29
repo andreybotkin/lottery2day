@@ -60,7 +60,9 @@ export function SiamSiScene({ shakenBy, motion, number, onFall }: SiamSiScenePro
       "transform",
       `translate(${fallen.x} ${fallen.y}) rotate(${angle})`,
     );
+    if (!fallen.landed) return;
     labelRef.current?.setAttribute("transform", `translate(${fallen.x} ${floor - 20})`);
+    labelRef.current?.setAttribute("visibility", "visible");
   };
 
   const motionAt = useEffectEvent((seconds: number, hand: ReturnType<typeof createHand>) =>
@@ -114,7 +116,7 @@ export function SiamSiScene({ shakenBy, motion, number, onFall }: SiamSiScenePro
       <g ref={fallenRef} visibility="hidden">
         <Stick />
       </g>
-      <g ref={labelRef}>
+      <g ref={labelRef} visibility="hidden">
         {number && (
           <text textAnchor="middle" className="roll fill-ink font-display text-4xl">
             {number}
