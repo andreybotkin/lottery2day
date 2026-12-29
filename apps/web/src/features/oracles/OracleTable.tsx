@@ -1,0 +1,178 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useState, type FormEvent } from "react";
+import { call } from "@/shared/api/client";
+import type { DreamSymbol, OracleKind, Reading } from "@/shared/api/types";
+import { Link } from "@/shared/i18n/navigation";
+import { formatDay } from "@/shared/lib/dates";
+import { Digits } from "@/shared/ui/Digits";
+import { Disclaimer } from "@/shared/ui/Disclaimer";
+import type messages from "../../../messages/en.json";
+import { SiamSiCup } from "./OracleSign";
+import { ReadingSteps } from "./ReadingSteps";
+import { TarotCards } from "./TarotCards";
+
+const MAX_DREAMS = 3;
+const SUSPENSE_MS = 900;
+
+interface OracleTableProps {
+  kind: OracleKind;
+  dreamBook: readonly DreamSymbol[];
+  today: string;
+}
+
+/** Where a visitor asks an oracle and receives a ticket. */
+export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const [reading, setReading] = useState<Reading | null>(null);
+  const [status, setStatus] = useState<"idle" | "asking" | "failed">("idle");
+  const [dreams, setDreams] = useState<readonly string[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  const ask = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setStatus("asking");
+    setReading(null);
+    setCopied(false);
+    try {
+      const [answer] = await Promise.all([
+        call<Reading>("/oracles", { body: question(kind, form, dreams) }),
+        new Promise((resolve) => setTimeout(resolve, kind === "siam_si" ? SUSPENSE_MS : 0)),
+      ]);
+      setReading(answer);
+      setStatus("idle");
+    } catch {
+      setStatus("failed");
+    }
+  };
+
+  const copy = async (ticket: string) => {
+    await navigator.clipboard.writeText(ticket);
+    setCopied(true);
+  };
+
+  const hasOwnButton = kind === "tarot" || kind === "dice" || kind === "siam_si";
+  const button = hasOwnButton ? t(`play.${kind}.ask`) : t("play.ask");
+  return (
+    <div className="ticket grid overflow-hidden lg:grid-cols-[1fr_21rem]">
+      <form onSubmit={ask} className="space-y-6 p-5 sm:p-8">
+        {kind === "lucky_number" && (
+          <label className="block">
+            <span className="font-semibold">{t("play.lucky_number.label")}</span>
+            <input
+              name="number"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]{1,6}"
+              maxLength={6}
+              required
+              autoComplete="off"
+              className="mt-2 block field w-full max-w-72 py-3 numerals text-5xl"
+            />
+          </label>
+        )}
+        {kind === "birthday" && (
+          <label className="block">
+            <span className="font-semibold">{t("play.birthday.label")}</span>
+            <input
+              name="born_on"
+              type="date"
+              min="1900-01-01"
+              max={today}
+              required
+              autoComplete="bday"
+              className="mt-2 block field text-xl"
+            />
+          </label>
+        )}
+        {kind === "dream" && (
+          <fieldset>
+            <legend className="font-semibold">{t("play.dream.label")}</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {dreamBook.map(({ symbol }) => {
+                const chosen = dreams.includes(symbol);
+                return (
+                  <button
+                    key={symbol}
+                    type="button"
+                    aria-pressed={chosen}
+                    disabled={!chosen && dreams.length === MAX_DREAMS}
+                    onClick={() =>
+                      setDreams(chosen ? dreams.filter((it) => it !== symbol) : [...dreams, symbol])
+                    }
+                    className="button-quiet px-4 aria-pressed:border-day aria-pressed:bg-day aria-pressed:text-on-day"
+                  >
+                    {t(`dreams.${symbol as keyof (typeof messages)["dreams"]}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+        {kind === "tarot" && (
+          <TarotCards key={reading?.ticket ?? "closed"} steps={reading?.steps} />
+        )}
+        {kind === "siam_si" && <SiamSiCup shaking={status === "asking"} />}
+
+        <p className="max-w-[60ch] text-soft">{t(`play.${kind}.help`)}</p>
+        <button
+          type="submit"
+          className="button-primary"
+          disabled={status === "asking" || (kind === "dream" && dreams.length === 0)}
+        >
+          {reading && hasOwnButton ? t("play.again") : button}
+        </button>
+        {status === "failed" && <p role="alert">{t("play.failed")}</p>}
+        {reading && (
+          <section className="border-t border-dashed border-engraving pt-6">
+            <h2 className="mb-4 text-xl">{t("play.steps")}</h2>
+            <ReadingSteps reading={reading} />
+          </section>
+        )}
+      </form>
+
+      <aside aria-live="polite" className="ticket-stub flex flex-col gap-5 p-5 pt-8 sm:p-8">
+        <p className="text-soft">
+          {t("play.result", {
+            date: reading ? formatDay(reading.target_date, locale) : "…",
+          })}
+        </p>
+        {reading ? (
+          <>
+            <Digits value={reading.ticket} className="text-6xl lg:text-5xl" />
+            <Link
+              href={{ pathname: "/arena", query: { number: reading.ticket, origin: kind } }}
+              className="button-primary"
+            >
+              {t("play.enter")}
+            </Link>
+            <button type="button" className="button-quiet" onClick={() => copy(reading.ticket)}>
+              {copied ? t("play.copied") : t("play.copy")}
+            </button>
+          </>
+        ) : (
+          <p aria-hidden className="numerals text-6xl text-engraving lg:text-5xl">
+            ??????
+          </p>
+        )}
+        <Disclaimer className="mt-auto text-sm text-soft" />
+      </aside>
+    </div>
+  );
+}
+
+function question(kind: OracleKind, form: FormData, symbols: readonly string[]) {
+  switch (kind) {
+    case "lucky_number":
+      return { kind, number: Number(form.get("number")) };
+    case "birthday":
+      return { kind, born_on: form.get("born_on") };
+    case "dream":
+      return { kind, symbols };
+    default:
+      return { kind };
+  }
+}

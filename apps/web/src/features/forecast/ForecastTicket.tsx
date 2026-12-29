@@ -1,0 +1,145 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useState, type CSSProperties } from "react";
+import { MODELS, TARGETS, type Forecast, type Model } from "@/shared/api/types";
+import { Link } from "@/shared/i18n/navigation";
+import { formatDay } from "@/shared/lib/dates";
+import { Choice } from "@/shared/ui/Choice";
+import { Digits } from "@/shared/ui/Digits";
+import { Rosette, Waves } from "@/shared/ui/Rosette";
+import { Countdown } from "./Countdown";
+import { DigitOdds } from "./DigitOdds";
+
+type DigitKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+
+/** The sealed forecast, printed as a lottery ticket. */
+export function ForecastTicket({ forecast }: { forecast: Forecast }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const [model, setModel] = useState<Model>("consensus");
+  const [position, setPosition] = useState(0);
+
+  const picks = forecast.picks[model];
+  const main = picks?.first?.[0] ?? "";
+  // Only the main forecast publishes its probabilities, so only it has an engraving of its own.
+  const odds = model === "consensus" ? forecast.consensus.first : undefined;
+  const selectedOdds = odds?.[position];
+
+  return (
+    <article className="ticket overflow-hidden lg:grid lg:grid-cols-[1fr_21rem]">
+      <div className="relative p-5 sm:p-8">
+        <Waves />
+        <div className="relative">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h1 className="text-3xl sm:text-4xl">
+              {t("forecast.title", { date: formatDay(forecast.target_date, locale) })}
+            </h1>
+            <p className="text-sm text-soft">{t("forecast.lottery")}</p>
+            <p className="w-full text-sm font-semibold">{t("disclaimer.short")}</p>
+          </div>
+
+          <ol className="mt-8 grid grid-cols-6 gap-1 sm:gap-3" aria-label={main}>
+            {[...main].map((digit, index) => {
+              const word = t(`digits.${digit as DigitKey}`);
+              const face = (
+                <>
+                  <Rosette
+                    key={odds ? "own" : "plain"}
+                    probabilities={odds?.[index]}
+                    order={index}
+                    className="engraving-press absolute inset-x-0 top-0 aspect-square w-full scale-125"
+                  />
+                  <span className="relative grid aspect-square place-items-center">
+                    <span
+                      key={main}
+                      className="roll numerals text-[clamp(2.6rem,11vw,6.5rem)]"
+                      style={{ "--order": index } as CSSProperties}
+                    >
+                      {digit}
+                    </span>
+                  </span>
+                  <span className="relative block text-[0.7rem] text-soft sm:text-sm">{word}</span>
+                </>
+              );
+              return (
+                <li key={index} className="relative text-center">
+                  {odds ? (
+                    <button
+                      type="button"
+                      aria-pressed={index === position}
+                      aria-label={t("forecast.position", { position: index + 1, digit })}
+                      onClick={() => setPosition(index)}
+                      onPointerEnter={() => setPosition(index)}
+                      className="relative w-full rounded-xl pb-2 aria-pressed:text-day"
+                    >
+                      {face}
+                    </button>
+                  ) : (
+                    <div className="relative pb-2">{face}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="mt-6 min-h-40 rounded-xl bg-paper/85 p-4">
+            {selectedOdds ? (
+              <>
+                <DigitOdds position={position + 1} probabilities={selectedOdds} />
+                <p className="mt-3 text-sm text-soft">{t("forecast.engraving")}</p>
+              </>
+            ) : (
+              <p className="max-w-[60ch] text-lg">{t(`models.${model}.idea`)}</p>
+            )}
+          </div>
+
+          <div className="mt-6">
+            <Choice
+              legend={t("forecast.model")}
+              value={model}
+              onChange={setModel}
+              options={MODELS.map((value) => ({ value, label: t(`models.${value}.name`) }))}
+            />
+          </div>
+        </div>
+      </div>
+
+      <aside className="ticket-stub flex flex-col gap-7 p-5 pt-8 sm:p-8">
+        <Countdown day={forecast.target_date} />
+        <dl className="space-y-4">
+          {TARGETS.map((target) => {
+            const [first = "", ...others] = picks?.[target] ?? [];
+            return (
+              <div key={target}>
+                <dt className="text-sm text-soft">{t(`prizes.${target}`)}</dt>
+                <dd>
+                  {target !== "first" && <Digits value={first} className="text-3xl" />}
+                  <span className="mt-1 block text-sm tabular-nums">
+                    {t("forecast.morePicks")}: {others.join(", ")}
+                  </span>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+        <div className="mt-auto text-sm">
+          <p className="font-semibold">
+            {t("forecast.sealed", {
+              date: formatDay(forecast.published_at.slice(0, 10), locale),
+            })}
+          </p>
+          <p className="mt-2 text-xs break-all text-soft">
+            {t("forecast.seal")}: {forecast.seal}
+          </p>
+          <Link
+            href="/method#seal"
+            className="mt-1 inline-block text-xs underline underline-offset-4"
+          >
+            {t("forecast.sealHelp")}
+          </Link>
+        </div>
+      </aside>
+    </article>
+  );
+}

@@ -1,0 +1,40 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { oracleFrom } from "@/features/oracles/kinds";
+import { OracleTable } from "@/features/oracles/OracleTable";
+import { getDreamBook } from "@/shared/api/server";
+import { Link } from "@/shared/i18n/navigation";
+import { describe } from "@/shared/i18n/metadata";
+import type { Locale } from "@/shared/i18n/routing";
+import { PageHeader } from "@/shared/ui/PageHeader";
+
+interface Props {
+  params: Promise<{ locale: Locale; oracle: string }>;
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { locale, oracle } = await params;
+  const kind = oracleFrom(oracle);
+  if (!kind) return {};
+  const t = await getTranslations({ locale, namespace: "play" });
+  return describe(locale, `/play/${oracle}`, t(`${kind}.name`), t(`${kind}.teaser`));
+}
+
+export default async function OraclePage({ params }: Props) {
+  const kind = oracleFrom((await params).oracle);
+  if (!kind) notFound();
+  const t = await getTranslations("play");
+  return (
+    <>
+      <PageHeader title={t(`${kind}.name`)}>{t(`${kind}.teaser`)}</PageHeader>
+      <OracleTable
+        kind={kind}
+        dreamBook={kind === "dream" ? await getDreamBook() : []}
+        today={new Date().toISOString().slice(0, 10)}
+      />
+      <Link href="/play" className="mt-6 button-quiet">
+        {t("back")}
+      </Link>
+    </>
+  );
+}
