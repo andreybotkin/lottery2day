@@ -1,7 +1,6 @@
 {
   "site": {
     "name": "Lottery2Day",
-    "title": "Lottery2Day: Thai lottery forecast, history and play",
     "description": "A game, not a recommendation to buy tickets: one sealed forecast for every Thai government lottery draw and a full record of hits and misses since 1996. Not connected with the lottery."
   },
   "nav": {
@@ -169,7 +168,9 @@
       "name": "Dream",
       "teaser": "What you saw last night, in digits",
       "label": "What did you dream of? Choose up to three.",
-      "help": "In the spirit of Thai dream books, which differ from each other."
+      "help": "In the spirit of Thai dream books, which differ from each other.",
+      "book": "Every dream and its digits",
+      "bookHelp": "These links come from folklore. They do not change the chance of any number."
     }
   },
   "steps": {
@@ -306,7 +307,15 @@
     "older": "Older",
     "page": "Page {page} of {pages}",
     "official": "Always check a real ticket with the Government Lottery Office.",
-    "simulatedForecast": "The forecast for this draw comes from the blind simulation, which saw only earlier draws."
+    "simulatedForecast": "The forecast for this draw comes from the blind simulation, which saw only earlier draws.",
+    "drawTitle": "Thai lottery results, {date}",
+    "previousDraw": "Draw before",
+    "nextDraw": "Draw after",
+    "incomplete": "Our sources list no other prizes for this draw.",
+    "dataset": {
+      "name": "Results of the Thai government lottery since 1995",
+      "description": "Winning numbers of {count} draws of the Thai government lottery since January 1995, compared between independent sources. All prizes where the sources list them."
+    }
   },
   "method": {
     "title": "How it works, and what it cannot do",
@@ -339,7 +348,10 @@
     },
     "verify": "Check the seal yourself",
     "verifyBody": "This command downloads the current forecast, computes its seal and compares it with the published one.",
-    "code": "Read the source code"
+    "code": "Read the source code",
+    "ai": "Ask with an AI assistant",
+    "aiBody": "Assistants that support the Model Context Protocol, such as Claude or ChatGPT, can read our results, forecasts and statistics. Add this address as a connector. It needs no account and no key.",
+    "aiRules": "The connector only reads public data. It tells every assistant that this is a game and that no forecast changes your chances. Do not give an assistant your birthday or ticket number for this: nothing here needs it."
   },
   "home": {
     "playTitle": "Make your own number",
@@ -598,5 +610,63 @@
     "younger": "Thailand sets the same age for buying lottery tickets. You can still read our page about <responsible>responsible play</responsible>.",
     "back": "Go back",
     "links": "<terms>Terms of use</terms>, <privacy>privacy policy</privacy>"
+  },
+  "seo": {
+    "home": {
+      "title": "Thai lottery forecast for {date}, results and statistics | Lottery2Day",
+      "description": "One sealed forecast for the Thai government lottery on {date}, the latest result, and every hit and miss since 1996."
+    },
+    "draws": {
+      "title": "Thai lottery results: all {count} draws since 1995",
+      "description": "Winning numbers of every Thai government lottery draw since 1995: first prize, three and two digits. Check whether your number ever won."
+    },
+    "drawsPage": {
+      "title": "Thai lottery results, page {page}",
+      "description": "Winning numbers of the Thai government lottery, page {page} of the {count} draws since 1995."
+    },
+    "draw": {
+      "title": "Thai lottery results {date}",
+      "description": "Thai government lottery on {date}: first prize {first}, last three digits {last3}, last two digits {last2}. All prizes, and what our forecast had said."
+    },
+    "history": {
+      "title": "Can the Thai lottery be predicted? Hits and misses since 1996",
+      "description": "What eight models forecast for every Thai lottery draw since 1996, what came up, and how that compares with blind luck."
+    },
+    "lab": {
+      "title": "Thai lottery statistics: digit frequencies and fairness",
+      "description": "How often each digit was drawn at each position since 1995, which forecasting models did best, and whether the Thai lottery is fair."
+    },
+    "play": {
+      "title": "Lucky number games: Siam Si, tarot, dreams, birthday, dice",
+      "description": "Six playful ways to a six-digit number, free and without an account. What you type stays in your browser."
+    },
+    "method": {
+      "title": "How our Thai lottery forecast works, and why it cannot win",
+      "description": "Seven simple models, a small neural network, a sealed forecast and a blind simulation, explained with all their limits."
+    },
+    "lucky_number": {
+      "title": "Lucky number generator: six digits from your favourite number",
+      "description": "Turn your favourite number into a six-digit number for the next Thai lottery draw and see every step."
+    },
+    "birthday": {
+      "title": "Lucky number from your birthday in Thai astrology",
+      "description": "The day of the week you were born on has a planet and a number in Thai astrology. See which digits they give you."
+    },
+    "dream": {
+      "title": "Dream numbers: what your dream means in digits",
+      "description": "Snake 5 6, elephant 9 1, gold 8 2: {count} dreams and their digits in the spirit of Thai dream books."
+    },
+    "tarot": {
+      "title": "Tarot lucky numbers: draw three cards online",
+      "description": "Draw three cards from the 1909 tarot deck and turn them into a six-digit number."
+    },
+    "dice": {
+      "title": "Six-digit random number with online dice",
+      "description": "Roll two dice for every digit. No forecast is involved, so every number is equally likely."
+    },
+    "siam_si": {
+      "title": "Siam Si online: shake the Thai fortune sticks",
+      "description": "Shake your phone until one of 28 numbered sticks falls out of the temple cup, then read your fortune and number."
+    }
   }
 }

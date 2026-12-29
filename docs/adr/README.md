@@ -17,3 +17,4 @@
 | [0013](0013-no-gambling-habits.md) | Do not train gambling habits |
 | [0014](0014-only-the-thai-lottery-no-arena.md) | Cover one lottery and drop the arena |
 | [0015](0015-visitors-data-stays-in-the-browser.md) | Ask for the age, and keep visitors' data in the browser |
+| [0016](0016-found-by-search-and-assistants.md) | Be found by search engines and answer AI assistants |

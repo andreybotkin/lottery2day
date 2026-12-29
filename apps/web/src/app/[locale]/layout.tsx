@@ -13,7 +13,6 @@ import { Footer } from "@/features/shell/Footer";
 import { Header } from "@/features/shell/Header";
 import { TabBar } from "@/features/shell/TabBar";
 import { getForecast } from "@/shared/api/server";
-import { describe } from "@/shared/i18n/metadata";
 import { routing } from "@/shared/i18n/routing";
 import { weekday } from "@/shared/lib/dates";
 import { siteUrl } from "@/shared/lib/site";
@@ -36,9 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "site" });
   return {
-    ...describe(locale, "", t("title"), t("description")),
+    description: t("description"),
     metadataBase: new URL(siteUrl()),
-    title: { default: t("title"), template: `%s | ${t("name")}` },
+    title: { default: t("name"), template: `%s | ${t("name")}` },
   };
 }
 

@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { pageMetadata } from "@/shared/i18n/metadata";
+import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { REPOSITORY, siteUrl } from "@/shared/lib/site";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
@@ -10,7 +10,7 @@ interface Props {
 }
 
 export const generateMetadata = async ({ params }: Props) =>
-  pageMetadata((await params).locale, "method");
+  searchMetadata((await params).locale, "/method", "method");
 
 const SECTIONS = ["data", "models", "weights", "seal", "simulation", "limits"] as const;
 
@@ -49,6 +49,14 @@ export default function MethodPage() {
         <a href={REPOSITORY} className="mt-5 button-quiet">
           {t("code")}
         </a>
+      </section>
+      <section id="ai" className="mt-14">
+        <h2 className="text-2xl">{t("ai")}</h2>
+        <p className="mt-2 max-w-[65ch]">{t("aiBody")}</p>
+        <pre className="mt-4 overflow-x-auto rounded-lg bg-stub p-4 text-sm" tabIndex={0}>
+          <code>{`${siteUrl()}/mcp`}</code>
+        </pre>
+        <p className="mt-4 max-w-[65ch] text-soft">{t("aiRules")}</p>
       </section>
     </>
   );

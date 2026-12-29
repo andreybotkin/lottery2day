@@ -1,12 +1,15 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { oracleFrom } from "@/features/oracles/kinds";
+import { oracleFrom, slugOf } from "@/features/oracles/kinds";
+import { DREAMS } from "@/features/oracles/domain/personal";
+import { DreamBook } from "@/features/oracles/DreamBook";
 import { OracleTable } from "@/features/oracles/OracleTable";
 import { latestAdultBirthday } from "@/shared/lib/dates";
 import { getForecast } from "@/shared/api/server";
 import { Link } from "@/shared/i18n/navigation";
-import { describe } from "@/shared/i18n/metadata";
+import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
+import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
 interface Props {
@@ -17,8 +20,7 @@ export async function generateMetadata({ params }: Props) {
   const { locale, oracle } = await params;
   const kind = oracleFrom(oracle);
   if (!kind) return {};
-  const t = await getTranslations({ locale, namespace: "play" });
-  return describe(locale, `/play/${oracle}`, t(`${kind}.name`), t(`${kind}.teaser`));
+  return searchMetadata(locale, `/play/${oracle}`, kind, { count: DREAMS.length });
 }
 
 export default async function OraclePage({ params }: Props) {
@@ -28,6 +30,10 @@ export default async function OraclePage({ params }: Props) {
   const { consensus, target_date } = await getForecast();
   return (
     <>
+      <Breadcrumbs
+        parent={{ name: t("title"), path: "/play" }}
+        current={{ name: t(`${kind}.name`), path: `/play/${slugOf(kind)}` }}
+      />
       <PageHeader title={t(`${kind}.name`)}>{t(`${kind}.teaser`)}</PageHeader>
       <OracleTable
         kind={kind}
@@ -35,6 +41,7 @@ export default async function OraclePage({ params }: Props) {
         draw={target_date}
         latestBirthday={latestAdultBirthday(new Date())}
       />
+      {kind === "dream" && <DreamBook />}
       <Link href="/play" className="mt-6 button-quiet">
         {t("back")}
       </Link>

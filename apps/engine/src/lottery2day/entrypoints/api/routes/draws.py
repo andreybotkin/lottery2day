@@ -33,6 +33,12 @@ def get_draw(held_on: date, container: ContainerDep) -> DrawOut:
     return DrawOut.of(draw)
 
 
+@router.get("/draw-dates")
+def list_draw_dates(snapshot: SnapshotDep) -> list[date]:
+    """The day of every draw, newest first."""
+    return [draw.held_on for draw in reversed(snapshot.history)]
+
+
 @router.get("/winning-numbers")
 def list_winning_numbers(snapshot: SnapshotDep) -> list[WinningNumbers]:
     """All winning numbers, newest first, so that a number can be checked without sending it."""

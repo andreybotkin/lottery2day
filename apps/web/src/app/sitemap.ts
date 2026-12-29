@@ -1,18 +1,27 @@
 import type { MetadataRoute } from "next";
 import { ORACLES } from "@/features/oracles/domain/reading";
 import { slugOf } from "@/features/oracles/kinds";
+import { getDrawDates, getForecast } from "@/shared/api/server";
 import { routing } from "@/shared/i18n/routing";
-import { PAGES, siteUrl } from "@/shared/lib/site";
+import { LIVE_PAGES, POLICY_PAGES, siteUrl } from "@/shared/lib/site";
 
-export const dynamic = "force-dynamic"; // The address of the site is known only at run time.
+export const dynamic = "force-dynamic"; // New draws appear without a new build.
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = [...PAGES, ...ORACLES.map((kind) => `/play/${slugOf(kind)}`)];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [dates, forecast] = await Promise.all([getDrawDates(), getForecast()]);
+  const pages: [path: string, lastModified?: string][] = [
+    // The forecast is published right after a result, and these pages change with it.
+    ...LIVE_PAGES.map((path): [string, string] => [path, forecast.published_at]),
+    ...POLICY_PAGES.map((path): [string] => [path]),
+    ...ORACLES.map((kind): [string] => [`/play/${slugOf(kind)}`]),
+    ...dates.map((date): [string, string] => [`/draws/${date}`, date]),
+  ];
   const address = (locale: string, path: string) =>
     `${siteUrl()}/${locale}${path === "/" ? "" : path}`;
-  return paths.flatMap((path) =>
+  return pages.flatMap(([path, lastModified]) =>
     routing.locales.map((locale) => ({
       url: address(locale, path),
+      lastModified,
       alternates: {
         languages: Object.fromEntries(
           routing.locales.map((other) => [other, address(other, path)]),

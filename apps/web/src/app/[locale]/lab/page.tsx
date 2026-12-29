@@ -8,7 +8,7 @@ import { WeightCharts } from "@/features/lab/WeightCharts";
 import { getBoard, getStatistics, getTraining } from "@/shared/api/server";
 import { isTarget, TARGETS_BY_CHANCE } from "@/shared/api/types";
 import { Link } from "@/shared/i18n/navigation";
-import { pageMetadata } from "@/shared/i18n/metadata";
+import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { formatDay } from "@/shared/lib/dates";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -19,7 +19,7 @@ interface Props {
 }
 
 export const generateMetadata = async ({ params }: Props) =>
-  pageMetadata((await params).locale, "lab");
+  searchMetadata((await params).locale, "/lab", "lab");
 
 export default async function LabPage({ searchParams }: Props) {
   const { prize } = await searchParams;

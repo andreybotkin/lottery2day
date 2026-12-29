@@ -65,6 +65,13 @@ def test_draws(api: TestClient) -> None:
     assert api.get("/api/v1/draws/2026-12-18").status_code == 404
 
 
+def test_draw_dates_start_with_the_latest(api: TestClient) -> None:
+    dates = api.get("/api/v1/draw-dates").json()
+    assert len(dates) == 60
+    assert dates[0] == "2026-12-17"
+    assert dates == sorted(dates, reverse=True)
+
+
 def test_winning_numbers_cover_the_whole_history(api: TestClient) -> None:
     draws = api.get("/api/v1/winning-numbers").json()
     assert len(draws) == 60

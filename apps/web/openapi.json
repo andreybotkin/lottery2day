@@ -101,6 +101,31 @@
         }
       }
     },
+    "/api/v1/draw-dates": {
+      "get": {
+        "tags": ["draws"],
+        "summary": "List Draw Dates",
+        "description": "The day of every draw, newest first.",
+        "operationId": "list_draw_dates_api_v1_draw_dates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "type": "array",
+                  "title": "Response List Draw Dates Api V1 Draw Dates Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/winning-numbers": {
       "get": {
         "tags": ["draws"],

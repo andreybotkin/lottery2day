@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type {
+  Draw,
   DrawPage,
   Forecast,
   Model,
@@ -23,6 +24,10 @@ async function get<T>(path: string): Promise<T> {
 export const getForecast = cache(() => get<Forecast>("/forecasts/current"));
 export const getDraws = (limit: number, offset = 0) =>
   get<DrawPage>(`/draws?limit=${limit}&offset=${offset}`);
+export const getDraw = (heldOn: string) => get<Draw>(`/draws/${heldOn}`);
+/** The day of every draw, newest first. */
+export const getDrawDates = cache(() => get<string[]>("/draw-dates"));
+export const getSealedForecast = (draw: string) => get<Forecast>(`/forecasts/${draw}`);
 export const getHistory = (model: Model, target: Target) =>
   get<ModelHistory>(`/models/${model}/history/${target}`);
 export const getBoard = (target: Target) => get<ModelBoard>(`/models/${target}`);

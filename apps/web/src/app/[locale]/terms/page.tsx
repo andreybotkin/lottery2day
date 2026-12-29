@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { pageMetadata } from "@/shared/i18n/metadata";
+import { policyMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -10,7 +10,7 @@ interface Props {
 }
 
 export const generateMetadata = async ({ params }: Props) =>
-  pageMetadata((await params).locale, "terms");
+  policyMetadata((await params).locale, "terms");
 
 const SECTIONS = [
   "operator",

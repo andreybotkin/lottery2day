@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { OracleGrid } from "@/features/oracles/OracleGrid";
-import { pageMetadata } from "@/shared/i18n/metadata";
+import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -10,7 +10,7 @@ interface Props {
 }
 
 export const generateMetadata = async ({ params }: Props) =>
-  pageMetadata((await params).locale, "play");
+  searchMetadata((await params).locale, "/play", "play");
 
 export default function PlayPage() {
   const t = useTranslations("play");

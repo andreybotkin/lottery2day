@@ -21,5 +21,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: no API, no Next.js internals, no files.
-  matcher: "/((?!api|healthz|_next|.*\\..*).*)",
+  matcher: "/((?!api|mcp|apple-icon|healthz|_next|.*\\..*).*)",
 };

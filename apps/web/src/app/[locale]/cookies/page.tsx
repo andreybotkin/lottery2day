@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { ConsentSettings } from "@/features/consent/ConsentSettings";
-import { pageMetadata } from "@/shared/i18n/metadata";
+import { policyMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PolicySections, PolicyTable, policyLinks } from "@/shared/ui/Policy";
@@ -10,7 +10,7 @@ interface Props {
 }
 
 export const generateMetadata = async ({ params }: Props) =>
-  pageMetadata((await params).locale, "cookies");
+  policyMetadata((await params).locale, "cookies");
 
 /** Everything the site may keep on a device. Add a row here with every new entry. */
 const ENTRIES = [

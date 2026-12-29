@@ -7,6 +7,8 @@ export const routing = defineRouting({
   localeDetection: false,
   // `LocaleSwitch` keeps a language picked by hand in local storage, where no server sees it.
   localeCookie: false,
+  // Every page names its translations in its own metadata.
+  alternateLinks: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

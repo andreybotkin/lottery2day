@@ -16,7 +16,11 @@ const securityHeaders = [
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    // Raw data may be read by anyone, but it is no answer to a search.
+    { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+  ],
 };
 
 export default withNextIntl(config);

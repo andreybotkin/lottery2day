@@ -1,25 +1,51 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { DrawCard } from "@/features/draws/DrawCard";
+import { getForecastsOf } from "@/features/draws/forecasts";
 import { ForecastTicket } from "@/features/forecast/ForecastTicket";
 import { HistoryExplorer } from "@/features/history/HistoryExplorer";
 import { OracleGrid } from "@/features/oracles/OracleGrid";
 import { getDraws, getForecast, getHistory } from "@/shared/api/server";
-import { TARGETS, type ModelHistory } from "@/shared/api/types";
 import { Link } from "@/shared/i18n/navigation";
+import { searchMetadata } from "@/shared/i18n/metadata";
+import type { Locale } from "@/shared/i18n/routing";
+import { formatDay } from "@/shared/lib/dates";
+import { siteUrl } from "@/shared/lib/site";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
+import { StructuredData } from "@/shared/ui/StructuredData";
 
-export default async function HomePage() {
-  const [t, forecast, draws, ...histories] = await Promise.all([
+interface Props {
+  params: Promise<{ locale: Locale }>;
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  const { target_date } = await getForecast();
+  return searchMetadata(locale, "", "home", { date: formatDay(target_date, locale) });
+}
+
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
+  const [t, forecast, draws, history] = await Promise.all([
     getTranslations(),
     getForecast(),
     getDraws(1),
-    ...TARGETS.map((target) => getHistory("consensus", target)),
+    getHistory("consensus", "last2"),
   ]);
   const latest = draws.items[0];
-  const history = histories.find(({ prize }) => prize === "last2");
+  const forecasts = latest && (await getForecastsOf(latest.held_on));
   return (
     <div className="space-y-14 lg:space-y-28 lg:pt-4">
+      <StructuredData
+        data={{
+          "@type": "WebSite",
+          name: t("site.name"),
+          alternateName: "lottery2day.com",
+          url: `${siteUrl()}/${locale}`,
+          inLanguage: locale,
+          description: t("site.description"),
+        }}
+      />
       <div>
         <ForecastTicket forecast={forecast} />
         <div className="mt-4 max-w-[75ch] space-y-3 text-soft max-lg:text-sm">
@@ -30,18 +56,16 @@ export default async function HomePage() {
 
       {latest && (
         <Section title={t("home.latestTitle")} intro={t("home.latestIntro")}>
-          <DrawCard draw={latest} forecasts={forecastsOf(latest.held_on, histories)} />
+          <DrawCard draw={latest} forecasts={forecasts} />
           <Link href="/draws" className="mt-5 button-quiet">
             {t("home.allDraws")}
           </Link>
         </Section>
       )}
 
-      {history && (
-        <Section title={t("history.title")} intro={t("history.intro")}>
-          <HistoryExplorer initial={history} nextDraw={forecast.target_date} />
-        </Section>
-      )}
+      <Section title={t("history.title")} intro={t("history.intro")}>
+        <HistoryExplorer initial={history} nextDraw={forecast.target_date} />
+      </Section>
 
       <Section title={t("home.playTitle")} intro={t("play.intro")}>
         <OracleGrid />
@@ -49,15 +73,6 @@ export default async function HomePage() {
     </div>
   );
 }
-
-/** What the main forecast had said about one draw, by prize. */
-const forecastsOf = (heldOn: string, histories: readonly ModelHistory[]) =>
-  Object.fromEntries(
-    histories.flatMap(({ prize, entries }) => {
-      const entry = entries.findLast(({ held_on }) => held_on === heldOn);
-      return entry ? [[prize, entry]] : [];
-    }),
-  );
 
 function Section(props: { title: string; intro?: string; children: ReactNode }) {
   return (

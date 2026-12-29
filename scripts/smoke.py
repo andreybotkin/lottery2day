@@ -6,6 +6,7 @@ Needs nothing but the standard library. Reads only, so it is safe against produc
 
 import hashlib
 import json
+import re
 import sys
 from collections.abc import Callable
 from datetime import date
@@ -23,8 +24,9 @@ class Site:
     def __init__(self, url: str) -> None:
         self.url = url.rstrip("/")
 
-    def text(self, path: str, **headers: str) -> str:
-        request = Request(self.url + path, headers={"User-Agent": "smoke-test", **headers})
+    def text(self, path: str, body: bytes | None = None, **headers: str) -> str:
+        headers = {"User-Agent": "smoke-test", **headers}
+        request = Request(self.url + path, data=body, headers=headers)
         with urlopen(request, timeout=20) as response:
             return response.read().decode()
 
@@ -48,6 +50,30 @@ def language_follows_the_browser(site: Site) -> str:
         html = site.text("/", **{"Accept-Language": wish})
         assert f'<html lang="{locale}"' in html, f"{wish} does not lead to {locale}"
     return ", ".join(LOCALES)
+
+
+def search_engines_find_every_draw(site: Site) -> str:
+    latest = site.api("/draw-dates")[0]
+    addresses = re.findall(r"<loc>(.*?)</loc>", site.text("/sitemap.xml"))
+    for locale in LOCALES:
+        path = f"/{locale}/draws/{latest}"
+        assert any(it.endswith(path) for it in addresses), f"{path} is not in the sitemap"
+        html = site.text(path)
+        for mark in ('rel="canonical"', 'property="og:image"', "application/ld+json"):
+            assert mark in html, f"{path} has no {mark}"
+    return f"{len(addresses)} addresses"
+
+
+def assistants_are_served(site: Site) -> str:
+    assert "not a recommendation" in site.text("/llms.txt"), "llms.txt has no disclaimer"
+    question = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": "get_forecast", "arguments": {}}}
+    accept = "application/json, text/event-stream"
+    reply = site.text("/mcp", json.dumps(question).encode(),
+                      **{"Content-Type": "application/json", "Accept": accept})
+    assert site.api("/forecasts/current")["seal"] in reply, "the tool gave another forecast"
+    assert "not a recommendation" in reply, "the tool gave no disclaimer"
+    return "llms.txt and MCP"
 
 
 def forecast_is_sealed(site: Site) -> str:
@@ -82,6 +108,8 @@ def network_is_trained(site: Site) -> str:
 CHECKS: tuple[Callable[[Site], str], ...] = (
     every_page_answers,
     language_follows_the_browser,
+    search_engines_find_every_draw,
+    assistants_are_served,
     forecast_is_sealed,
     forecast_follows_latest_draw,
     history_is_filled,

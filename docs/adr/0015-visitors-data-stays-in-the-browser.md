@@ -1,6 +1,7 @@
 # 0015: Ask for the age, and keep visitors' data in the browser
 
-**Status:** accepted. Replaces the choice of language in [0008](0008-privacy-by-default.md)
+**Status:** accepted. Replaces the choice of language in [0008](0008-privacy-by-default.md).
+Assistants may `POST` public questions since [0016](0016-found-by-search-and-assistants.md)
 
 ## Context
 

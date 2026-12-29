@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { TARGETS, type Draw } from "@/shared/api/types";
+import { Link } from "@/shared/i18n/navigation";
 import { formatDay } from "@/shared/lib/dates";
 import { Verification } from "./Verification";
 
@@ -24,11 +25,17 @@ export function DrawTable({ draws }: { draws: readonly Draw[] }) {
           {draws.map((draw) => (
             <tr key={draw.held_on} className="border-t border-rule">
               <th scope="row" className="py-2.5 pr-2 font-normal lg:pr-4">
-                {formatDay(draw.held_on, locale, {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
+                <Link
+                  href={`/draws/${draw.held_on}`}
+                  prefetch={false}
+                  className="underline decoration-engraving underline-offset-4"
+                >
+                  {formatDay(draw.held_on, locale, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </Link>
               </th>
               {TARGETS.map((prize) => (
                 <td
