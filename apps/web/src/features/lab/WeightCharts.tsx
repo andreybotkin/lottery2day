@@ -29,7 +29,7 @@ export function WeightCharts({ weights }: { weights: ModelBoard["weights"] }) {
       <p aria-live="off" className="mb-4 font-semibold tabular-nums">
         {formatDay(point.target_date, locale)}
       </p>
-      <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-x-8">
         {models.map((model) => {
           const path = weights
             .map(
@@ -38,7 +38,7 @@ export function WeightCharts({ weights }: { weights: ModelBoard["weights"] }) {
             .join("L");
           return (
             <li key={model}>
-              <p className="flex justify-between text-sm">
+              <p className="flex items-end justify-between gap-2 text-sm max-lg:min-h-10 max-lg:leading-tight">
                 <span>{t(`models.${model as Model}.name`)}</span>
                 <span className="font-semibold tabular-nums">
                   {formatNumber(point.weights[model] ?? 0, locale, {
@@ -50,7 +50,7 @@ export function WeightCharts({ weights }: { weights: ModelBoard["weights"] }) {
               <svg
                 viewBox={`0 -2 ${WIDTH} ${HEIGHT + 4}`}
                 aria-hidden
-                className="mt-1 w-full border-b border-engraving"
+                className="mt-1 w-full touch-pan-y border-b border-engraving"
                 onPointerMove={(event) => {
                   const box = event.currentTarget.getBoundingClientRect();
                   const share = (event.clientX - box.left) / box.width;

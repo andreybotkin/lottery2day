@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { call } from "@/shared/api/client";
 import type { DreamSymbol, OracleKind, Reading } from "@/shared/api/types";
 import { Link } from "@/shared/i18n/navigation";
@@ -15,6 +15,8 @@ import { TarotCards } from "./TarotCards";
 
 const MAX_DREAMS = 3;
 const SUSPENSE_MS = 900;
+/** How long the cards turn and the dice roll before the result deserves attention. */
+const REVEAL_MS: Partial<Record<OracleKind, number>> = { tarot: 2200, dice: 1600 };
 
 interface OracleTableProps {
   kind: OracleKind;
@@ -30,6 +32,17 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
   const [status, setStatus] = useState<"idle" | "asking" | "failed">("idle");
   const [dreams, setDreams] = useState<readonly string[]>([]);
   const [copied, setCopied] = useState(false);
+  const result = useRef<HTMLElement>(null);
+
+  // On a phone the ticket lies below the fold, so it comes into view once the signs have settled.
+  useEffect(() => {
+    if (!reading) return;
+    const timer = setTimeout(
+      () => result.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+      REVEAL_MS[reading.kind] ?? 0,
+    );
+    return () => clearTimeout(timer);
+  }, [reading]);
 
   const ask = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -57,8 +70,8 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
   const hasOwnButton = kind === "tarot" || kind === "dice" || kind === "siam_si";
   const button = hasOwnButton ? t(`play.${kind}.ask`) : t("play.ask");
   return (
-    <div className="ticket grid overflow-hidden lg:grid-cols-[1fr_21rem]">
-      <form onSubmit={ask} className="space-y-6 p-5 sm:p-8">
+    <div className="ticket grid overflow-hidden max-lg:-mx-4 max-lg:rounded-none lg:grid-cols-[1fr_21rem] lg:grid-rows-[auto_1fr]">
+      <form onSubmit={ask} className="space-y-5 p-4 lg:space-y-6 lg:p-8">
         {kind === "lucky_number" && (
           <label className="block">
             <span className="font-semibold">{t("play.lucky_number.label")}</span>
@@ -115,26 +128,25 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
         {kind === "tarot" && (
           <TarotCards key={reading?.ticket ?? "closed"} steps={reading?.steps} />
         )}
+        {kind === "dice" && reading && <ReadingSteps reading={reading} />}
         {kind === "siam_si" && <SiamSiCup shaking={status === "asking"} />}
 
         <p className="max-w-[60ch] text-soft">{t(`play.${kind}.help`)}</p>
         <button
           type="submit"
-          className="button-primary"
+          className="button-primary max-lg:w-full"
           disabled={status === "asking" || (kind === "dream" && dreams.length === 0)}
         >
           {reading && hasOwnButton ? t("play.again") : button}
         </button>
         {status === "failed" && <p role="alert">{t("play.failed")}</p>}
-        {reading && (
-          <section className="border-t border-dashed border-engraving pt-6">
-            <h2 className="mb-4 text-xl">{t("play.steps")}</h2>
-            <ReadingSteps reading={reading} />
-          </section>
-        )}
       </form>
 
-      <aside aria-live="polite" className="ticket-stub flex flex-col gap-5 p-5 pt-8 sm:p-8">
+      <aside
+        ref={result}
+        aria-live="polite"
+        className="ticket-stub flex scroll-mb-20 flex-col gap-4 p-4 pt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:gap-5 lg:p-8"
+      >
         <p className="text-soft">
           {t("play.result", {
             date: reading ? formatDay(reading.target_date, locale) : "…",
@@ -160,6 +172,13 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
         )}
         <Disclaimer className="mt-auto text-sm text-soft" />
       </aside>
+
+      {reading && kind !== "dice" && (
+        <section className="border-t border-dashed border-engraving p-4 lg:mx-8 lg:px-0 lg:py-6">
+          <h2 className="mb-3 text-xl">{t("play.steps")}</h2>
+          <ReadingSteps reading={reading} />
+        </section>
+      )}
     </div>
   );
 }

@@ -15,7 +15,9 @@
     "world": "World",
     "method": "How it works",
     "language": "Language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "more": "More",
+    "historyShort": "Hits"
   },
   "prizes": {
     "first": "First prize",
@@ -91,7 +93,8 @@
     "days": "{count, plural, one {day} other {days}}",
     "hours": "{count, plural, one {hour} other {hours}}",
     "minutes": "{count, plural, one {minute} other {minutes}}",
-    "seconds": "{count, plural, one {second} other {seconds}}"
+    "seconds": "{count, plural, one {second} other {seconds}}",
+    "tapDigit": "Tap a digit to see how likely each one is."
   },
   "history": {
     "title": "Every draw, every hit, every miss",

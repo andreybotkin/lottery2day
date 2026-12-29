@@ -9,6 +9,7 @@ import { ConsentBanner } from "@/features/consent/ConsentBanner";
 import { SettleLocale } from "@/features/locale/SettleLocale";
 import { Footer } from "@/features/shell/Footer";
 import { Header } from "@/features/shell/Header";
+import { TabBar } from "@/features/shell/TabBar";
 import { getForecast } from "@/shared/api/server";
 import { describe } from "@/shared/i18n/metadata";
 import { routing } from "@/shared/i18n/routing";
@@ -16,6 +17,7 @@ import { weekday } from "@/shared/lib/dates";
 import { siteUrl } from "@/shared/lib/site";
 
 export const viewport: Viewport = {
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#eee1f4" },
     { media: "(prefers-color-scheme: dark)", color: "#1b1022" },
@@ -53,7 +55,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <head>
         <SettleLocale />
       </head>
-      <body className="flex min-h-dvh flex-col">
+      <body className="flex min-h-dvh flex-col max-lg:pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         <NextIntlClientProvider>
           <a
             href="#content"
@@ -66,6 +68,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             {children}
           </main>
           <Footer nextDraw={nextDraw} />
+          <TabBar />
           {containerId && (
             <>
               <ConsentBanner />

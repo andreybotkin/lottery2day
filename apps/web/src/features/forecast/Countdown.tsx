@@ -30,7 +30,7 @@ export function Countdown({ day }: { day: string }) {
   return (
     <div role="timer">
       <p className="text-sm text-soft">{t("countdown")}</p>
-      <dl className="mt-2 flex gap-5">
+      <dl className="mt-1 grid grid-cols-4 gap-2 lg:mt-2 lg:flex lg:gap-5">
         {UNITS.map(([unit, size], index) => {
           const larger = UNITS[index - 1]?.[1];
           const value = left === null ? null : Math.floor((larger ? left % larger : left) / size);

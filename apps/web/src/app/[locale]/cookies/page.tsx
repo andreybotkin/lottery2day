@@ -37,9 +37,9 @@ export default function CookiesPage() {
         ))}
       </div>
       <h2 className="mt-12 text-2xl">{t("table")}</h2>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-xl text-left">
-          <thead className="text-sm text-soft">
+      <div className="mt-3">
+        <table className="w-full text-left">
+          <thead className="text-sm text-soft max-lg:sr-only">
             <tr>
               <th className="py-2 pr-6 font-semibold">{t("name")}</th>
               <th className="py-2 pr-6 font-semibold">{t("purpose")}</th>
@@ -48,12 +48,17 @@ export default function CookiesPage() {
           </thead>
           <tbody>
             {ENTRIES.map(({ id, name }) => (
-              <tr key={id} className="border-t border-rule align-top">
-                <th scope="row" className="py-3 pr-6 font-semibold whitespace-nowrap">
+              <tr key={id} className="border-t border-rule align-top max-lg:block max-lg:py-3">
+                <th
+                  scope="row"
+                  className="font-semibold max-lg:block lg:py-3 lg:pr-6 lg:whitespace-nowrap"
+                >
                   {name}
                 </th>
-                <td className="py-3 pr-6">{t(`entries.${id}.purpose`)}</td>
-                <td className="py-3">{t(`entries.${id}.lifetime`)}</td>
+                <td className="max-lg:block lg:py-3 lg:pr-6">{t(`entries.${id}.purpose`)}</td>
+                <td className="max-lg:block max-lg:text-sm max-lg:text-soft lg:py-3">
+                  {t(`entries.${id}.lifetime`)}
+                </td>
               </tr>
             ))}
           </tbody>

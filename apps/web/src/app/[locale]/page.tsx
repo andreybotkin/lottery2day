@@ -19,10 +19,10 @@ export default async function HomePage() {
   const latest = draws.items[0];
   const upcoming = lotteries.filter((lottery) => lottery.status === "in_development");
   return (
-    <div className="space-y-20 pt-6 md:space-y-28">
+    <div className="space-y-14 lg:space-y-28 lg:pt-4">
       <div>
         <ForecastTicket forecast={forecast} />
-        <div className="mt-4 max-w-[75ch] space-y-3 text-soft">
+        <div className="mt-4 max-w-[75ch] space-y-3 text-soft max-lg:text-sm">
           <Disclaimer />
           <p>{t("forecast.chance")}</p>
         </div>
@@ -63,8 +63,10 @@ function Section(props: { title: string; intro?: string; children: ReactNode }) 
   return (
     <section>
       <h2 className="text-3xl md:text-5xl">{props.title}</h2>
-      {props.intro && <p className="mt-3 max-w-[65ch] text-lg text-soft">{props.intro}</p>}
-      <div className="mt-7">{props.children}</div>
+      {props.intro && (
+        <p className="mt-2 max-w-[65ch] text-soft lg:mt-3 lg:text-lg">{props.intro}</p>
+      )}
+      <div className="mt-5 lg:mt-7">{props.children}</div>
     </section>
   );
 }

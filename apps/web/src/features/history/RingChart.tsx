@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, type PointerEvent, type ReactNode } from "r
 import type { HistoryEntry } from "@/shared/api/types";
 import { layOutRings, nearest } from "./rings";
 
-const REACH = 0.05;
+/** How far from a mark a finger may land, as a share of the radius. */
+const REACH = 0.12;
 
 interface RingChartProps {
   entries: readonly HistoryEntry[];
@@ -112,7 +113,7 @@ export function RingChart(props: RingChartProps) {
         aria-label={label}
         onPointerMove={select}
         onPointerDown={select}
-        className="ring-colors h-full w-full touch-manipulation"
+        className="ring-colors h-full w-full touch-pan-y"
       />
       <span
         aria-hidden

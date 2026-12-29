@@ -22,6 +22,8 @@ export type Prize = Schemas["Prize"];
 export type OracleKind = Schemas["OracleKind"];
 
 export const TARGETS = ["first", "front3", "last3", "last2"] as const;
+/** The same prizes in the order of choice: the likeliest to be hit comes first. */
+export const TARGETS_BY_CHANCE = ["last2", "last3", "front3", "first"] as const;
 export type Target = (typeof TARGETS)[number];
 
 export const MODELS = [

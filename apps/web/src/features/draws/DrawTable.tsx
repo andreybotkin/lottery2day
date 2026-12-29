@@ -7,23 +7,23 @@ export function DrawTable({ draws }: { draws: readonly Draw[] }) {
   const t = useTranslations();
   const locale = useLocale();
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-3xl text-left tabular-nums">
-        <thead className="text-sm text-soft">
+    <div className="mt-4">
+      <table className="w-full text-left tabular-nums max-lg:text-sm">
+        <thead className="align-bottom text-xs text-soft lg:text-sm">
           <tr>
-            <th className="py-2 pr-4 font-semibold">{t("draws.date")}</th>
+            <th className="py-2 pr-2 font-semibold lg:pr-4">{t("draws.date")}</th>
             {TARGETS.map((prize) => (
-              <th key={prize} className="py-2 pr-4 font-semibold">
+              <th key={prize} className="py-2 pr-2 font-semibold lg:pr-4">
                 {t(`prizes.${prize}`)}
               </th>
             ))}
-            <th className="py-2 font-semibold">{t("draws.status")}</th>
+            <th className="hidden py-2 font-semibold lg:table-cell">{t("draws.status")}</th>
           </tr>
         </thead>
         <tbody>
           {draws.map((draw) => (
             <tr key={draw.held_on} className="border-t border-rule">
-              <th scope="row" className="py-2.5 pr-4 font-normal whitespace-nowrap">
+              <th scope="row" className="py-2.5 pr-2 font-normal lg:pr-4">
                 {formatDay(draw.held_on, locale, {
                   day: "numeric",
                   month: "short",
@@ -33,12 +33,12 @@ export function DrawTable({ draws }: { draws: readonly Draw[] }) {
               {TARGETS.map((prize) => (
                 <td
                   key={prize}
-                  className={`py-2.5 pr-4 ${prize === "first" ? "font-semibold" : ""}`}
+                  className={`py-2.5 pr-2 lg:pr-4 ${prize === "first" ? "font-semibold" : ""}`}
                 >
-                  {draw.prizes[prize]?.join(", ") ?? "–"}
+                  {draw.prizes[prize]?.join(" ") ?? "–"}
                 </td>
               ))}
-              <td className="py-2.5 text-sm text-soft">
+              <td className="hidden py-2.5 text-sm text-soft lg:table-cell">
                 <Verification draw={draw} />
               </td>
             </tr>

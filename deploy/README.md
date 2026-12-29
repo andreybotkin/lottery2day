@@ -13,6 +13,7 @@ password=$(openssl rand -hex 24)
 kubectl -n platform create secret generic lottery2day-db-auth \
   --type=kubernetes.io/basic-auth \
   --from-literal=username=lottery2day --from-literal=password="$password"
+kubectl -n platform label secret lottery2day-db-auth cnpg.io/reload=true
 kubectl apply -k deploy/k8s/platform
 
 kubectl create namespace lottery2day

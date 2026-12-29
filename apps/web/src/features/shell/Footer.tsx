@@ -9,7 +9,7 @@ export function Footer({ nextDraw }: { nextDraw: string | null }) {
   const locale = useLocale();
   const link = "inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink";
   return (
-    <footer className="mt-24 bg-stub">
+    <footer className="mt-16 bg-stub lg:mt-24">
       <div className="page grid gap-6 py-10 text-sm text-soft md:grid-cols-[2fr_1fr]">
         <div className="max-w-[65ch] space-y-2">
           {nextDraw && (

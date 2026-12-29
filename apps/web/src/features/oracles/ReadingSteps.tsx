@@ -16,10 +16,10 @@ export function ReadingSteps({ reading }: { reading: Reading }) {
   const t = useTranslations();
   if (reading.kind === "dice") {
     return (
-      <ol className="flex flex-wrap gap-x-7 gap-y-6">
+      <ol className="grid grid-cols-3 gap-x-2 gap-y-5 lg:flex lg:gap-x-7">
         {reading.steps.map((step, index) => (
           <li key={index} className="text-center">
-            <span className="flex gap-1.5">
+            <span className="flex justify-center gap-1.5">
               {step.detail.split(",").map((value, die) => (
                 <Die key={die} value={Number(value)} order={index * 2 + die} />
               ))}

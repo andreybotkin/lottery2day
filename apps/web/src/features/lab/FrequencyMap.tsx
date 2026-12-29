@@ -8,11 +8,11 @@ export function FrequencyMap({ target, counts }: { target: Target; counts: numbe
   const low = Math.min(...all);
   const high = Math.max(...all);
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0.5 text-center text-sm tabular-nums">
+    <table className="w-full table-fixed border-separate border-spacing-0.5 text-center text-xs tabular-nums lg:text-sm">
       <caption className="mb-2 text-left font-semibold">{t(`prizes.${target}`)}</caption>
       <thead className="text-soft">
         <tr>
-          <th className="w-14 text-left font-normal">{t("lab.digit")}</th>
+          <th className="w-9 text-left font-normal lg:w-14">{t("lab.digit")}</th>
           {Array.from({ length: 10 }, (_, digit) => (
             <th key={digit} className="font-semibold">
               {digit}

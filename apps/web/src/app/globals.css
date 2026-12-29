@@ -71,6 +71,12 @@
   :lang(th) :is(h1, h2, h3) {
     line-height: 1.4;
   }
+  button,
+  a,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   p {
     text-wrap: pretty;
   }
@@ -127,6 +133,38 @@
   }
 }
 
+/* Choices in one row that bleeds to the edge of its sheet, so that the cut-off invites a swipe. */
+@utility strip {
+  position: relative;
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(var(--bleed, 1.25rem) * -1);
+  padding-inline: var(--bleed, 1.25rem);
+  @media (width >= 64rem) {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+@utility chip {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-engraving);
+  background: var(--color-paper);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 @utility field {
   min-height: 2.75rem;
   border-radius: 0.6rem;
@@ -141,35 +179,38 @@
   line-height: 1;
 }
 
-/* A sheet of ticket paper. The stub hangs on a perforation: a row of punched holes. */
-.ticket {
-  position: relative;
-  background: var(--color-paper);
-  border-radius: 0.9rem;
-}
-.ticket-stub {
-  position: relative;
-  background: var(--color-stub);
-}
-.ticket-stub::before {
-  content: "";
-  position: absolute;
-  background: radial-gradient(circle, var(--color-desk) 3.2px, transparent 3.8px) center / 14px 14px;
-  inset: -7px 0 auto;
-  height: 14px;
-}
-@media (width >= 64rem) {
-  .ticket-stub::before {
-    inset: 0 auto 0 -7px;
-    width: 14px;
-    height: auto;
+@layer components {
+  /* A sheet of ticket paper. The stub hangs on a perforation: a row of punched holes. */
+  .ticket {
+    position: relative;
+    background: var(--color-paper);
+    border-radius: 0.9rem;
   }
-}
+  .ticket-stub {
+    position: relative;
+    background: var(--color-stub);
+  }
+  .ticket-stub::before {
+    content: "";
+    position: absolute;
+    background: radial-gradient(circle, var(--color-desk) 3.2px, transparent 3.8px) center / 14px
+      14px;
+    inset: -7px 0 auto;
+    height: 14px;
+  }
+  @media (width >= 64rem) {
+    .ticket-stub::before {
+      inset: 0 auto 0 -7px;
+      width: 14px;
+      height: auto;
+    }
+  }
 
-.engraving {
-  fill: none;
-  stroke: var(--color-engraving);
-  vector-effect: non-scaling-stroke;
+  .engraving {
+    fill: none;
+    stroke: var(--color-engraving);
+    vector-effect: non-scaling-stroke;
+  }
 }
 
 /* The one orchestrated moment: the press engraves the rosettes when the page opens. */

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "@/shared/api/client";
 import {
   MODELS,
-  TARGETS,
+  TARGETS_BY_CHANCE,
   type HistoryEntry,
   type Model,
   type ModelHistory,
@@ -94,10 +94,25 @@ export function HistoryExplorer({ initial, nextDraw }: HistoryExplorerProps) {
 
   return (
     <div
-      className="ticket grid gap-8 p-5 sm:p-8 lg:grid-cols-[3fr_2fr]"
+      className="ticket grid gap-6 p-4 max-lg:-mx-4 max-lg:rounded-none lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-8 lg:p-8"
       aria-busy={status === "loading"}
     >
-      <div>
+      <div className="min-w-0 space-y-4 [--bleed:1rem] lg:col-start-2 lg:space-y-7">
+        <Choice
+          legend={t("history.prize")}
+          value={target}
+          onChange={(value) => load(model, value)}
+          options={TARGETS_BY_CHANCE.map((value) => ({ value, label: t(`prizes.${value}`) }))}
+        />
+        <Choice
+          legend={t("history.model")}
+          value={model}
+          onChange={(value) => load(value, target)}
+          options={MODELS.map((value) => ({ value, label: t(`models.${value}.name`) }))}
+        />
+      </div>
+
+      <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <RingChart
           entries={entries}
           nextDraw={nextDraw}
@@ -123,12 +138,14 @@ export function HistoryExplorer({ initial, nextDraw }: HistoryExplorerProps) {
               >
                 {t(`history.${entry.outcome}`)}
               </p>
-              <p className="mt-2 hidden text-xs text-soft tabular-nums sm:block">
-                {t("history.picks")}: {entry.picks.join(", ")}
-              </p>
             </>
           )}
         </RingChart>
+        {entry && (
+          <p className="mt-2 text-center text-sm text-soft tabular-nums">
+            {t("history.picks")}: {entry.picks.join(", ")}
+          </p>
+        )}
         <div className="mt-5 flex items-center gap-4">
           <button
             type="button"
@@ -165,19 +182,7 @@ export function HistoryExplorer({ initial, nextDraw }: HistoryExplorerProps) {
         <p className="mt-2 text-sm text-soft">{t("history.closeHelp")}</p>
       </div>
 
-      <div className="space-y-7">
-        <Choice
-          legend={t("history.prize")}
-          value={target}
-          onChange={(value) => load(model, value)}
-          options={TARGETS.map((value) => ({ value, label: t(`prizes.${value}`) }))}
-        />
-        <Choice
-          legend={t("history.model")}
-          value={model}
-          onChange={(value) => load(value, target)}
-          options={MODELS.map((value) => ({ value, label: t(`models.${value}.name`) }))}
-        />
+      <div className="min-w-0 space-y-7 lg:col-start-2">
         <div aria-live="polite">
           {status === "loading" && <p className="text-soft">{t("history.loading")}</p>}
           {status === "failed" && <p className="font-semibold">{t("history.failed")}</p>}

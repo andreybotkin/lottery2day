@@ -12,8 +12,8 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
 > organisation that runs it, the Government Lottery Office of Thailand.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp">
-  <img alt="The forecast printed as a lottery ticket, with a countdown to the draw" src="docs/images/home-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.webp">
+  <img alt="Three phone screens: the forecast printed as a lottery ticket, the rings of hits and misses, and a tarot reading" src="docs/images/phone-light.webp">
 </picture>
 
 ## What it does
@@ -28,7 +28,7 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
   champion only if it is clearly better.
 - **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number. In the
   arena people and models compete by the same rules.
-- **Speaks** English and Thai.
+- **Speaks** English and Thai, and is designed for a phone first.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/history-dark.webp">

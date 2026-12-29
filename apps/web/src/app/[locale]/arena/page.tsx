@@ -26,7 +26,7 @@ export default async function ArenaPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader title={t("title")}>{t("intro")}</PageHeader>
-      <Disclaimer className="mb-6 max-w-[75ch] text-soft" />
+      <Disclaimer className="mb-6 max-w-[75ch] text-soft max-lg:text-sm" />
       <Arena
         nextDraw={forecast.target_date}
         initialStandings={standings}

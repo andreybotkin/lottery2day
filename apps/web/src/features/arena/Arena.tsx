@@ -81,10 +81,10 @@ export function Arena({ nextDraw, initialStandings, suggestion, origin }: ArenaP
 
   return (
     <div className="space-y-12">
-      <div className="ticket grid overflow-hidden lg:grid-cols-[1fr_21rem]">
-        <div className="p-5 sm:p-8">
+      <div className="ticket grid overflow-hidden max-lg:-mx-4 max-lg:rounded-none lg:grid-cols-[1fr_21rem]">
+        <div className="p-4 lg:p-8">
           <form onSubmit={enter} className="flex flex-wrap items-end gap-3">
-            <label>
+            <label className="max-lg:w-full">
               <span className="font-semibold">{t("arena.ticket")}</span>
               <input
                 value={number}
@@ -93,10 +93,14 @@ export function Arena({ nextDraw, initialStandings, suggestion, origin }: ArenaP
                 pattern="[0-9]{6}"
                 required
                 autoComplete="off"
-                className="mt-2 block field w-64 py-3 numerals text-5xl"
+                className="mt-2 block field w-full py-3 numerals text-5xl lg:w-64"
               />
             </label>
-            <button type="submit" className="mb-1.5 button-primary" disabled={busy}>
+            <button
+              type="submit"
+              className="button-primary max-lg:w-full lg:mb-1.5"
+              disabled={busy}
+            >
               {t("arena.enter")}
             </button>
           </form>
@@ -127,7 +131,7 @@ export function Arena({ nextDraw, initialStandings, suggestion, origin }: ArenaP
           <p className="mt-6 max-w-[65ch] text-sm text-soft">{t("arena.rules")}</p>
         </div>
 
-        <aside className="ticket-stub p-5 pt-8 sm:p-8">
+        <aside className="ticket-stub p-4 pt-6 lg:p-8">
           {profile && (
             <div className="mb-8">
               <p className="font-semibold">{profile.player.handle}</p>

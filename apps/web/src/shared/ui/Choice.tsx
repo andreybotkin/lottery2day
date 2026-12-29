@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 
 interface ChoiceProps<T extends string> {
   legend: string;
@@ -9,17 +9,28 @@ interface ChoiceProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** A row of radio buttons that looks like a strip of stamps. */
+/** Radio buttons as a strip that a thumb can swipe. On wider screens the strip wraps. */
 export function Choice<T extends string>({ legend, value, options, onChange }: ChoiceProps<T>) {
   const name = useId();
+  const strip = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Only the strip may move here, never the page, so `scrollIntoView` is no option.
+    const box = strip.current;
+    const chosen = box?.querySelector<HTMLElement>("label:has(:checked)");
+    if (!box || !chosen) return;
+    const left = chosen.offsetLeft - (box.clientWidth - chosen.offsetWidth) / 2;
+    box.scrollTo({ left, behavior: "smooth" });
+  }, [value]);
+
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm text-soft">{legend}</legend>
-      <div className="flex flex-wrap gap-1.5">
+      <legend className="mb-1.5 text-sm text-soft">{legend}</legend>
+      <div ref={strip} className="strip">
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-10 cursor-pointer items-center rounded-full border-[1.5px] border-engraving px-4 text-sm font-semibold transition-colors hover:bg-stub has-checked:border-day has-checked:bg-day has-checked:text-on-day has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-day"
+            className="chip has-checked:border-day has-checked:bg-day has-checked:text-on-day has-focus-visible:outline-3 has-focus-visible:-outline-offset-5 has-focus-visible:outline-day has-checked:has-focus-visible:outline-on-day"
           >
             <input
               type="radio"

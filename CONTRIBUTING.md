@@ -11,6 +11,7 @@ Thank you for helping. Small, focused changes are the easiest to review.
 ## Conventions
 
 - Code, comments, commits and issues are in English. Interface texts live in `apps/web/messages`.
+- Design for a phone first: check 360 pixels before the desktop.
 - Domain code depends on no framework. If Import Linter complains, move the code, not the rule.
 - Comments explain why. Names explain what.
 - Commit subjects use the imperative mood: "Add the dream book oracle".

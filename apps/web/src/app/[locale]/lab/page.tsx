@@ -6,7 +6,7 @@ import { FrequencyMap } from "@/features/lab/FrequencyMap";
 import { Training } from "@/features/lab/Training";
 import { WeightCharts } from "@/features/lab/WeightCharts";
 import { getBoard, getStatistics, getTraining } from "@/shared/api/server";
-import { isTarget, TARGETS } from "@/shared/api/types";
+import { isTarget, TARGETS_BY_CHANCE } from "@/shared/api/types";
 import { Link } from "@/shared/i18n/navigation";
 import { pageMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
@@ -34,20 +34,20 @@ export default async function LabPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader title={t("lab.title")}>{t("lab.intro")}</PageHeader>
-      <nav aria-label={t("history.prize")} className="mb-8 flex flex-wrap gap-1.5">
-        {TARGETS.map((value) => (
+      <nav aria-label={t("history.prize")} className="strip mb-8 [--bleed:1rem]">
+        {TARGETS_BY_CHANCE.map((value) => (
           <Link
             key={value}
             href={{ pathname: "/lab", query: { prize: value } }}
             scroll={false}
             aria-current={value === target ? "true" : undefined}
-            className="button-quiet min-h-10 px-4 text-sm aria-[current=true]:border-day aria-[current=true]:bg-day aria-[current=true]:text-on-day"
+            className="chip aria-[current=true]:border-day aria-[current=true]:bg-day aria-[current=true]:text-on-day"
           >
             {t(`prizes.${value}`)}
           </Link>
         ))}
       </nav>
-      <div className="space-y-16">
+      <div className="space-y-12 lg:space-y-16">
         <Section title={t("lab.board")} help={t("lab.boardHelp")}>
           <BoardTable board={board} />
         </Section>
@@ -58,11 +58,7 @@ export default async function LabPage({ searchParams }: Props) {
           title={t("lab.frequencies")}
           help={t("lab.frequenciesHelp", { date: formatDay(statistics.first_draw, locale) })}
         >
-          <div className="overflow-x-auto">
-            <div className="min-w-lg">
-              <FrequencyMap target={target} counts={statistics.frequencies[target] ?? []} />
-            </div>
-          </div>
+          <FrequencyMap target={target} counts={statistics.frequencies[target] ?? []} />
         </Section>
         <section>
           <h2 className="text-3xl">{t("lab.audit")}</h2>

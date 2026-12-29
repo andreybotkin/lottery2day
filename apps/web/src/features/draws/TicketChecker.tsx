@@ -28,7 +28,7 @@ export function TicketChecker() {
     <section>
       <h2 className="text-3xl">{t("draws.check")}</h2>
       <form onSubmit={check} className="mt-4 flex flex-wrap items-end gap-3">
-        <label>
+        <label className="max-lg:w-full">
           <span className="text-sm text-soft">{t("draws.checkLabel")}</span>
           <input
             value={number}
@@ -37,10 +37,10 @@ export function TicketChecker() {
             pattern="[0-9]{6}"
             required
             autoComplete="off"
-            className="mt-1 block field w-56 py-2 numerals text-4xl"
+            className="mt-1 block field w-full py-2 numerals text-4xl lg:w-56"
           />
         </label>
-        <button type="submit" className="mb-1 button-primary">
+        <button type="submit" className="button-primary max-lg:w-full lg:mb-1">
           {t("draws.checkButton")}
         </button>
       </form>
