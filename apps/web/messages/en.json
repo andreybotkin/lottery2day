@@ -342,7 +342,8 @@
     "newer": "Newer",
     "older": "Older",
     "page": "Page {page} of {pages}",
-    "official": "Always check a real ticket with the Government Lottery Office."
+    "official": "Always check a real ticket with the Government Lottery Office.",
+    "simulatedForecast": "The forecast for this draw comes from the blind simulation, which saw only earlier draws."
   },
   "world": {
     "title": "Twenty more lotteries are coming",
@@ -392,7 +393,8 @@
     "latestTitle": "Latest result",
     "allDraws": "All results",
     "worldTitle": "Next: twenty more lotteries",
-    "worldMore": "See the list"
+    "worldMore": "See the list",
+    "latestIntro": "The result, and how our main forecast did."
   },
   "footer": {
     "color": "{weekday} is the day of the next draw, so the site is printed in its Thai colour.",

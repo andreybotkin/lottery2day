@@ -28,10 +28,11 @@ forecast. This takes less than a minute.
 ## Release
 
 1. Merge to `main` and wait for CI to publish the images. Their tag is the commit hash.
-2. Put that hash into `newTag` in [`k8s/base/kustomization.yaml`](k8s/base/kustomization.yaml).
+2. Run `deploy/release.sh`, which writes that hash into
+   [`k8s/base/kustomization.yaml`](k8s/base/kustomization.yaml), and commit the change.
 3. Run `kubectl apply -k deploy/k8s/base`, then `make smoke URL=https://lottery2day.com`.
 
-To roll back, restore the previous hash and apply again. Migrations only ever add to the schema, so
+To roll back, run `deploy/release.sh <commit>` with an earlier commit and apply again. Migrations only ever add to the schema, so
 the previous version keeps working.
 
 ## When something is wrong

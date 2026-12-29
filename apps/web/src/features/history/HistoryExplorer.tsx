@@ -13,6 +13,7 @@ import {
 } from "@/shared/api/types";
 import { formatDay, formatNumber } from "@/shared/lib/dates";
 import { Choice } from "@/shared/ui/Choice";
+import { OutcomeBadge } from "@/shared/ui/OutcomeBadge";
 import { runningScore } from "./luck";
 import { RingChart } from "./RingChart";
 import { RunningChart } from "./RunningChart";
@@ -127,17 +128,7 @@ export function HistoryExplorer({ initial, nextDraw }: HistoryExplorerProps) {
               <p className="my-1 numerals text-3xl sm:my-2 sm:text-5xl">
                 {entry.winners.join(" ")}
               </p>
-              <p
-                className={`rounded-full px-3 text-sm font-semibold ${
-                  entry.outcome === "hit"
-                    ? "bg-day text-on-day"
-                    : entry.outcome === "close"
-                      ? "border-[1.5px] border-day"
-                      : "text-soft"
-                }`}
-              >
-                {t(`history.${entry.outcome}`)}
-              </p>
+              <OutcomeBadge outcome={entry.outcome} />
             </>
           )}
         </RingChart>
