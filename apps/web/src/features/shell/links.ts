@@ -3,13 +3,11 @@ export const MAIN_LINKS = [
   ["home", "/"],
   ["history", "/history"],
   ["play", "/play"],
-  ["arena", "/arena"],
+  ["draws", "/draws"],
 ] as const;
 
 export const MORE_LINKS = [
   ["lab", "/lab"],
-  ["draws", "/draws"],
-  ["world", "/world"],
   ["method", "/method"],
 ] as const;
 

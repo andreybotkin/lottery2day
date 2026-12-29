@@ -1,6 +1,7 @@
 # 0012: Treat arena profiles as personal data
 
-**Status:** accepted. Extends [0008](0008-privacy-by-default.md)
+**Status:** the arena is gone, see [0014](0014-only-the-thai-lottery-no-arena.md). What it says about
+the privacy policy and consent still applies. Extends [0008](0008-privacy-by-default.md)
 
 ## Context
 

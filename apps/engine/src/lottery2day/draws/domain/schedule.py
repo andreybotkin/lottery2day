@@ -12,7 +12,7 @@ _REGULAR_DAYS = (1, 16)
 _FIXED_SHIFTS = {(1, 1): 2, (1, 16): 17, (5, 1): 2, (12, 16): 17}
 
 SALES_CLOSE = time(14, 0)
-"""Forecasts and arena entries lock at this time, before the 14:30 broadcast."""
+"""Forecasts lock at this time, before the 14:30 broadcast."""
 
 RESULTS_EXPECTED = time(14, 30)
 SETTLEMENT_TOLERANCE_DAYS = 3

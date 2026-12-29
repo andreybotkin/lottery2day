@@ -1,6 +1,7 @@
 # 0013: Do not train gambling habits
 
-**Status:** accepted
+**Status:** the arena is gone, see [0014](0014-only-the-thai-lottery-no-arena.md). The rules for words
+and against habits still apply
 
 ## Context
 

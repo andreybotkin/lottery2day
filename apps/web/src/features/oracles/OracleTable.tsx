@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { call } from "@/shared/api/client";
 import type { DreamSymbol, OracleKind, Reading } from "@/shared/api/types";
-import { Link } from "@/shared/i18n/navigation";
 import { formatDay } from "@/shared/lib/dates";
 import { Digits } from "@/shared/ui/Digits";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
@@ -184,12 +183,6 @@ export function OracleTable({ kind, dreamBook, latestBirthday }: OracleTableProp
         {reading ? (
           <>
             <Digits value={reading.number} className="text-6xl lg:text-5xl" />
-            <Link
-              href={{ pathname: "/arena", query: { number: reading.number, origin: kind } }}
-              className="button-primary"
-            >
-              {t("play.enter")}
-            </Link>
             <button type="button" className="button-quiet" onClick={() => copy(reading.number)}>
               {copied ? t("play.copied") : t("play.copy")}
             </button>

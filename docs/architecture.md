@@ -22,10 +22,8 @@ worker, so a busy site cannot delay a forecast and training cannot slow down a p
 | `draws` | What was drawn, and how sure we are | `Draw`, `PrizeSheet`, `Claim`, `reconcile` |
 | `forecasting` | What comes next, and how good we are at it | `Expert`, `HedgePool`, `Ensemble`, `Forecast` |
 | `oracles` | Playful ways to a number | `Reading`, `Step` |
-| `arena` | People and models playing by the same rules | `Player`, `Entry`, `Progress` |
-| `catalog` | Lotteries we cover or plan to cover | `Lottery`, `Pick`, `Digits` |
 
-Dependencies point one way: `arena → oracles → forecasting → draws`. Inside a context,
+Dependencies point one way: `oracles → forecasting → draws`. Inside a context,
 `domain` holds the rules and knows no framework, `application` holds the use cases and knows only
 ports, and `infrastructure` holds the adapters. `entrypoints/container.py` is the only place that
 connects them. Import Linter checks all of this on every change.
@@ -40,7 +38,6 @@ sequenceDiagram
   S->>W: Result of the draw
   W->>W: Cross-check between sources
   W->>D: Store the draw with its evidence
-  W->>D: Score arena entries, delete idle profiles
   W->>W: Replay history, update the weights
   W->>D: Insert the sealed forecast for the next draw
   Note over D: A trigger rejects updates and deletes

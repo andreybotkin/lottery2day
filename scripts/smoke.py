@@ -12,7 +12,7 @@ from datetime import date
 from urllib.request import Request, urlopen
 
 LOCALES = ("en", "th")
-PAGES = ("", "/history", "/play", "/play/tarot", "/arena", "/lab", "/draws", "/world", "/method", "/cookies",
+PAGES = ("", "/history", "/play", "/play/tarot", "/lab", "/draws", "/method", "/cookies",
          "/privacy", "/terms", "/responsible-play")
 SEALED = ("target_date", "based_on", "picks", "weights", "consensus")
 DISCLAIMERS = {"en": "not a recommendation", "th": "ไม่ใช่คำแนะนำ"}
@@ -70,19 +70,12 @@ def network_is_trained(site: Site) -> str:
     return f"{log['total']} runs"
 
 
-def world_has_twenty_more(site: Site) -> str:
-    waiting = [it for it in site.api("/lotteries") if it["status"] == "in_development"]
-    assert len(waiting) == 20, f"{len(waiting)} lotteries in development"
-    return "20 lotteries in development"
-
-
 CHECKS: tuple[Callable[[Site], str], ...] = (
     every_page_answers,
     forecast_is_sealed,
     forecast_follows_latest_draw,
     history_is_filled,
     network_is_trained,
-    world_has_twenty_more,
 )
 
 

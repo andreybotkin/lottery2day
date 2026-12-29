@@ -1,28 +1,19 @@
-"""Oracles, the arena and the catalogue of lotteries."""
+"""Playful ways to a number."""
 
 import numpy as np
-from fastapi import APIRouter, status
+from fastapi import APIRouter
 
-from lottery2day.catalog.lotteries import LOTTERIES
 from lottery2day.draws.domain.model import Prize
 from lottery2day.draws.domain.schedule import next_draw_date
-from lottery2day.entrypoints.api.dependencies import ContainerDep, Limit, PlayerDep, SnapshotDep
+from lottery2day.entrypoints.api.dependencies import ContainerDep, SnapshotDep
 from lottery2day.entrypoints.api.schemas import (
     BirthdayQuestion,
     ChanceQuestion,
     DreamQuestion,
     DreamSymbol,
-    EntryIn,
-    EntryOut,
-    JoinIn,
-    LotteryOut,
     LuckyNumberQuestion,
-    NewPlayer,
     OracleQuestion,
-    PlayerOut,
-    ProfileOut,
     ReadingOut,
-    StandingOut,
 )
 from lottery2day.forecasting.domain.distribution import DigitDistribution
 from lottery2day.forecasting.domain.targets import positions
@@ -69,36 +60,3 @@ def consult_oracle(
 @router.get("/oracles/dream-book", tags=["oracles"])
 def list_dream_symbols() -> list[DreamSymbol]:
     return [DreamSymbol(symbol=name, digits=list(pair)) for name, pair in DREAM_BOOK.items()]
-
-
-@router.post("/arena/players", tags=["arena"], status_code=status.HTTP_201_CREATED)
-def join_arena(_: JoinIn, container: ContainerDep) -> NewPlayer:
-    """Create a player under a random name for an adult who accepts the terms."""
-    player, token = container.arena.join()
-    return NewPlayer(player=PlayerOut.of(player), token=token)
-
-
-@router.get("/arena/me", tags=["arena"])
-def get_profile(player: PlayerDep, container: ContainerDep) -> ProfileOut:
-    return ProfileOut.of(container.arena.profile(player))
-
-
-@router.delete("/arena/me", tags=["arena"], status_code=status.HTTP_204_NO_CONTENT)
-def leave_arena(player: PlayerDep, container: ContainerDep) -> None:
-    """Delete the player with all numbers and points. This cannot be undone."""
-    container.arena.leave(player)
-
-
-@router.post("/arena/entries", tags=["arena"], status_code=status.HTTP_201_CREATED)
-def enter_number(entry: EntryIn, player: PlayerDep, container: ContainerDep) -> EntryOut:
-    return EntryOut.of(container.arena.enter(player, entry.number, entry.origin))
-
-
-@router.get("/arena/standings", tags=["arena"])
-def get_standings(container: ContainerDep, limit: Limit = 30) -> list[StandingOut]:
-    return [StandingOut.of(row) for row in container.arena_repository.standings(limit)]
-
-
-@router.get("/lotteries", tags=["catalogue"])
-def list_lotteries() -> list[LotteryOut]:
-    return [LotteryOut.of(lottery) for lottery in LOTTERIES]

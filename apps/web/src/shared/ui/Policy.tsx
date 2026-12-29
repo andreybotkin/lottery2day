@@ -11,11 +11,6 @@ export const policyLinks = {
       {CONTACT}
     </a>
   ),
-  arena: (text: ReactNode) => (
-    <Link href="/arena" className={link}>
-      {text}
-    </Link>
-  ),
   cookies: (text: ReactNode) => (
     <Link href="/cookies" className={link}>
       {text}

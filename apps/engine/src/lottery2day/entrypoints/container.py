@@ -6,8 +6,6 @@ import httpx
 import numpy as np
 from sqlalchemy import Engine
 
-from lottery2day.arena.application.play import Arena
-from lottery2day.arena.infrastructure.repository import SqlArenaRepository
 from lottery2day.draws.application.sync import SyncDraws
 from lottery2day.draws.infrastructure.repository import SqlDrawRepository
 from lottery2day.draws.infrastructure.sources.glo import GloSource
@@ -51,14 +49,6 @@ class Container:
     @cached_property
     def training_runs(self) -> SqlTrainingRunRepository:
         return SqlTrainingRunRepository(self.engine)
-
-    @cached_property
-    def arena(self) -> Arena:
-        return Arena(SqlArenaRepository(self.engine), self.draws, self.clock)
-
-    @cached_property
-    def arena_repository(self) -> SqlArenaRepository:
-        return SqlArenaRepository(self.engine)
 
     @cached_property
     def sync_draws(self) -> SyncDraws:

@@ -1,7 +1,7 @@
 [project]
 name = "lottery2day"
 version = "0.1.0"
-description = "Draw history, consensus forecasting, oracles and arena for lottery2day.com"
+description = "Draw history, consensus forecasting and oracles for lottery2day.com"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13"
@@ -75,8 +75,6 @@ source_modules = [
   "lottery2day.draws.domain",
   "lottery2day.forecasting.domain",
   "lottery2day.oracles.domain",
-  "lottery2day.arena.domain",
-  "lottery2day.catalog",
 ]
 forbidden_modules = [
   "lottery2day.platform",
@@ -85,8 +83,6 @@ forbidden_modules = [
   "lottery2day.draws.infrastructure",
   "lottery2day.forecasting.application",
   "lottery2day.forecasting.infrastructure",
-  "lottery2day.arena.application",
-  "lottery2day.arena.infrastructure",
   "sqlalchemy",
   "fastapi",
   "httpx",
@@ -99,14 +95,12 @@ type = "forbidden"
 source_modules = [
   "lottery2day.draws.application",
   "lottery2day.forecasting.application",
-  "lottery2day.arena.application",
 ]
 forbidden_modules = [
   "lottery2day.platform",
   "lottery2day.entrypoints",
   "lottery2day.draws.infrastructure",
   "lottery2day.forecasting.infrastructure",
-  "lottery2day.arena.infrastructure",
   "sqlalchemy",
   "fastapi",
 ]
@@ -116,11 +110,9 @@ name = "Contexts depend in one direction"
 type = "layers"
 layers = [
   "lottery2day.entrypoints",
-  "lottery2day.arena",
   "lottery2day.oracles",
   "lottery2day.forecasting",
   "lottery2day.draws",
-  "lottery2day.catalog",
   "lottery2day.platform",
   "lottery2day.shared",
 ]

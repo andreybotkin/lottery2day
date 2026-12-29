@@ -9,7 +9,6 @@ from pathlib import Path
 from lottery2day.draws.domain.schedule import is_result_window
 from lottery2day.draws.infrastructure import dataset
 from lottery2day.entrypoints.container import Container
-from lottery2day.shared.clock import BANGKOK
 
 logger = logging.getLogger(__name__)
 
@@ -45,11 +44,7 @@ class Worker:
         if self._sync_is_due(now):
             self._last_sync = now
             self._container.sync_draws.execute()
-            self._container.arena.forget_idle_people()
-        self._container.arena.settle(now.astimezone(BANGKOK).date())
-        forecast = self._container.publish_forecast.execute()
-        if forecast is not None:
-            self._container.arena.enter_machines(forecast)
+        self._container.publish_forecast.execute()
         if self._training_is_due(now):
             self._container.train_challenger.execute()
 

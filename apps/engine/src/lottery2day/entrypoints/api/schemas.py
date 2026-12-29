@@ -2,15 +2,9 @@
 
 from datetime import date, datetime
 from typing import Annotated, Literal, Self
-from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from lottery2day.arena.application.play import Profile
-from lottery2day.arena.domain.model import Entry, Player, PlayerKind
-from lottery2day.arena.domain.ports import Standing
-from lottery2day.arena.domain.progress import Achievement
-from lottery2day.catalog.lotteries import Lottery, Status
 from lottery2day.draws.domain.model import Draw, Prize, Verification
 from lottery2day.forecasting.domain.evaluation import Skill
 from lottery2day.forecasting.domain.experts.base import ExpertName
@@ -214,26 +208,6 @@ class TrainingLog(Schema):
     recent: list[TrainingRunOut]
 
 
-class LotteryOut(Schema):
-    slug: str
-    name: str
-    countries: list[str]
-    format: str
-    jackpot_odds: int
-    status: Status
-
-    @classmethod
-    def of(cls, lottery: Lottery) -> Self:
-        return cls(
-            slug=lottery.slug,
-            name=lottery.name,
-            countries=list(lottery.countries),
-            format=lottery.format,
-            jackpot_odds=lottery.jackpot_odds,
-            status=lottery.status,
-        )
-
-
 class LuckyNumberQuestion(Schema):
     kind: Literal[OracleKind.LUCKY_NUMBER]
     number: Annotated[int, Field(ge=0, le=999_999)]
@@ -287,81 +261,3 @@ class ReadingOut(Schema):
 class DreamSymbol(Schema):
     symbol: str
     digits: list[int]
-
-
-class PlayerOut(Schema):
-    id: UUID
-    handle: str
-    kind: PlayerKind
-
-    @classmethod
-    def of(cls, player: Player) -> Self:
-        return cls(id=player.id, handle=player.handle, kind=player.kind)
-
-
-class JoinIn(Schema):
-    """Both have to be true: without them no profile is created."""
-
-    is_adult: Literal[True]
-    accepts_terms: Literal[True]
-
-
-class NewPlayer(Schema):
-    player: PlayerOut
-    token: str
-
-
-class EntryIn(Schema):
-    number: SixDigits
-    origin: Literal["manual", "consensus"] | OracleKind = "manual"
-
-
-class EntryOut(Schema):
-    target_date: date
-    number: str
-    origin: str
-    points: int | None
-    prizes: list[Prize]
-
-    @classmethod
-    def of(cls, entry: Entry) -> Self:
-        return cls(
-            target_date=entry.target_date,
-            number=entry.number,
-            origin=entry.origin,
-            points=entry.points,
-            prizes=list(entry.prizes),
-        )
-
-
-class ProfileOut(Schema):
-    player: PlayerOut
-    entries: list[EntryOut]
-    xp: int
-    level: int
-    next_level_xp: int
-    achievements: list[Achievement]
-
-    @classmethod
-    def of(cls, profile: Profile) -> Self:
-        progress = profile.progress
-        return cls(
-            player=PlayerOut.of(profile.player),
-            entries=[EntryOut.of(entry) for entry in profile.entries],
-            xp=progress.xp,
-            level=progress.level,
-            next_level_xp=progress.next_level_xp,
-            achievements=list(progress.achievements),
-        )
-
-
-class StandingOut(Schema):
-    player: PlayerOut
-    points: int
-    entries: int
-
-    @classmethod
-    def of(cls, standing: Standing) -> Self:
-        return cls(
-            player=PlayerOut.of(standing.player), points=standing.points, entries=standing.entries
-        )

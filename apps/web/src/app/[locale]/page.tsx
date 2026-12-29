@@ -4,22 +4,20 @@ import { DrawCard } from "@/features/draws/DrawCard";
 import { ForecastTicket } from "@/features/forecast/ForecastTicket";
 import { HistoryExplorer } from "@/features/history/HistoryExplorer";
 import { OracleGrid } from "@/features/oracles/OracleGrid";
-import { getDraws, getForecast, getHistory, getLotteries } from "@/shared/api/server";
+import { getDraws, getForecast, getHistory } from "@/shared/api/server";
 import { TARGETS, type ModelHistory } from "@/shared/api/types";
 import { Link } from "@/shared/i18n/navigation";
 import { Disclaimer } from "@/shared/ui/Disclaimer";
 
 export default async function HomePage() {
-  const [t, forecast, draws, lotteries, ...histories] = await Promise.all([
+  const [t, forecast, draws, ...histories] = await Promise.all([
     getTranslations(),
     getForecast(),
     getDraws(1),
-    getLotteries(),
     ...TARGETS.map((target) => getHistory("consensus", target)),
   ]);
   const latest = draws.items[0];
   const history = histories.find(({ prize }) => prize === "last2");
-  const upcoming = lotteries.filter((lottery) => lottery.status === "in_development");
   return (
     <div className="space-y-14 lg:space-y-28 lg:pt-4">
       <div>
@@ -47,17 +45,6 @@ export default async function HomePage() {
 
       <Section title={t("home.playTitle")} intro={t("play.intro")}>
         <OracleGrid />
-      </Section>
-
-      <Section title={t("home.worldTitle")}>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 font-display text-xl text-soft md:text-2xl">
-          {upcoming.map((lottery) => (
-            <li key={lottery.slug}>{lottery.name}</li>
-          ))}
-        </ul>
-        <Link href="/world" className="mt-5 button-quiet">
-          {t("home.worldMore")}
-        </Link>
       </Section>
     </div>
   );

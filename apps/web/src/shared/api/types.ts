@@ -13,12 +13,8 @@ export type ModelBoard = Schemas["ModelBoard"];
 export type Tally = Schemas["Tally"];
 export type Skill = Schemas["SkillOut"];
 export type TrainingLog = Schemas["TrainingLog"];
-export type Lottery = Schemas["LotteryOut"];
 export type Reading = Schemas["ReadingOut"];
 export type DreamSymbol = Schemas["DreamSymbol"];
-export type Standing = Schemas["StandingOut"];
-export type Profile = Schemas["ProfileOut"];
-export type NewPlayer = Schemas["NewPlayer"];
 export type Prize = Schemas["Prize"];
 export type OracleKind = Schemas["OracleKind"];
 

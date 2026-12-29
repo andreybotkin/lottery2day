@@ -14,7 +14,7 @@ export const generateMetadata = async ({ params }: Props) =>
 
 const SECTIONS = [
   "operator",
-  "points",
+  "money",
   "age",
   "forecasts",
   "fair",

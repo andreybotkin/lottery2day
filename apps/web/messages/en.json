@@ -9,10 +9,8 @@
     "home": "Forecast",
     "history": "Hits and misses",
     "play": "Play",
-    "arena": "Arena",
     "lab": "Lab",
     "draws": "Draws",
-    "world": "World",
     "method": "How it works",
     "language": "Language",
     "skip": "Skip to content",
@@ -133,7 +131,6 @@
     "again": "Try again",
     "result": "Your number for {date}",
     "steps": "How it came about",
-    "enter": "Enter it in the arena",
     "copy": "Copy the number",
     "copied": "Copied",
     "failed": "No answer this time. Try again.",
@@ -256,44 +253,6 @@
     "tree": "Tree",
     "moon": "Moon"
   },
-  "arena": {
-    "title": "Beat the machines",
-    "intro": "Guess up to five numbers for the next draw. The models play by the same rules, one number each. No sign-up, no money, no prizes.",
-    "enter": "Enter number",
-    "entered": "Your guess {number} is in for {date}.",
-    "refused": "This number is already in, or you have five numbers for this draw.",
-    "failed": "The number was not entered. Try again.",
-    "yours": "Your numbers",
-    "empty": "No numbers yet. Your first one creates a player with a random name.",
-    "level": "Level {level}",
-    "xp": "{xp} of {next} points to the next level",
-    "achievements": "Achievements",
-    "waiting": "Waiting for the draw",
-    "points": "{count, plural, one {# point} other {# points}}",
-    "standings": "Standings",
-    "player": "Player",
-    "score": "Points",
-    "machine": "Model",
-    "you": "You",
-    "rules": "Points: 10 for each first-prize digit in place, 200 for the last two, 400 for three digits, up to 10,000 for the first prize. Only your best number of each draw counts. Points, levels and achievements have no monetary value and cannot be bought, sold or exchanged.",
-    "badges": {
-      "first_points": "First points",
-      "lucky_tail": "Guessed the last two digits",
-      "three_digits": "Guessed three digits",
-      "machine_beater": "Beat the main forecast"
-    },
-    "number": "Your six-digit guess",
-    "confirm": "I am at least 20 years old and accept the <terms>terms of use</terms>. The <privacy>privacy policy</privacy> says what we store and how to delete it.",
-    "numbers": "Numbers",
-    "delete": {
-      "open": "Delete my profile",
-      "question": "This deletes your player, all your numbers and points from our server. It cannot be undone.",
-      "confirm": "Delete everything",
-      "keep": "Keep my profile",
-      "done": "Your profile is deleted from our server.",
-      "failed": "The profile was not deleted. Try again, or write to us: the address is in the privacy policy."
-    }
-  },
   "lab": {
     "title": "The lab",
     "intro": "What the models believe, how much we trust them and whether the lottery is fair.",
@@ -350,15 +309,6 @@
     "official": "Always check a real ticket with the Government Lottery Office.",
     "simulatedForecast": "The forecast for this draw comes from the blind simulation, which saw only earlier draws."
   },
-  "world": {
-    "title": "Twenty more lotteries are coming",
-    "intro": "Thailand is first. These are the next ones on the list, each with its own rules and odds.",
-    "live": "Live",
-    "in_development": "In development",
-    "odds": "1 in {odds}",
-    "oddsHelp": "Chance that one ticket wins the top prize. The bar grows with the logarithm of the odds.",
-    "propose": "Propose a lottery on GitHub"
-  },
   "method": {
     "title": "How it works, and what it cannot do",
     "intro": "Lottery draws are random. We built this site to forecast them as well as mathematics allows and to show honestly how little that is.",
@@ -397,8 +347,6 @@
     "playMore": "See all six ways",
     "latestTitle": "Latest result",
     "allDraws": "All results",
-    "worldTitle": "Next: twenty more lotteries",
-    "worldMore": "See the list",
     "latestIntro": "The result, and how our main forecast did."
   },
   "footer": {
@@ -427,7 +375,7 @@
     "sections": {
       "necessary": {
         "title": "Necessary",
-        "body": "We remember your cookie choice, the language you pick and, if you play in the arena, the key to your player. These need no consent because the site cannot do what you ask without them. To choose between Thai and English on your first visit, we check whether you are in Thailand by your IP address or your browser's time zone. We do this on our own server or in your browser and do not store the result."
+        "body": "We remember your cookie choice and the language you pick. These need no consent because the site cannot do what you ask without them. To choose between Thai and English on your first visit, we check whether you are in Thailand by your IP address or your browser's time zone. We do this on our own server or in your browser and do not store the result."
       },
       "analytics": {
         "title": "Analytics",
@@ -437,9 +385,9 @@
         "title": "Advertising",
         "body": "There is none. We tell Google not to use the data for advertising or personalisation, whatever you choose above."
       },
-      "arena": {
+      "typed": {
         "title": "What you type",
-        "body": "Your birthday, lucky number and dreams are used once to work out a number and are not stored. What you enter in the arena is stored on our server under a random player name. The <privacy>privacy policy</privacy> says for how long and how to delete it."
+        "body": "Your birthday, lucky number and dreams are used once to work out a number and are not stored."
       },
       "change": {
         "title": "Changing your mind",
@@ -454,10 +402,6 @@
       "consent": {
         "purpose": "Your choice about analytics (local storage)",
         "lifetime": "Until you clear it; we ask again after a year"
-      },
-      "player": {
-        "purpose": "The key to your arena player (local storage)",
-        "lifetime": "Until you delete your profile or clear it"
       },
       "locale": {
         "purpose": "The language you chose (cookie)",
@@ -483,17 +427,13 @@
         "title": "Who is responsible",
         "body": "Lottery2Day is run by Andrey Botkin, a private individual, who is the data controller. Write to <email></email> about anything on this page."
       },
-      "delete": {
-        "title": "Delete your profile",
-        "body": "Open the <arena>arena</arena> on the device you play on and choose “Delete my profile”. Your random name, your key, all your numbers and points leave our database at once. Clearing your browser removes only the key and not the profile. If you no longer have the key, write to <email></email> with your player name and the numbers you entered, so that we can tell the profile is yours."
-      },
-      "pseudonym": {
-        "title": "A random name is not anonymity",
-        "body": "We never ask for your name, email or phone number to play. Your profile has a random name and a random identifier instead. Together with other information, such as a connection record, these could still point to you, so we treat them as personal data. Everyone can see the random name, identifier, points and how many numbers you entered in the standings, but not the numbers themselves."
+      "identifiers": {
+        "title": "No accounts, but still personal data",
+        "body": "There are no accounts here, and we never ask for your name, email or phone number. Still, an IP address or the random identifier in an analytics cookie can point to you together with other information. We do not call such data anonymous and protect it as personal data."
       },
       "refusal": {
         "title": "You choose what to give",
-        "body": "Nothing here is required by law or by a contract. Without a profile you cannot play in the arena, but everything else works. If you decline analytics, nothing changes for you. Only the connection data cannot be avoided, because no page can reach you without it."
+        "body": "Nothing here is required by law or by a contract. If you decline analytics, nothing changes for you. Only the connection data cannot be avoided, because no page can reach you without it."
       },
       "recipients": {
         "title": "Who receives data",
@@ -517,11 +457,11 @@
       },
       "age": {
         "title": "People under 20",
-        "body": "The site is for people aged 20 and over, and the arena asks you to confirm it. We do not knowingly keep data about anyone younger. If you know of such a profile, write to us and we will delete it."
+        "body": "The site is for people aged 20 and over. We do not knowingly keep data about anyone younger. If you think we do, write to us and we will delete it."
       },
       "security": {
         "title": "Security",
-        "body": "Connections are encrypted, and we store only a fingerprint of your key, from which the key cannot be read. If a data breach puts your rights at risk, we report it to the authority within 72 hours. If the risk is high, we also announce it on this site, because we have no address to write to you."
+        "body": "Connections are encrypted. If a data breach puts your rights at risk, we report it to the authority within 72 hours. If the risk is high, we also announce it on this site, because we have no address to write to you."
       },
       "changes": {
         "title": "Changes",
@@ -535,12 +475,6 @@
     "basis": "Legal basis",
     "kept": "Kept for",
     "rows": {
-      "arena": {
-        "data": "Arena profile: random name and identifier, a fingerprint of your key, when it was created, and your numbers with the time, the way you found them and their points",
-        "purpose": "To score your numbers and show the standings",
-        "basis": "Needed for the service you ask for, PDPA section 24(3)",
-        "kept": "Until you delete it, or 12 months after your last number"
-      },
       "logs": {
         "data": "Connection log: IP address, time, page address without search terms, and result",
         "purpose": "To find faults and fend off attacks",
@@ -556,7 +490,7 @@
       "oracles": {
         "data": "What you tell an oracle: birthday, lucky number, dreams",
         "purpose": "To work out your number",
-        "basis": "Needed for the service you ask for, section 24(3)",
+        "basis": "Needed for the service you ask for, PDPA section 24(3)",
         "kept": "Not stored"
       },
       "analytics": {
@@ -575,19 +509,19 @@
   },
   "terms": {
     "title": "Terms of use",
-    "intro": "The rules for using Lottery2Day. By playing in the arena you accept them.",
+    "intro": "The rules for using Lottery2Day. By using the site you accept them.",
     "sections": {
       "operator": {
         "title": "Who runs the site",
         "body": "Lottery2Day is a non-commercial open-source project by Andrey Botkin, a private individual. Contact: <email></email>. It is not connected with the Government Lottery Office of Thailand or any other lottery."
       },
-      "points": {
-        "title": "Points are worth no money",
-        "body": "Points, levels, achievements, places in the standings and numbers in the arena have no monetary value. You cannot buy, sell, transfer or exchange them for money, goods, services or anything else, here or anywhere else. There are no stakes and no prizes, and playing is always free. A number in the arena is a guess and not a lottery ticket."
+      "money": {
+        "title": "No money involved",
+        "body": "The site is free. There are no accounts, no stakes, no points and no prizes. A number you make here is only a number: it is not a lottery ticket, has no monetary value and cannot be exchanged for anything."
       },
       "age": {
         "title": "20 and over",
-        "body": "The site is meant for people aged 20 and over. To play in the arena you confirm that you are at least 20. We delete the profiles of younger people."
+        "body": "The site is meant for people aged 20 and over, the age at which lottery tickets may be sold in Thailand. If you are younger, please do not use it."
       },
       "forecasts": {
         "title": "Forecasts are entertainment",
@@ -595,7 +529,7 @@
       },
       "fair": {
         "title": "Fair use",
-        "body": "Do not create players in bulk, overload the site, look for ways around its limits, or use it to run bets or a paid service that passes off our forecasts as chances of winning. We may delete profiles that break these rules."
+        "body": "Do not overload the site, look for ways around its limits, or use it to run bets or a paid service that passes off our forecasts as chances of winning."
       },
       "licence": {
         "title": "Code and data",
@@ -603,7 +537,7 @@
       },
       "availability": {
         "title": "No guarantee",
-        "body": "We offer the site as it is. It may contain errors, change, pause or end at any time, and points may be lost."
+        "body": "We offer the site as it is. It may contain errors, change, pause or end at any time."
       },
       "liability": {
         "title": "Responsibility",
@@ -611,11 +545,11 @@
       },
       "data": {
         "title": "Your data",
-        "body": "The <privacy>privacy policy</privacy> says what we store and how to delete it. You can leave the arena at any time by deleting your profile."
+        "body": "The <privacy>privacy policy</privacy> says what we store, for how long and which rights you have."
       },
       "changes": {
         "title": "Changes",
-        "body": "If these terms change, the date below changes too, and earlier versions stay public in the history of our source code. If you disagree with a change, stop playing and delete your profile."
+        "body": "If these terms change, the date below changes too, and earlier versions stay public in the history of our source code. If you disagree with a change, please stop using the site."
       }
     },
     "updated": "Last changed on 29 December 2026."
@@ -646,7 +580,7 @@
       },
       "design": {
         "title": "How we built this game",
-        "body": "There is no money in it and nothing to win. We give no rewards for playing often or for never missing a draw, and we send no reminders. You can delete your profile in the <arena>arena</arena> at any time."
+        "body": "There is no money in it and nothing to win. There are no points, levels or streaks to keep you coming back, and we send no reminders."
       }
     },
     "updated": "Last changed on 29 December 2026."

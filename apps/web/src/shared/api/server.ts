@@ -4,11 +4,9 @@ import type {
   DrawPage,
   DreamSymbol,
   Forecast,
-  Lottery,
   Model,
   ModelBoard,
   ModelHistory,
-  Standing,
   Statistics,
   Target,
   TrainingLog,
@@ -31,6 +29,4 @@ export const getHistory = (model: Model, target: Target) =>
 export const getBoard = (target: Target) => get<ModelBoard>(`/models/${target}`);
 export const getStatistics = () => get<Statistics>("/statistics");
 export const getTraining = () => get<TrainingLog>("/training");
-export const getLotteries = () => get<Lottery[]>("/lotteries");
-export const getStandings = () => get<Standing[]>("/arena/standings");
 export const getDreamBook = () => get<DreamSymbol[]>("/oracles/dream-book");

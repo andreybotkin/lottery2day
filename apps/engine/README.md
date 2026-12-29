@@ -1,6 +1,6 @@
 # Engine
 
-The Python side of Lottery2Day: draw history, forecasting, oracles, the arena and the HTTP API.
+The Python side of Lottery2Day: draw history, forecasting, oracles and the HTTP API.
 
 ```bash
 uv sync

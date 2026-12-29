@@ -11,12 +11,11 @@ interface Props {
 export const generateMetadata = async ({ params }: Props) =>
   pageMetadata((await params).locale, "privacy");
 
-const DATA = ["arena", "logs", "language", "oracles", "analytics", "email"] as const;
+const DATA = ["logs", "language", "oracles", "analytics", "email"] as const;
 
 const SECTIONS = [
   "operator",
-  "delete",
-  "pseudonym",
+  "identifiers",
   "refusal",
   "recipients",
   "hosting",

@@ -3,16 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { routing, type Locale } from "./routing";
 
 type Section =
-  | "history"
-  | "play"
-  | "arena"
-  | "lab"
-  | "world"
-  | "method"
-  | "cookies"
-  | "privacy"
-  | "terms"
-  | "responsible-play";
+  "history" | "play" | "lab" | "method" | "cookies" | "privacy" | "terms" | "responsible-play";
 
 const alternates = (locale: Locale, path: string): Metadata["alternates"] => ({
   canonical: `/${locale}${path}`,

@@ -5,15 +5,11 @@ from sqlalchemy import (
     Date,
     DateTime,
     Engine,
-    ForeignKey,
-    Index,
     Integer,
     LargeBinary,
     MetaData,
     String,
     Table,
-    UniqueConstraint,
-    Uuid,
     create_engine,
     func,
 )
@@ -61,32 +57,6 @@ training_runs = Table(
     Column("content", JSONB, nullable=False),
     # The weights of a network that became the champion.
     Column("network", LargeBinary),
-)
-
-players = Table(
-    "players",
-    metadata,
-    Column("id", Uuid, primary_key=True),
-    Column("handle", String(64), nullable=False),
-    Column("kind", String(16), nullable=False),
-    Column("token_hash", String(64), nullable=False, unique=True),
-    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
-)
-
-# The arena calls them entries. The table keeps its first name, so that a release never needs both.
-entries = Table(
-    "tickets",
-    metadata,
-    Column("id", Integer, primary_key=True, autoincrement=True),
-    Column("player_id", Uuid, ForeignKey("players.id", ondelete="CASCADE"), nullable=False),
-    Column("target_date", Date, nullable=False),
-    Column("number", String(6), nullable=False),
-    Column("origin", String(32), nullable=False),
-    Column("entered_at", DateTime(timezone=True), nullable=False),
-    Column("points", Integer),
-    Column("prizes", JSONB, nullable=False, server_default="[]"),
-    UniqueConstraint("player_id", "target_date", "number"),
-    Index("ix_tickets_target_date_points", "target_date", "points"),
 )
 
 

@@ -206,107 +206,10 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/arena/players": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Join Arena
-     * @description Create a player under a random name for an adult who accepts the terms.
-     */
-    post: operations["join_arena_api_v1_arena_players_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/arena/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get Profile */
-    get: operations["get_profile_api_v1_arena_me_get"];
-    put?: never;
-    post?: never;
-    /**
-     * Leave Arena
-     * @description Delete the player with all numbers and points. This cannot be undone.
-     */
-    delete: operations["leave_arena_api_v1_arena_me_delete"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/arena/entries": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Enter Number */
-    post: operations["enter_number_api_v1_arena_entries_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/arena/standings": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get Standings */
-    get: operations["get_standings_api_v1_arena_standings_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/lotteries": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Lotteries */
-    get: operations["list_lotteries_api_v1_lotteries_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    /**
-     * Achievement
-     * @enum {string}
-     */
-    Achievement: "first_points" | "lucky_tail" | "three_digits" | "machine_beater";
     /** BirthdayQuestion */
     BirthdayQuestion: {
       /**
@@ -385,31 +288,6 @@ export interface components {
       /** Digits */
       digits: number[];
     };
-    /** EntryIn */
-    EntryIn: {
-      number: components["schemas"]["SixDigits"];
-      /**
-       * Origin
-       * @default manual
-       */
-      origin: ("manual" | "consensus") | components["schemas"]["OracleKind"];
-    };
-    /** EntryOut */
-    EntryOut: {
-      /**
-       * Target Date
-       * Format: date
-       */
-      target_date: string;
-      /** Number */
-      number: string;
-      /** Origin */
-      origin: string;
-      /** Points */
-      points: number | null;
-      /** Prizes */
-      prizes: components["schemas"]["Prize"][];
-    };
     /**
      * ExpertName
      * @enum {string}
@@ -473,36 +351,6 @@ export interface components {
       /** Chance */
       chance: number;
     };
-    /**
-     * JoinIn
-     * @description Both have to be true: without them no profile is created.
-     */
-    JoinIn: {
-      /**
-       * Is Adult
-       * @constant
-       */
-      is_adult: true;
-      /**
-       * Accepts Terms
-       * @constant
-       */
-      accepts_terms: true;
-    };
-    /** LotteryOut */
-    LotteryOut: {
-      /** Slug */
-      slug: string;
-      /** Name */
-      name: string;
-      /** Countries */
-      countries: string[];
-      /** Format */
-      format: string;
-      /** Jackpot Odds */
-      jackpot_odds: number;
-      status: components["schemas"]["Status"];
-    };
     /** LuckyNumberQuestion */
     LuckyNumberQuestion: {
       /**
@@ -540,12 +388,6 @@ export interface components {
       simulated: components["schemas"]["Tally"];
       live: components["schemas"]["Tally"];
     };
-    /** NewPlayer */
-    NewPlayer: {
-      player: components["schemas"]["PlayerOut"];
-      /** Token */
-      token: string;
-    };
     /** NumberHistory */
     NumberHistory: {
       /** Number */
@@ -571,22 +413,6 @@ export interface components {
      */
     Outcome: "hit" | "close" | "miss";
     /**
-     * PlayerKind
-     * @enum {string}
-     */
-    PlayerKind: "human" | "machine";
-    /** PlayerOut */
-    PlayerOut: {
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /** Handle */
-      handle: string;
-      kind: components["schemas"]["PlayerKind"];
-    };
-    /**
      * Prize
      * @enum {string}
      */
@@ -600,20 +426,6 @@ export interface components {
       | "third"
       | "fourth"
       | "fifth";
-    /** ProfileOut */
-    ProfileOut: {
-      player: components["schemas"]["PlayerOut"];
-      /** Entries */
-      entries: components["schemas"]["EntryOut"][];
-      /** Xp */
-      xp: number;
-      /** Level */
-      level: number;
-      /** Next Level Xp */
-      next_level_xp: number;
-      /** Achievements */
-      achievements: components["schemas"]["Achievement"][];
-    };
     /** ReadingOut */
     ReadingOut: {
       kind: components["schemas"]["OracleKind"];
@@ -627,21 +439,12 @@ export interface components {
       /** Number */
       number: string;
     };
-    SixDigits: string;
     /** SkillOut */
     SkillOut: {
       /** Advantage */
       advantage: number;
       /** Standard Error */
       standard_error: number;
-    };
-    /** StandingOut */
-    StandingOut: {
-      player: components["schemas"]["PlayerOut"];
-      /** Points */
-      points: number;
-      /** Entries */
-      entries: number;
     };
     /** Statistics */
     Statistics: {
@@ -659,11 +462,6 @@ export interface components {
       /** Audit */
       audit: components["schemas"]["CheckOut"][];
     };
-    /**
-     * Status
-     * @enum {string}
-     */
-    Status: "live" | "in_development";
     /** StepOut */
     StepOut: {
       /** Symbol */
@@ -1077,185 +875,6 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["DreamSymbol"][];
-        };
-      };
-    };
-  };
-  join_arena_api_v1_arena_players_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["JoinIn"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["NewPlayer"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_profile_api_v1_arena_me_get: {
-    parameters: {
-      query?: never;
-      header?: {
-        authorization?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileOut"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  leave_arena_api_v1_arena_me_delete: {
-    parameters: {
-      query?: never;
-      header?: {
-        authorization?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  enter_number_api_v1_arena_entries_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        authorization?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["EntryIn"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["EntryOut"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_standings_api_v1_arena_standings_get: {
-    parameters: {
-      query?: {
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["StandingOut"][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  list_lotteries_api_v1_lotteries_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["LotteryOut"][];
         };
       };
     };

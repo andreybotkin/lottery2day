@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Lottery2Day API",
-    "description": "Draw history, sealed forecasts, oracles and the arena of lottery2day.com.\n\n**This is a game, not a recommendation to buy lottery tickets.** We accept no responsibility for any consequences of using it. The project is not connected with any lottery or lottery operator. It is a non-commercial open-source project, without advertising or paid features, for people aged 20 and over.",
+    "description": "Draw history, sealed forecasts and oracles of lottery2day.com.\n\n**This is a game, not a recommendation to buy lottery tickets.** We accept no responsibility for any consequences of using it. The project is not connected with any lottery or lottery operator. It is a non-commercial open-source project, without advertising or paid features, for people aged 20 and over.",
     "version": "1.0.0"
   },
   "paths": {
@@ -454,250 +454,10 @@
           }
         }
       }
-    },
-    "/api/v1/arena/players": {
-      "post": {
-        "tags": ["arena"],
-        "summary": "Join Arena",
-        "description": "Create a player under a random name for an adult who accepts the terms.",
-        "operationId": "join_arena_api_v1_arena_players_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JoinIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NewPlayer"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/arena/me": {
-      "get": {
-        "tags": ["arena"],
-        "summary": "Get Profile",
-        "operationId": "get_profile_api_v1_arena_me_get",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "",
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProfileOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": ["arena"],
-        "summary": "Leave Arena",
-        "description": "Delete the player with all numbers and points. This cannot be undone.",
-        "operationId": "leave_arena_api_v1_arena_me_delete",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "",
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/arena/entries": {
-      "post": {
-        "tags": ["arena"],
-        "summary": "Enter Number",
-        "operationId": "enter_number_api_v1_arena_entries_post",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "",
-              "title": "Authorization"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EntryIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EntryOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/arena/standings": {
-      "get": {
-        "tags": ["arena"],
-        "summary": "Get Standings",
-        "operationId": "get_standings_api_v1_arena_standings_get",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 30,
-              "title": "Limit"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/StandingOut"
-                  },
-                  "title": "Response Get Standings Api V1 Arena Standings Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/lotteries": {
-      "get": {
-        "tags": ["catalogue"],
-        "summary": "List Lotteries",
-        "operationId": "list_lotteries_api_v1_lotteries_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/LotteryOut"
-                  },
-                  "type": "array",
-                  "title": "Response List Lotteries Api V1 Lotteries Get"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
     "schemas": {
-      "Achievement": {
-        "type": "string",
-        "enum": ["first_points", "lucky_tail", "three_digits", "machine_beater"],
-        "title": "Achievement"
-      },
       "BirthdayQuestion": {
         "properties": {
           "kind": {
@@ -856,67 +616,6 @@
         "required": ["symbol", "digits"],
         "title": "DreamSymbol"
       },
-      "EntryIn": {
-        "properties": {
-          "number": {
-            "$ref": "#/components/schemas/SixDigits"
-          },
-          "origin": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": ["manual", "consensus"]
-              },
-              {
-                "$ref": "#/components/schemas/OracleKind"
-              }
-            ],
-            "title": "Origin",
-            "default": "manual"
-          }
-        },
-        "type": "object",
-        "required": ["number"],
-        "title": "EntryIn"
-      },
-      "EntryOut": {
-        "properties": {
-          "target_date": {
-            "type": "string",
-            "format": "date",
-            "title": "Target Date"
-          },
-          "number": {
-            "type": "string",
-            "title": "Number"
-          },
-          "origin": {
-            "type": "string",
-            "title": "Origin"
-          },
-          "points": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Points"
-          },
-          "prizes": {
-            "items": {
-              "$ref": "#/components/schemas/Prize"
-            },
-            "type": "array",
-            "title": "Prizes"
-          }
-        },
-        "type": "object",
-        "required": ["target_date", "number", "origin", "points", "prizes"],
-        "title": "EntryOut"
-      },
       "ExpertName": {
         "type": "string",
         "enum": ["uniform", "frequency", "hot", "overdue", "markov", "calendar", "neural"],
@@ -1054,57 +753,6 @@
         "required": ["held_on", "origin", "picks", "winners", "outcome", "chance"],
         "title": "HistoryEntryOut"
       },
-      "JoinIn": {
-        "properties": {
-          "is_adult": {
-            "type": "boolean",
-            "const": true,
-            "title": "Is Adult"
-          },
-          "accepts_terms": {
-            "type": "boolean",
-            "const": true,
-            "title": "Accepts Terms"
-          }
-        },
-        "type": "object",
-        "required": ["is_adult", "accepts_terms"],
-        "title": "JoinIn",
-        "description": "Both have to be true: without them no profile is created."
-      },
-      "LotteryOut": {
-        "properties": {
-          "slug": {
-            "type": "string",
-            "title": "Slug"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "countries": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Countries"
-          },
-          "format": {
-            "type": "string",
-            "title": "Format"
-          },
-          "jackpot_odds": {
-            "type": "integer",
-            "title": "Jackpot Odds"
-          },
-          "status": {
-            "$ref": "#/components/schemas/Status"
-          }
-        },
-        "type": "object",
-        "required": ["slug", "name", "countries", "format", "jackpot_odds", "status"],
-        "title": "LotteryOut"
-      },
       "LuckyNumberQuestion": {
         "properties": {
           "kind": {
@@ -1202,20 +850,6 @@
         "required": ["model", "weight", "simulated", "live"],
         "title": "ModelStanding"
       },
-      "NewPlayer": {
-        "properties": {
-          "player": {
-            "$ref": "#/components/schemas/PlayerOut"
-          },
-          "token": {
-            "type": "string",
-            "title": "Token"
-          }
-        },
-        "type": "object",
-        "required": ["player", "token"],
-        "title": "NewPlayer"
-      },
       "NumberHistory": {
         "properties": {
           "number": {
@@ -1253,30 +887,6 @@
         "enum": ["hit", "close", "miss"],
         "title": "Outcome"
       },
-      "PlayerKind": {
-        "type": "string",
-        "enum": ["human", "machine"],
-        "title": "PlayerKind"
-      },
-      "PlayerOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "handle": {
-            "type": "string",
-            "title": "Handle"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/PlayerKind"
-          }
-        },
-        "type": "object",
-        "required": ["id", "handle", "kind"],
-        "title": "PlayerOut"
-      },
       "Prize": {
         "type": "string",
         "enum": [
@@ -1291,42 +901,6 @@
           "fifth"
         ],
         "title": "Prize"
-      },
-      "ProfileOut": {
-        "properties": {
-          "player": {
-            "$ref": "#/components/schemas/PlayerOut"
-          },
-          "entries": {
-            "items": {
-              "$ref": "#/components/schemas/EntryOut"
-            },
-            "type": "array",
-            "title": "Entries"
-          },
-          "xp": {
-            "type": "integer",
-            "title": "Xp"
-          },
-          "level": {
-            "type": "integer",
-            "title": "Level"
-          },
-          "next_level_xp": {
-            "type": "integer",
-            "title": "Next Level Xp"
-          },
-          "achievements": {
-            "items": {
-              "$ref": "#/components/schemas/Achievement"
-            },
-            "type": "array",
-            "title": "Achievements"
-          }
-        },
-        "type": "object",
-        "required": ["player", "entries", "xp", "level", "next_level_xp", "achievements"],
-        "title": "ProfileOut"
       },
       "ReadingOut": {
         "properties": {
@@ -1354,10 +928,6 @@
         "required": ["kind", "target_date", "steps", "number"],
         "title": "ReadingOut"
       },
-      "SixDigits": {
-        "type": "string",
-        "pattern": "^[0-9]{6}$"
-      },
       "SkillOut": {
         "properties": {
           "advantage": {
@@ -1372,24 +942,6 @@
         "type": "object",
         "required": ["advantage", "standard_error"],
         "title": "SkillOut"
-      },
-      "StandingOut": {
-        "properties": {
-          "player": {
-            "$ref": "#/components/schemas/PlayerOut"
-          },
-          "points": {
-            "type": "integer",
-            "title": "Points"
-          },
-          "entries": {
-            "type": "integer",
-            "title": "Entries"
-          }
-        },
-        "type": "object",
-        "required": ["player", "points", "entries"],
-        "title": "StandingOut"
       },
       "Statistics": {
         "properties": {
@@ -1429,11 +981,6 @@
         "type": "object",
         "required": ["draws", "first_draw", "frequencies", "audit"],
         "title": "Statistics"
-      },
-      "Status": {
-        "type": "string",
-        "enum": ["live", "in_development"],
-        "title": "Status"
       },
       "StepOut": {
         "properties": {

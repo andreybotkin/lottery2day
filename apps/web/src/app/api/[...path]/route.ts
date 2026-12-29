@@ -1,6 +1,6 @@
 import { engineUrl } from "@/shared/api/server";
 
-const FORWARDED = ["accept", "authorization", "content-type"];
+const FORWARDED = ["accept", "content-type"];
 const MAX_BODY_BYTES = 10_000;
 
 /** The engine is not public: the browser reaches it through this route. */
@@ -29,4 +29,4 @@ async function forward(request: Request): Promise<Response> {
   }
 }
 
-export { forward as DELETE, forward as GET, forward as POST };
+export { forward as GET, forward as POST };

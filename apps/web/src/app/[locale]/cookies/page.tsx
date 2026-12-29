@@ -15,12 +15,11 @@ export const generateMetadata = async ({ params }: Props) =>
 /** Everything the site may keep on a device. Add a row here with every new entry. */
 const ENTRIES = [
   { id: "consent", name: "lottery2day.consent" },
-  { id: "player", name: "lottery2day.player" },
   { id: "locale", name: "NEXT_LOCALE" },
   { id: "ga", name: "_ga, _ga_*" },
 ] as const;
 
-const SECTIONS = ["necessary", "analytics", "advertising", "arena", "change"] as const;
+const SECTIONS = ["necessary", "analytics", "advertising", "typed", "change"] as const;
 
 export default function CookiesPage() {
   const t = useTranslations("cookies");

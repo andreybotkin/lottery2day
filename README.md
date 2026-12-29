@@ -28,10 +28,8 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
 - **Learns in the background.** Every few hours a copy of the network takes a lesson in artificial
   lotteries whose true odds are known. It replaces the champion only if it does clearly better in a
   new exam. Real draws are never used for training.
-- **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number. In the
-  arena people and models compete by the same rules, for points that are worth no money.
-- **Keeps little.** No sign-up. Arena profiles have random names, are deleted with one button and
-  expire a year after the last number.
+- **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number.
+- **Keeps nothing about visitors.** No accounts, no points, and nothing about you in the database.
 - **Speaks** English and Thai, and is designed for a phone first.
 
 <picture>
@@ -75,8 +73,8 @@ flowchart LR
   sources([Three result sources]) --> worker
 ```
 
-The engine is a modular monolith in Python 3.14 with five bounded contexts: `draws`, `forecasting`,
-`oracles`, `arena` and `catalog`. Import Linter keeps the domain free of frameworks and the
+The engine is a modular monolith in Python 3.14 with three bounded contexts: `draws`, `forecasting`
+and `oracles`. Import Linter keeps the domain free of frameworks and the
 dependencies pointing one way. The TypeScript types of the web application are generated from the
 API schema.
 
@@ -85,7 +83,6 @@ API schema.
 | [Architecture](docs/architecture.md) | how the parts work together |
 | [Decisions](docs/adr/README.md) | why it is built this way |
 | [Dataset](data/thai-glo/README.md) | where the draws come from and how sure we are of them |
-| [Adding a lottery](docs/adding-a-lottery.md) | how to bring in one of the next twenty |
 | [Deployment](deploy/README.md) | how it runs on Kubernetes |
 
 ## Run it

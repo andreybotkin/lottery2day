@@ -21,5 +21,5 @@ Thank you for helping. Small, focused changes are the easiest to review.
 
 - Claims that a model can beat the lottery, or numbers shown without the matching chance level.
 - Sales of tickets, links to betting sites, or anything aimed at people who are too young to play.
-- Rewards for playing often, or anything that gives arena points a value in money.
+- Points, streaks or anything else that rewards playing often, and anything with a value in money.
 - Ways around the access limits of a source.
