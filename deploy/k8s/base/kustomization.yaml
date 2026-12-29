@@ -12,6 +12,6 @@ resources:
   - ingress.yaml
 images:
   - name: ghcr.io/andreybotkin/lottery2day/engine
-    newTag: 5b5d644c47bd6058f34007b59b49a2723e4c976e
+    newTag: 279872e8038008b4c7b31e0addd881f34dd214f5
   - name: ghcr.io/andreybotkin/lottery2day/web
-    newTag: 5b5d644c47bd6058f34007b59b49a2723e4c976e
+    newTag: 279872e8038008b4c7b31e0addd881f34dd214f5
