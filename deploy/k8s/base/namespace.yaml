@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lottery2day
+  labels:
+    pod-security.kubernetes.io/enforce: baseline # the ACME solver of cert-manager is not "restricted"
+    pod-security.kubernetes.io/warn: restricted

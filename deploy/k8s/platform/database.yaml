@@ -1,0 +1,23 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: lottery2day
+spec:
+  cluster:
+    name: platform-postgres
+  name: lottery2day
+  login: true
+  passwordSecret:
+    name: lottery2day-db-auth
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: lottery2day
+spec:
+  cluster:
+    name: platform-postgres
+  name: lottery2day
+  owner: lottery2day
+  databaseReclaimPolicy: retain

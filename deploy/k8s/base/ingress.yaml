@@ -1,0 +1,80 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: http-to-https
+spec:
+  redirectScheme: { scheme: https, permanent: true }
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: www-to-apex
+spec:
+  redirectRegex:
+    regex: ^https?://www\.lottery2day\.com/(.*)
+    replacement: https://lottery2day.com/${1}
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: edge
+spec:
+  headers:
+    stsSeconds: 31536000
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: compress
+spec:
+  compress: {}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: lottery2day-www-to-apex@kubernetescrd,lottery2day-edge@kubernetescrd,lottery2day-compress@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: lottery2day.com
+      http: &to-web
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port: { number: 3000 }
+    - host: www.lottery2day.com
+      http: *to-web
+  tls:
+    - secretName: lottery2day-tls
+      hosts: [lottery2day.com, www.lottery2day.com]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: http-redirect
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: lottery2day-http-to-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: lottery2day.com
+      http: &to-web
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port: { number: 3000 }
+    - host: www.lottery2day.com
+      http: *to-web
