@@ -33,7 +33,9 @@ forecast. This takes less than a minute.
 3. Run `kubectl apply -k deploy/k8s/base`, then `make smoke URL=https://lottery2day.com`.
 
 To roll back, run `deploy/release.sh <commit>` with an earlier commit and apply again. Migrations only ever add to the schema, so
-the previous version keeps working.
+the previous version keeps working. The one exception is migration `0002`: do not go back to a version
+before `ab9bbc1`, which cannot read the new training runs. See
+[ADR 0009](../docs/adr/0009-start-over-once.md).
 
 ## When something is wrong
 
