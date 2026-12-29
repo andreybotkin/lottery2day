@@ -165,6 +165,8 @@
       "name": "Siam Si",
       "teaser": "Shake the temple cup until a stick falls",
       "ask": "Shake the cup",
+      "shake": "Shake your phone until a stick falls",
+      "without": "Draw without shaking",
       "help": "The cup holds 28 numbered sticks, as in many Thai temples."
     },
     "dream": {

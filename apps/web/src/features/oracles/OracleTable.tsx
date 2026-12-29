@@ -12,6 +12,7 @@ import type messages from "../../../messages/en.json";
 import { SiamSiCup } from "./OracleSign";
 import { ReadingSteps } from "./ReadingSteps";
 import { TarotCards } from "./TarotCards";
+import { useShake } from "./useShake";
 
 const MAX_DREAMS = 3;
 const SUSPENSE_MS = 900;
@@ -44,22 +45,42 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
     return () => clearTimeout(timer);
   }, [reading]);
 
-  const ask = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
+  const draw = async (body: ReturnType<typeof question>, suspense = 0) => {
     setStatus("asking");
     setReading(null);
     setCopied(false);
     try {
       const [answer] = await Promise.all([
-        call<Reading>("/oracles", { body: question(kind, form, dreams) }),
-        new Promise((resolve) => setTimeout(resolve, kind === "siam_si" ? SUSPENSE_MS : 0)),
+        call<Reading>("/oracles", { body }),
+        new Promise((resolve) => setTimeout(resolve, suspense)),
       ]);
       setReading(answer);
       setStatus("idle");
     } catch {
       setStatus("failed");
     }
+  };
+
+  const shake = useShake(kind === "siam_si", () => {
+    navigator.vibrate?.(80);
+    void draw({ kind: "siam_si" });
+  });
+
+  const ask = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const body = question(kind, new FormData(event.currentTarget), dreams);
+    if (kind !== "siam_si") return draw(body);
+    if (shake.armed) {
+      shake.disarm();
+    } else {
+      setStatus("asking");
+      if (await shake.arm()) {
+        setReading(null);
+        setStatus("idle");
+        return;
+      }
+    }
+    return draw(body, SUSPENSE_MS);
   };
 
   const copy = async (ticket: string) => {
@@ -129,15 +150,22 @@ export function OracleTable({ kind, dreamBook, today }: OracleTableProps) {
           <TarotCards key={reading?.ticket ?? "closed"} steps={reading?.steps} />
         )}
         {kind === "dice" && reading && <ReadingSteps reading={reading} />}
-        {kind === "siam_si" && <SiamSiCup shaking={status === "asking"} />}
+        {kind === "siam_si" && <SiamSiCup shaking={status === "asking" || shake.moving} />}
+        <p role="status" className="font-display text-2xl empty:hidden">
+          {shake.armed && t("play.siam_si.shake")}
+        </p>
 
         <p className="max-w-[60ch] text-soft">{t(`play.${kind}.help`)}</p>
         <button
           type="submit"
-          className="button-primary max-lg:w-full"
+          className={`${shake.armed ? "button-quiet" : "button-primary"} max-lg:w-full`}
           disabled={status === "asking" || (kind === "dream" && dreams.length === 0)}
         >
-          {reading && hasOwnButton ? t("play.again") : button}
+          {shake.armed
+            ? t("play.siam_si.without")
+            : reading && hasOwnButton
+              ? t("play.again")
+              : button}
         </button>
         {status === "failed" && <p role="alert">{t("play.failed")}</p>}
       </form>
