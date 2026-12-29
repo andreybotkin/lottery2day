@@ -19,7 +19,12 @@ def create_app(container: Container) -> FastAPI:
     app = FastAPI(
         title="Lottery2Day API",
         version="1.0.0",
-        description="Draw history, sealed forecasts, oracles and the arena of lottery2day.com.",
+        description=(
+            "Draw history, sealed forecasts, oracles and the arena of lottery2day.com.\n\n"
+            "**This is a game, not a recommendation to buy lottery tickets.** We accept no "
+            "responsibility for any consequences of using it. The project is not connected with "
+            "any lottery or lottery operator."
+        ),
         docs_url="/api/docs",
         openapi_url="/api/openapi.json",
         redoc_url=None,

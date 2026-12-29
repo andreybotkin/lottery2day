@@ -1,0 +1,36 @@
+import "server-only";
+import { cache } from "react";
+import type {
+  DrawPage,
+  DreamSymbol,
+  Forecast,
+  Lottery,
+  Model,
+  ModelBoard,
+  ModelHistory,
+  Standing,
+  Statistics,
+  Target,
+  TrainingLog,
+} from "./types";
+
+export const engineUrl = () => process.env.ENGINE_URL ?? "http://localhost:8000";
+
+/** Reads from the engine. The engine caches, so every page shows current data. */
+async function get<T>(path: string): Promise<T> {
+  const response = await fetch(`${engineUrl()}/api/v1${path}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`The engine answered ${response.status} to ${path}`);
+  return response.json() as Promise<T>;
+}
+
+export const getForecast = cache(() => get<Forecast>("/forecasts/current"));
+export const getDraws = (limit: number, offset = 0) =>
+  get<DrawPage>(`/draws?limit=${limit}&offset=${offset}`);
+export const getHistory = (model: Model, target: Target) =>
+  get<ModelHistory>(`/models/${model}/history/${target}`);
+export const getBoard = (target: Target) => get<ModelBoard>(`/models/${target}`);
+export const getStatistics = () => get<Statistics>("/statistics");
+export const getTraining = () => get<TrainingLog>("/training");
+export const getLotteries = () => get<Lottery[]>("/lotteries");
+export const getStandings = () => get<Standing[]>("/arena/standings");
+export const getDreamBook = () => get<DreamSymbol[]>("/oracles/dream-book");

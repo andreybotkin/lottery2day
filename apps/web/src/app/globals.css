@@ -1,0 +1,307 @@
+@import "tailwindcss";
+@import "@fontsource/chonburi/400.css";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-sans-thai/400.css";
+@import "@fontsource/ibm-plex-sans-thai/600.css";
+
+/*
+ * The site is printed in the Thai colour of the weekday on which the next draw is held.
+ * Everything derives from one hue, so the whole page changes with the draw.
+ */
+:root {
+  --hue: 305;
+  color-scheme: light dark;
+}
+[data-day="0"] {
+  --hue: 25;
+}
+[data-day="1"] {
+  --hue: 88;
+}
+[data-day="2"] {
+  --hue: 352;
+}
+[data-day="3"] {
+  --hue: 152;
+}
+[data-day="4"] {
+  --hue: 52;
+}
+[data-day="5"] {
+  --hue: 245;
+}
+[data-day="6"] {
+  --hue: 305;
+}
+
+@theme inline {
+  --color-desk: light-dark(oklch(0.925 0.032 var(--hue)), oklch(0.19 0.045 var(--hue)));
+  --color-paper: light-dark(oklch(0.977 0.014 var(--hue)), oklch(0.245 0.055 var(--hue)));
+  --color-stub: light-dark(oklch(0.945 0.03 var(--hue)), oklch(0.285 0.065 var(--hue)));
+  --color-ink: light-dark(oklch(0.25 0.085 var(--hue)), oklch(0.955 0.02 var(--hue)));
+  --color-soft: light-dark(oklch(0.45 0.07 var(--hue)), oklch(0.79 0.045 var(--hue)));
+  --color-day: light-dark(oklch(0.49 0.19 var(--hue)), oklch(0.76 0.15 var(--hue)));
+  --color-on-day: light-dark(oklch(0.985 0.01 var(--hue)), oklch(0.2 0.06 var(--hue)));
+  --color-engraving: light-dark(oklch(0.74 0.11 var(--hue)), oklch(0.5 0.12 var(--hue)));
+  --color-rule: light-dark(oklch(0.85 0.045 var(--hue)), oklch(0.38 0.06 var(--hue)));
+
+  --font-display: "Chonburi", serif;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans Thai", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-desk);
+    scrollbar-color: var(--color-engraving) transparent;
+  }
+  body {
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  :lang(th) :is(h1, h2, h3) {
+    line-height: 1.4;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-day);
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@utility page {
+  margin-inline: auto;
+  width: min(100% - 2rem, 76rem);
+}
+
+@utility button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.4rem;
+  border-radius: 999px;
+  background: var(--color-day);
+  color: var(--color-on-day);
+  font-weight: 600;
+  transition: filter 150ms;
+  &:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+@utility button-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-engraving);
+  color: var(--color-ink);
+  font-weight: 600;
+  transition: background 150ms;
+  &:hover:not(:disabled) {
+    background: var(--color-stub);
+  }
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+@utility field {
+  min-height: 2.75rem;
+  border-radius: 0.6rem;
+  border: 1.5px solid var(--color-engraving);
+  background: var(--color-paper);
+  padding: 0.4rem 0.9rem;
+}
+
+@utility numerals {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+}
+
+/* A sheet of ticket paper. The stub hangs on a perforation: a row of punched holes. */
+.ticket {
+  position: relative;
+  background: var(--color-paper);
+  border-radius: 0.9rem;
+}
+.ticket-stub {
+  position: relative;
+  background: var(--color-stub);
+}
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  background: radial-gradient(circle, var(--color-desk) 3.2px, transparent 3.8px) center / 14px 14px;
+  inset: -7px 0 auto;
+  height: 14px;
+}
+@media (width >= 64rem) {
+  .ticket-stub::before {
+    inset: 0 auto 0 -7px;
+    width: 14px;
+    height: auto;
+  }
+}
+
+.engraving {
+  fill: none;
+  stroke: var(--color-engraving);
+  vector-effect: non-scaling-stroke;
+}
+
+/* The one orchestrated moment: the press engraves the rosettes when the page opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .engraving-press path {
+    stroke-dasharray: 1;
+    animation: engrave 1.6s cubic-bezier(0.3, 0, 0.2, 1) both;
+    animation-delay: calc(var(--order, 0) * 90ms);
+  }
+  @keyframes engrave {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .roll {
+    animation: roll 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    animation-delay: calc(var(--order, 0) * 45ms);
+  }
+  @keyframes roll {
+    from {
+      transform: translateY(-0.5em) rotateX(70deg);
+      opacity: 0;
+    }
+  }
+  .shake {
+    animation: shake 0.22s linear infinite;
+  }
+  @keyframes shake {
+    25% {
+      transform: rotate(-7deg) translateY(-4px);
+    }
+    75% {
+      transform: rotate(7deg) translateY(3px);
+    }
+  }
+}
+
+/* A die in three dimensions. --x and --y turn the rolled face to the viewer. */
+.die {
+  --size: 3.1rem;
+  width: var(--size);
+  height: var(--size);
+  perspective: 14rem;
+}
+.die-cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--x)) rotateY(var(--y));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .die-cube {
+    animation: tumble 1.1s cubic-bezier(0.15, 0.7, 0.25, 1) both;
+    animation-delay: calc(var(--order, 0) * 90ms);
+  }
+  @keyframes tumble {
+    from {
+      transform: translateY(-3rem) rotateX(calc(var(--x) + 720deg)) rotateY(calc(var(--y) - 540deg));
+    }
+  }
+}
+.die-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 0.45rem;
+  border-radius: 0.55rem;
+  background: var(--color-day);
+  border: 1px solid var(--color-paper);
+  backface-visibility: hidden;
+}
+.die-pip {
+  align-self: center;
+  justify-self: center;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-on-day);
+}
+
+/* Tarot cards turn over. */
+.card {
+  perspective: 60rem;
+}
+.card-inner {
+  position: relative;
+  aspect-ratio: 350 / 600;
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.card[data-open="true"] .card-inner {
+  transform: rotateY(180deg);
+}
+.card-side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  backface-visibility: hidden;
+}
+.card-front {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-inner {
+    transition: none;
+  }
+}
+
+/* The canvas of the history rings reads these. Registered, so that they compute to a plain colour. */
+@property --mark-hit {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: black;
+}
+@property --mark-miss {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: gray;
+}
+@property --mark-ring {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: silver;
+}
+.ring-colors {
+  --mark-hit: var(--color-day);
+  --mark-miss: var(--color-soft);
+  --mark-ring: var(--color-rule);
+}

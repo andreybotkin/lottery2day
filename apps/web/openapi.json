@@ -1,0 +1,1581 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lottery2Day API",
+    "description": "Draw history, sealed forecasts, oracles and the arena of lottery2day.com.\n\n**This is a game, not a recommendation to buy lottery tickets.** We accept no responsibility for any consequences of using it. The project is not connected with any lottery or lottery operator.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/draws": {
+      "get": {
+        "tags": ["draws"],
+        "summary": "List Draws",
+        "operationId": "list_draws_api_v1_draws_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/draws/{held_on}": {
+      "get": {
+        "tags": ["draws"],
+        "summary": "Get Draw",
+        "operationId": "get_draw_api_v1_draws__held_on__get",
+        "parameters": [
+          {
+            "name": "held_on",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Held On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrawOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/{number}/wins": {
+      "get": {
+        "tags": ["draws"],
+        "summary": "Check Ticket",
+        "description": "Every past draw in which this number would have won.",
+        "operationId": "check_ticket_api_v1_tickets__number__wins_get",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{6}$",
+              "title": "Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/statistics": {
+      "get": {
+        "tags": ["draws"],
+        "summary": "Get Statistics",
+        "operationId": "get_statistics_api_v1_statistics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Statistics"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecasts/current": {
+      "get": {
+        "tags": ["forecasts"],
+        "summary": "Get Current Forecast",
+        "description": "The sealed forecast for the next draw.",
+        "operationId": "get_current_forecast_api_v1_forecasts_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecasts/{target_date}": {
+      "get": {
+        "tags": ["forecasts"],
+        "summary": "Get Forecast",
+        "operationId": "get_forecast_api_v1_forecasts__target_date__get",
+        "parameters": [
+          {
+            "name": "target_date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Target Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model}/history/{prize}": {
+      "get": {
+        "tags": ["forecasts"],
+        "summary": "Get Model History",
+        "description": "Draw by draw, what a model picked and what came up.",
+        "operationId": "get_model_history_api_v1_models__model__history__prize__get",
+        "parameters": [
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "consensus",
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/components/schemas/ExpertName"
+                }
+              ],
+              "title": "Model"
+            }
+          },
+          {
+            "name": "prize",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": ["first", "front3", "last3", "last2"],
+              "type": "string",
+              "title": "Prize"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{prize}": {
+      "get": {
+        "tags": ["forecasts"],
+        "summary": "Compare Models",
+        "description": "All models side by side, with the history of their weights in the consensus.",
+        "operationId": "compare_models_api_v1_models__prize__get",
+        "parameters": [
+          {
+            "name": "prize",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": ["first", "front3", "last3", "last2"],
+              "type": "string",
+              "title": "Prize"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelBoard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/training": {
+      "get": {
+        "tags": ["forecasts"],
+        "summary": "Get Training Log",
+        "operationId": "get_training_log_api_v1_training_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingLog"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/oracles": {
+      "post": {
+        "tags": ["oracles"],
+        "summary": "Consult Oracle",
+        "description": "Ask an oracle for a ticket. Nothing about the question is stored.",
+        "operationId": "consult_oracle_api_v1_oracles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LuckyNumberQuestion"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BirthdayQuestion"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DreamQuestion"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ChanceQuestion"
+                  }
+                ],
+                "title": "Question",
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "lucky_number": "#/components/schemas/LuckyNumberQuestion",
+                    "birthday": "#/components/schemas/BirthdayQuestion",
+                    "dream": "#/components/schemas/DreamQuestion",
+                    "tarot": "#/components/schemas/ChanceQuestion",
+                    "dice": "#/components/schemas/ChanceQuestion",
+                    "siam_si": "#/components/schemas/ChanceQuestion"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/oracles/dream-book": {
+      "get": {
+        "tags": ["oracles"],
+        "summary": "List Dream Symbols",
+        "operationId": "list_dream_symbols_api_v1_oracles_dream_book_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DreamSymbol"
+                  },
+                  "type": "array",
+                  "title": "Response List Dream Symbols Api V1 Oracles Dream Book Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/arena/players": {
+      "post": {
+        "tags": ["arena"],
+        "summary": "Join Arena",
+        "operationId": "join_arena_api_v1_arena_players_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewPlayer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/arena/me": {
+      "get": {
+        "tags": ["arena"],
+        "summary": "Get Profile",
+        "operationId": "get_profile_api_v1_arena_me_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/arena/tickets": {
+      "post": {
+        "tags": ["arena"],
+        "summary": "Enter Ticket",
+        "operationId": "enter_ticket_api_v1_arena_tickets_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/arena/standings": {
+      "get": {
+        "tags": ["arena"],
+        "summary": "Get Standings",
+        "operationId": "get_standings_api_v1_arena_standings_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StandingOut"
+                  },
+                  "title": "Response Get Standings Api V1 Arena Standings Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lotteries": {
+      "get": {
+        "tags": ["catalogue"],
+        "summary": "List Lotteries",
+        "operationId": "list_lotteries_api_v1_lotteries_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LotteryOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Lotteries Api V1 Lotteries Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Achievement": {
+        "type": "string",
+        "enum": [
+          "first_ticket",
+          "full_hand",
+          "all_oracles",
+          "streak_3",
+          "streak_12",
+          "lucky_tail",
+          "three_digits",
+          "machine_beater"
+        ],
+        "title": "Achievement"
+      },
+      "BirthdayQuestion": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "birthday",
+            "title": "Kind"
+          },
+          "born_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Born On"
+          }
+        },
+        "type": "object",
+        "required": ["kind", "born_on"],
+        "title": "BirthdayQuestion"
+      },
+      "ChanceQuestion": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["tarot", "dice", "siam_si"],
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": ["kind"],
+        "title": "ChanceQuestion"
+      },
+      "Check": {
+        "type": "string",
+        "enum": ["uniformity", "independence"],
+        "title": "Check"
+      },
+      "CheckOut": {
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/Check"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Prize"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "p_value": {
+            "type": "number",
+            "title": "P Value"
+          },
+          "suspicious": {
+            "type": "boolean",
+            "title": "Suspicious"
+          }
+        },
+        "type": "object",
+        "required": ["check", "target", "position", "p_value", "suspicious"],
+        "title": "CheckOut"
+      },
+      "DrawOut": {
+        "properties": {
+          "held_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Held On"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/Verification"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "disputed_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Disputed By"
+          },
+          "prizes": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Prize"
+            },
+            "type": "object",
+            "title": "Prizes"
+          }
+        },
+        "type": "object",
+        "required": ["held_on", "verification", "sources", "disputed_by", "prizes"],
+        "title": "DrawOut"
+      },
+      "DrawPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DrawOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": ["total", "items"],
+        "title": "DrawPage"
+      },
+      "DreamQuestion": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "dream",
+            "title": "Kind"
+          },
+          "symbols": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Symbols"
+          }
+        },
+        "type": "object",
+        "required": ["kind", "symbols"],
+        "title": "DreamQuestion"
+      },
+      "DreamSymbol": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "digits": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Digits"
+          }
+        },
+        "type": "object",
+        "required": ["symbol", "digits"],
+        "title": "DreamSymbol"
+      },
+      "ExpertName": {
+        "type": "string",
+        "enum": ["uniform", "frequency", "hot", "overdue", "markov", "calendar", "neural"],
+        "title": "ExpertName"
+      },
+      "ForecastOut": {
+        "properties": {
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Target Date"
+          },
+          "based_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Based On"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Published At"
+          },
+          "seal": {
+            "type": "string",
+            "title": "Seal"
+          },
+          "picks": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "propertyNames": {
+                "$ref": "#/components/schemas/Prize"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Picks"
+          },
+          "weights": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Prize"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "consensus": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Prize"
+            },
+            "type": "object",
+            "title": "Consensus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_date",
+          "based_on",
+          "origin",
+          "published_at",
+          "seal",
+          "picks",
+          "weights",
+          "consensus"
+        ],
+        "title": "ForecastOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryEntryOut": {
+        "properties": {
+          "held_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Held On"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "picks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Picks"
+          },
+          "winners": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Winners"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "chance": {
+            "type": "number",
+            "title": "Chance"
+          }
+        },
+        "type": "object",
+        "required": ["held_on", "origin", "picks", "winners", "outcome", "chance"],
+        "title": "HistoryEntryOut"
+      },
+      "LotteryOut": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Countries"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "jackpot_odds": {
+            "type": "integer",
+            "title": "Jackpot Odds"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "type": "object",
+        "required": ["slug", "name", "countries", "format", "jackpot_odds", "status"],
+        "title": "LotteryOut"
+      },
+      "LuckyNumberQuestion": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "lucky_number",
+            "title": "Kind"
+          },
+          "number": {
+            "type": "integer",
+            "maximum": 999999.0,
+            "minimum": 0.0,
+            "title": "Number"
+          }
+        },
+        "type": "object",
+        "required": ["kind", "number"],
+        "title": "LuckyNumberQuestion"
+      },
+      "ModelBoard": {
+        "properties": {
+          "prize": {
+            "$ref": "#/components/schemas/Prize"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelStanding"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "weights": {
+            "items": {
+              "$ref": "#/components/schemas/WeightPoint"
+            },
+            "type": "array",
+            "title": "Weights"
+          }
+        },
+        "type": "object",
+        "required": ["prize", "models", "weights"],
+        "title": "ModelBoard"
+      },
+      "ModelHistory": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prize": {
+            "$ref": "#/components/schemas/Prize"
+          },
+          "simulated": {
+            "$ref": "#/components/schemas/Tally"
+          },
+          "live": {
+            "$ref": "#/components/schemas/Tally"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntryOut"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": ["model", "prize", "simulated", "live", "entries"],
+        "title": "ModelHistory"
+      },
+      "ModelStanding": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          },
+          "simulated": {
+            "$ref": "#/components/schemas/Tally"
+          },
+          "live": {
+            "$ref": "#/components/schemas/Tally"
+          }
+        },
+        "type": "object",
+        "required": ["model", "weight", "simulated", "live"],
+        "title": "ModelStanding"
+      },
+      "NewPlayer": {
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/PlayerOut"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": ["player", "token"],
+        "title": "NewPlayer"
+      },
+      "OracleKind": {
+        "type": "string",
+        "enum": ["lucky_number", "birthday", "tarot", "dice", "siam_si", "dream"],
+        "title": "OracleKind"
+      },
+      "Origin": {
+        "type": "string",
+        "enum": ["live", "simulated"],
+        "title": "Origin"
+      },
+      "Outcome": {
+        "type": "string",
+        "enum": ["hit", "close", "miss"],
+        "title": "Outcome"
+      },
+      "PlayerKind": {
+        "type": "string",
+        "enum": ["human", "machine"],
+        "title": "PlayerKind"
+      },
+      "PlayerOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "handle": {
+            "type": "string",
+            "title": "Handle"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PlayerKind"
+          }
+        },
+        "type": "object",
+        "required": ["id", "handle", "kind"],
+        "title": "PlayerOut"
+      },
+      "Prize": {
+        "type": "string",
+        "enum": [
+          "first",
+          "front3",
+          "last3",
+          "last2",
+          "near_first",
+          "second",
+          "third",
+          "fourth",
+          "fifth"
+        ],
+        "title": "Prize"
+      },
+      "ProfileOut": {
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/PlayerOut"
+          },
+          "tickets": {
+            "items": {
+              "$ref": "#/components/schemas/TicketOut"
+            },
+            "type": "array",
+            "title": "Tickets"
+          },
+          "xp": {
+            "type": "integer",
+            "title": "Xp"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "next_level_xp": {
+            "type": "integer",
+            "title": "Next Level Xp"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak"
+          },
+          "achievements": {
+            "items": {
+              "$ref": "#/components/schemas/Achievement"
+            },
+            "type": "array",
+            "title": "Achievements"
+          }
+        },
+        "type": "object",
+        "required": ["player", "tickets", "xp", "level", "next_level_xp", "streak", "achievements"],
+        "title": "ProfileOut"
+      },
+      "ReadingOut": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/OracleKind"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Target Date"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "ticket": {
+            "type": "string",
+            "title": "Ticket"
+          }
+        },
+        "type": "object",
+        "required": ["kind", "target_date", "steps", "ticket"],
+        "title": "ReadingOut"
+      },
+      "SkillOut": {
+        "properties": {
+          "advantage": {
+            "type": "number",
+            "title": "Advantage"
+          },
+          "standard_error": {
+            "type": "number",
+            "title": "Standard Error"
+          }
+        },
+        "type": "object",
+        "required": ["advantage", "standard_error"],
+        "title": "SkillOut"
+      },
+      "StandingOut": {
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/PlayerOut"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "tickets": {
+            "type": "integer",
+            "title": "Tickets"
+          }
+        },
+        "type": "object",
+        "required": ["player", "points", "tickets"],
+        "title": "StandingOut"
+      },
+      "Statistics": {
+        "properties": {
+          "draws": {
+            "type": "integer",
+            "title": "Draws"
+          },
+          "first_draw": {
+            "type": "string",
+            "format": "date",
+            "title": "First Draw"
+          },
+          "frequencies": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Prize"
+            },
+            "type": "object",
+            "title": "Frequencies"
+          },
+          "audit": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "type": "array",
+            "title": "Audit"
+          }
+        },
+        "type": "object",
+        "required": ["draws", "first_draw", "frequencies", "audit"],
+        "title": "Statistics"
+      },
+      "Status": {
+        "type": "string",
+        "enum": ["live", "in_development"],
+        "title": "Status"
+      },
+      "StepOut": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "digits": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Digits"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": ["symbol", "digits", "detail"],
+        "title": "StepOut"
+      },
+      "Tally": {
+        "properties": {
+          "draws": {
+            "type": "integer",
+            "title": "Draws"
+          },
+          "hits": {
+            "type": "integer",
+            "title": "Hits"
+          },
+          "close": {
+            "type": "integer",
+            "title": "Close"
+          },
+          "expected_hits": {
+            "type": "number",
+            "title": "Expected Hits"
+          }
+        },
+        "type": "object",
+        "required": ["draws", "hits", "close", "expected_hits"],
+        "title": "Tally",
+        "description": "Hits of a model next to what blind guessing would be expected to score."
+      },
+      "TicketHistory": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "draws_checked": {
+            "type": "integer",
+            "title": "Draws Checked"
+          },
+          "wins": {
+            "items": {
+              "$ref": "#/components/schemas/WinOut"
+            },
+            "type": "array",
+            "title": "Wins"
+          }
+        },
+        "type": "object",
+        "required": ["number", "draws_checked", "wins"],
+        "title": "TicketHistory"
+      },
+      "TicketIn": {
+        "properties": {
+          "number": {
+            "$ref": "#/components/schemas/TicketNumber"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["manual", "consensus"]
+              },
+              {
+                "$ref": "#/components/schemas/OracleKind"
+              }
+            ],
+            "title": "Origin",
+            "default": "manual"
+          }
+        },
+        "type": "object",
+        "required": ["number"],
+        "title": "TicketIn"
+      },
+      "TicketNumber": {
+        "type": "string",
+        "pattern": "^[0-9]{6}$"
+      },
+      "TicketOut": {
+        "properties": {
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Target Date"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "prizes": {
+            "items": {
+              "$ref": "#/components/schemas/Prize"
+            },
+            "type": "array",
+            "title": "Prizes"
+          }
+        },
+        "type": "object",
+        "required": ["target_date", "number", "origin", "points", "prizes"],
+        "title": "TicketOut"
+      },
+      "TrainingLog": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "champion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingRunOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingRunOut"
+            },
+            "type": "array",
+            "title": "Recent"
+          }
+        },
+        "type": "object",
+        "required": ["total", "champion", "recent"],
+        "title": "TrainingLog"
+      },
+      "TrainingRunOut": {
+        "properties": {
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "hidden": {
+            "type": "integer",
+            "title": "Hidden"
+          },
+          "steps_per_draw": {
+            "type": "integer",
+            "title": "Steps Per Draw"
+          },
+          "learning_rate": {
+            "type": "number",
+            "title": "Learning Rate"
+          },
+          "against_chance": {
+            "$ref": "#/components/schemas/SkillOut"
+          },
+          "against_champion": {
+            "$ref": "#/components/schemas/SkillOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finished_at",
+          "verdict",
+          "hidden",
+          "steps_per_draw",
+          "learning_rate",
+          "against_chance",
+          "against_champion"
+        ],
+        "title": "TrainingRunOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      },
+      "Verdict": {
+        "type": "string",
+        "enum": ["founding", "promoted", "rejected"],
+        "title": "Verdict"
+      },
+      "Verification": {
+        "type": "string",
+        "enum": ["confirmed", "single_source", "disputed"],
+        "title": "Verification",
+        "description": "How well a draw is backed by independent sources."
+      },
+      "WeightPoint": {
+        "properties": {
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Target Date"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          }
+        },
+        "type": "object",
+        "required": ["target_date", "weights"],
+        "title": "WeightPoint"
+      },
+      "WinOut": {
+        "properties": {
+          "held_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Held On"
+          },
+          "prizes": {
+            "items": {
+              "$ref": "#/components/schemas/Prize"
+            },
+            "type": "array",
+            "title": "Prizes"
+          }
+        },
+        "type": "object",
+        "required": ["held_on", "prizes"],
+        "title": "WinOut"
+      }
+    }
+  }
+}

@@ -1,0 +1,468 @@
+{
+  "site": {
+    "name": "Lottery2Day",
+    "title": "Lottery2Day: Thai lottery forecast, history and play",
+    "description": "A game, not a recommendation to buy tickets: one sealed forecast for every Thai government lottery draw and a full record of hits and misses since 1996. Not connected with the lottery."
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Forecast",
+    "history": "Hits and misses",
+    "play": "Play",
+    "arena": "Arena",
+    "lab": "Lab",
+    "draws": "Draws",
+    "world": "World",
+    "method": "How it works",
+    "language": "Language",
+    "skip": "Skip to content"
+  },
+  "prizes": {
+    "first": "First prize",
+    "front3": "First three digits",
+    "last3": "Last three digits",
+    "last2": "Last two digits",
+    "near_first": "Next to the first prize",
+    "second": "Second prize",
+    "third": "Third prize",
+    "fourth": "Fourth prize",
+    "fifth": "Fifth prize"
+  },
+  "models": {
+    "consensus": {
+      "name": "Main forecast",
+      "idea": "All models together. The ones that did better have more say."
+    },
+    "neural": {
+      "name": "Neural network",
+      "idea": "Our own network looks for patterns in recent draws and keeps learning."
+    },
+    "frequency": {
+      "name": "All-time favourites",
+      "idea": "Digits that came up most often since 1995 keep coming up."
+    },
+    "hot": {
+      "name": "Hot digits",
+      "idea": "Digits from the last year or two are on a roll."
+    },
+    "overdue": {
+      "name": "Overdue digits",
+      "idea": "Digits that have been missing for long are due."
+    },
+    "markov": {
+      "name": "Chain",
+      "idea": "Each digit depends on the one drawn before it."
+    },
+    "calendar": {
+      "name": "Calendar",
+      "idea": "Every month has its own favourite digits."
+    },
+    "uniform": {
+      "name": "Blind luck",
+      "idea": "Every digit is equally likely. The model to beat."
+    }
+  },
+  "digits": {
+    "0": "zero",
+    "1": "one",
+    "2": "two",
+    "3": "three",
+    "4": "four",
+    "5": "five",
+    "6": "six",
+    "7": "seven",
+    "8": "eight",
+    "9": "nine"
+  },
+  "forecast": {
+    "title": "Forecast for {date}",
+    "lottery": "Thai government lottery",
+    "sealed": "Sealed on {date}. It will not change before the draw.",
+    "seal": "Seal",
+    "sealHelp": "SHA-256 of this forecast. How to check it",
+    "model": "Whose forecast",
+    "morePicks": "Also picked",
+    "likelihood": "How likely each digit is in position {position}",
+    "position": "Digit {position}, {digit}. Show how likely each digit is",
+    "engraving": "The engraving is drawn from the forecast: it bulges towards likely digits. Select a digit to see its numbers.",
+    "chance": "Any six-digit number wins the first prize with the same chance, 1 in 1,000,000. This is what our models lean towards, not a promise.",
+    "countdown": "Until the draw",
+    "drawNow": "The draw has started. The result will appear here soon.",
+    "days": "{count, plural, one {day} other {days}}",
+    "hours": "{count, plural, one {hour} other {hours}}",
+    "minutes": "{count, plural, one {minute} other {minutes}}",
+    "seconds": "{count, plural, one {second} other {seconds}}"
+  },
+  "history": {
+    "title": "Every draw, every hit, every miss",
+    "intro": "Each ring is a year and each mark is a draw. Choose a model and a prize, then press play to relive the years since 1996.",
+    "model": "Model",
+    "prize": "Prize",
+    "play": "Play the years",
+    "pause": "Pause",
+    "timeline": "Draw",
+    "hit": "Hit",
+    "close": "Close",
+    "miss": "Miss",
+    "next": "Next draw",
+    "closeHelp": "Close means the right digits in another order. For the first prize it means at least three digits in place.",
+    "score": "{hits, plural, one {# hit} other {# hits}} in {draws, plural, one {# draw} other {# draws}}",
+    "expected": "Blind luck would expect {expected}.",
+    "picks": "Forecast",
+    "drawn": "Drawn",
+    "running": "Hits so far",
+    "runningHelp": "The band is where blind luck lands 95% of the time.",
+    "byLuck": "Blind luck",
+    "table": "All hits as a list",
+    "noHits": "No hits for this choice yet.",
+    "date": "Date",
+    "simulated": "Simulated",
+    "live": "Live",
+    "honesty": "Forecasts up to {date} come from a blind simulation: for each draw the models saw only earlier draws. Live forecasts, sealed before the draw, count separately. Live so far: {hits} of {draws}.",
+    "loading": "Loading the history",
+    "failed": "The history did not load. Choose the model again to retry."
+  },
+  "play": {
+    "title": "Make your own number",
+    "intro": "Six ways to a six-digit number. Your signs are blended with the main forecast, and you see every step.",
+    "back": "All six ways",
+    "ask": "Get my number",
+    "again": "Try again",
+    "result": "Your number for {date}",
+    "steps": "How it came about",
+    "enter": "Enter it in the arena",
+    "copy": "Copy the number",
+    "copied": "Copied",
+    "failed": "No answer this time. Try again.",
+    "lucky_number": {
+      "name": "Lucky number",
+      "teaser": "The number that follows you everywhere",
+      "label": "Your favourite number",
+      "help": "From 0 to 999999. The same number gives the same ticket until the next draw."
+    },
+    "birthday": {
+      "name": "Birthday",
+      "teaser": "The planet of the day you were born",
+      "label": "Your date of birth",
+      "help": "We do not store it."
+    },
+    "tarot": {
+      "name": "Tarot",
+      "teaser": "Three cards from the 1909 deck",
+      "ask": "Draw three cards",
+      "help": "A reversed card stands for the digits that complete its own to nine."
+    },
+    "dice": {
+      "name": "Dice",
+      "teaser": "Pure chance, no forecast involved",
+      "ask": "Roll the dice",
+      "help": "Two dice for every digit. This one ignores the forecast, so all numbers are equally likely."
+    },
+    "siam_si": {
+      "name": "Siam Si",
+      "teaser": "Shake the temple cup until a stick falls",
+      "ask": "Shake the cup",
+      "help": "The cup holds 28 numbered sticks, as in many Thai temples."
+    },
+    "dream": {
+      "name": "Dream",
+      "teaser": "What you saw last night, in digits",
+      "label": "What did you dream of? Choose up to three.",
+      "help": "In the spirit of Thai dream books, which differ from each other."
+    }
+  },
+  "steps": {
+    "number": "Its digits",
+    "root": "The sum of its digits, down to one",
+    "day": "Your day of the month",
+    "life_path": "All digits of your birthday, summed down to one",
+    "moon": "Moon",
+    "mars": "Mars",
+    "mercury": "Mercury",
+    "jupiter": "Jupiter",
+    "venus": "Venus",
+    "saturn": "Saturn",
+    "sun": "Sun",
+    "stick": "Stick",
+    "reversed": "reversed",
+    "upright": "upright"
+  },
+  "weekdays": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+  "fortunes": {
+    "0": "A door you gave up on opens again. Walk in without hurrying.",
+    "1": "Good news travels slowly to you. It is already on its way.",
+    "2": "Hold on to what you have. This is a month for patience.",
+    "3": "Someone remembers a kindness of yours and returns it."
+  },
+  "tarot": {
+    "fool": "The Fool",
+    "magician": "The Magician",
+    "high_priestess": "The High Priestess",
+    "empress": "The Empress",
+    "emperor": "The Emperor",
+    "hierophant": "The Hierophant",
+    "lovers": "The Lovers",
+    "chariot": "The Chariot",
+    "strength": "Strength",
+    "hermit": "The Hermit",
+    "wheel_of_fortune": "Wheel of Fortune",
+    "justice": "Justice",
+    "hanged_man": "The Hanged Man",
+    "death": "Death",
+    "temperance": "Temperance",
+    "devil": "The Devil",
+    "tower": "The Tower",
+    "star": "The Star",
+    "moon": "The Moon",
+    "sun": "The Sun",
+    "judgement": "Judgement",
+    "world": "The World"
+  },
+  "dreams": {
+    "snake": "Snake",
+    "elephant": "Elephant",
+    "monk": "Monk",
+    "gold": "Gold",
+    "water": "Water",
+    "fire": "Fire",
+    "fish": "Fish",
+    "tiger": "Tiger",
+    "baby": "Baby",
+    "wedding": "Wedding",
+    "ghost": "Ghost",
+    "temple": "Temple",
+    "boat": "Boat",
+    "flying": "Flying",
+    "teeth": "Teeth",
+    "rain": "Rain",
+    "dog": "Dog",
+    "cat": "Cat",
+    "turtle": "Turtle",
+    "flowers": "Flowers",
+    "money": "Money",
+    "king": "King",
+    "tree": "Tree",
+    "moon": "Moon"
+  },
+  "arena": {
+    "title": "Beat the machines",
+    "intro": "Enter up to five tickets for the next draw. The models play by the same rules, one ticket each. No sign-up, no money.",
+    "ticket": "Six-digit number",
+    "enter": "Enter ticket",
+    "entered": "Ticket {number} is in. Good luck on {date}.",
+    "refused": "This number is already in, or all five tickets are used.",
+    "failed": "The ticket was not entered. Try again.",
+    "yours": "Your tickets",
+    "empty": "No tickets yet. Your first one creates an anonymous player on this device.",
+    "level": "Level {level}",
+    "xp": "{xp} of {next} points to the next level",
+    "streak": "{count, plural, one {# draw in a row} other {# draws in a row}}",
+    "achievements": "Achievements",
+    "waiting": "Waiting for the draw",
+    "points": "{count, plural, one {# point} other {# points}}",
+    "standings": "Standings",
+    "player": "Player",
+    "tickets": "Tickets",
+    "score": "Points",
+    "machine": "Model",
+    "you": "You",
+    "rules": "Points: 10 for each first-prize digit in place, 200 for the last two, 400 for three digits, up to 10,000 for the first prize.",
+    "badges": {
+      "first_ticket": "First ticket",
+      "full_hand": "Five tickets in one draw",
+      "all_oracles": "Asked all six oracles",
+      "streak_3": "Three draws in a row",
+      "streak_12": "Half a year without a gap",
+      "lucky_tail": "Hit the last two digits",
+      "three_digits": "Hit three digits",
+      "machine_beater": "Beat the main forecast"
+    }
+  },
+  "lab": {
+    "title": "The lab",
+    "intro": "What the models believe, how much we trust them and whether the lottery is fair.",
+    "board": "Models against blind luck",
+    "boardHelp": "Hits in the blind simulation. Each model picks five numbers for every prize.",
+    "model": "Model",
+    "weight": "Say in the forecast",
+    "hits": "Hits",
+    "expected": "Expected by luck",
+    "close": "Close",
+    "live": "Live hits",
+    "weights": "Who the main forecast listened to",
+    "weightsHelp": "After each draw, models that were less surprised by the result gain weight.",
+    "frequencies": "How often each digit was drawn",
+    "frequenciesHelp": "Counts per position since {date}. Darker means more often.",
+    "digit": "Digit",
+    "position": "Position {position}",
+    "audit": "Is the lottery fair?",
+    "auditFair": "None of the {total} tests found anything unusual in {draws} draws.",
+    "auditOdd": "{odd} of {total} tests found something unusual in {draws} draws, after correcting for the number of tests. A fair lottery triggers this about once in twenty audits.",
+    "auditDetail": "{check, select, uniformity {Even digits} other {No memory}}: {prize}, position {position}, p = {p}",
+    "training": "Training in the background",
+    "trainingHelp": "Every few hours a changed copy of our neural network learns the whole history again. It replaces the champion only if it is clearly better, and only for the next forecast.",
+    "runs": "{count, plural, one {# run so far} other {# runs so far}}",
+    "finished": "Finished",
+    "verdict": "Verdict",
+    "size": "Neurons",
+    "advantage": "Against luck, bits per digit",
+    "verdicts": {
+      "founding": "First champion",
+      "promoted": "New champion",
+      "rejected": "Not better"
+    }
+  },
+  "draws": {
+    "title": "Draw results",
+    "intro": "{count} draws since January 1995, compared between independent sources.",
+    "latest": "Latest result",
+    "all": "All results",
+    "check": "Would your number ever have won?",
+    "checkLabel": "Six-digit number",
+    "checkButton": "Check every draw",
+    "won": "{number} would have won {count, plural, one {once} other {# times}} in {draws} draws.",
+    "never": "{number} has not won anything in {draws} draws.",
+    "failed": "The check did not run. Try again.",
+    "confirmed": "Confirmed by {count} sources",
+    "single_source": "One source for some prizes",
+    "disputed": "Sources disagree",
+    "date": "Date",
+    "status": "Sources",
+    "newer": "Newer",
+    "older": "Older",
+    "page": "Page {page} of {pages}",
+    "official": "Always check a real ticket with the Government Lottery Office."
+  },
+  "world": {
+    "title": "Twenty more lotteries are coming",
+    "intro": "Thailand is first. These are the next ones on the list, each with its own rules and odds.",
+    "live": "Live",
+    "in_development": "In development",
+    "odds": "1 in {odds}",
+    "oddsHelp": "Chance that one ticket wins the top prize. The bar grows with the logarithm of the odds.",
+    "propose": "Propose a lottery on GitHub"
+  },
+  "method": {
+    "title": "How it works, and what it cannot do",
+    "intro": "Lottery draws are random. We built this site to forecast them as well as mathematics allows and to show honestly how little that is.",
+    "sections": {
+      "data": {
+        "title": "Results",
+        "body": "We compare several independent sources for each draw. On the day of the draw, a result needs two sources that agree before we use it."
+      },
+      "models": {
+        "title": "Models",
+        "body": "Seven models turn popular ideas, such as hot digits, overdue digits or favourite months, into probabilities. One of them is a neural network of our own. One is blind luck, so we always know what no knowledge looks like."
+      },
+      "weights": {
+        "title": "Weights",
+        "body": "The main forecast is a weighted average. After each draw, every model is judged by how surprised it was at the result, and its weight moves accordingly."
+      },
+      "seal": {
+        "title": "Seal",
+        "body": "As soon as a result is confirmed, we publish the forecast for the next draw. The database refuses to change it, and its SHA-256 seal lets anyone verify that."
+      },
+      "simulation": {
+        "title": "Blind simulation",
+        "body": "To fill the years before this site existed, we replayed history. For each draw the models saw only earlier draws. We mark these forecasts as simulated and count them separately."
+      },
+      "limits": {
+        "title": "Limits",
+        "body": "Over the whole simulation no model beats blind luck reliably, and we do not expect one to. Never spend money you need. In Thailand, lottery tickets may only be sold to people aged 20 and over."
+      }
+    },
+    "verify": "Check the seal yourself",
+    "verifyBody": "This command downloads the current forecast, computes its seal and compares it with the published one.",
+    "code": "Read the source code"
+  },
+  "home": {
+    "playTitle": "Make your own number",
+    "playMore": "See all six ways",
+    "latestTitle": "Latest result",
+    "allDraws": "All results",
+    "worldTitle": "Next: twenty more lotteries",
+    "worldMore": "See the list"
+  },
+  "footer": {
+    "color": "{weekday} is the day of the next draw, so the site is printed in its Thai colour.",
+    "code": "Source code",
+    "api": "API"
+  },
+  "errors": {
+    "title": "The forecast engine is not answering",
+    "body": "Results and forecasts are safe. Wait a moment and load the page again.",
+    "retry": "Load again",
+    "notFound": "There is nothing at this address",
+    "home": "Go to the forecast"
+  },
+  "cookies": {
+    "title": "Cookie policy",
+    "intro": "What this site keeps on your device, why, and how to say no.",
+    "question": "May we count visits with Google Analytics? It sets cookies. The site works the same if you decline.",
+    "accept": "Allow analytics",
+    "decline": "Decline",
+    "status": {
+      "granted": "You allowed analytics.",
+      "denied": "You declined analytics. No analytics script is loaded.",
+      "undecided": "You have not chosen yet. Until you do, no analytics script is loaded."
+    },
+    "sections": {
+      "necessary": {
+        "title": "Necessary",
+        "body": "We remember your cookie choice, the language you pick and, if you play in the arena, your anonymous player. These need no consent because the site cannot do what you ask without them. To choose between Thai and English on your first visit, we check whether you are in Thailand by your IP address or your browser's time zone. We do this on our own server or in your browser and do not store the result."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "body": "Only after you allow it, we load Google Tag Manager and Google Analytics 4. They record the pages you view, scrolling, clicks on outgoing links, downloads, use of forms, your browser and device, and an approximate location. Google Ireland Limited and Google LLC process this data, also in the United States."
+      },
+      "advertising": {
+        "title": "Advertising",
+        "body": "There is none. We tell Google not to use the data for advertising or personalisation, whatever you choose above."
+      },
+      "arena": {
+        "title": "What you type",
+        "body": "Your birthday, lucky number and dreams are used once to compute a ticket and are not stored. Arena tickets are stored under a random player name without your real name, email or phone number."
+      },
+      "change": {
+        "title": "Changing your mind",
+        "body": "Use the buttons on this page at any time. If you withdraw consent, we delete the analytics cookies and reload the page without the scripts. We ask again after a year."
+      }
+    },
+    "table": "Everything we keep on your device",
+    "name": "Name",
+    "purpose": "Purpose",
+    "lifetime": "Kept for",
+    "entries": {
+      "consent": {
+        "purpose": "Your choice about analytics (local storage)",
+        "lifetime": "Until you clear it; we ask again after a year"
+      },
+      "player": {
+        "purpose": "The key to your anonymous arena player (local storage)",
+        "lifetime": "Until you clear it"
+      },
+      "locale": {
+        "purpose": "The language you chose (cookie)",
+        "lifetime": "1 year"
+      },
+      "ga": {
+        "purpose": "Google Analytics: tells visits and visitors apart (cookies, only with consent)",
+        "lifetime": "Up to 2 years"
+      }
+    },
+    "updated": "Last changed on 29 December 2026."
+  },
+  "disclaimer": {
+    "title": "Just a game",
+    "short": "This is a game, not a recommendation to buy lottery tickets.",
+    "full": "This is a game, not a recommendation to buy lottery tickets. We accept no responsibility for any consequences of using this site. We are in no way connected with the lottery or the organisation that runs it, the Government Lottery Office of Thailand. We sell no tickets and take no bets."
+  }
+}

@@ -9,3 +9,4 @@
 | [0005](0005-blind-simulation.md) | Fill the past with a blind simulation |
 | [0006](0006-own-neural-network.md) | Write the neural network on NumPy |
 | [0007](0007-polite-sources.md) | Respect the limits of the sources |
+| [0008](0008-privacy-by-default.md) | Analytics after consent, geography without third parties |
