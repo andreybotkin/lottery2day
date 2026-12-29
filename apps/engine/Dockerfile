@@ -1,0 +1,23 @@
+FROM ghcr.io/astral-sh/uv:0.13-python3.14-trixie-slim AS build
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+WORKDIR /app
+COPY apps/engine/pyproject.toml apps/engine/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY apps/engine/README.md ./
+COPY apps/engine/src ./src
+RUN uv sync --frozen --no-dev --no-editable
+
+FROM python:3.14-slim-trixie
+ENV PATH=/app/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    LOTTERY2DAY_DATASET_PATH=/app/data/draws.jsonl
+WORKDIR /app
+COPY --from=build /app/.venv ./.venv
+COPY apps/engine/alembic.ini ./
+COPY apps/engine/migrations ./migrations
+COPY data/thai-glo/draws.jsonl ./data/draws.jsonl
+USER 10001:10001
+EXPOSE 8000
+CMD ["lottery2day", "api", "--host", "0.0.0.0"]
