@@ -9,7 +9,9 @@ import json
 import re
 import sys
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from itertools import product
 from urllib.request import Request, urlopen
 
 LOCALES = ("en", "th")
@@ -35,14 +37,18 @@ class Site:
 
 
 def every_page_answers(site: Site) -> str:
-    for locale in LOCALES:
-        for page in PAGES:
-            html = site.text(f"/{locale}{page}")
-            assert f'<html lang="{locale}"' in html, f"/{locale}{page} has the wrong language"
-            assert DISCLAIMERS[locale] in html, f"/{locale}{page} has no disclaimer"
-            assert AGE_GATE in html, f"/{locale}{page} does not ask for the age"
-            assert "googletagmanager.com/gtm.js" not in html, f"/{locale}{page} tracks without consent"
-    return f"{len(LOCALES) * len(PAGES)} pages"
+    def check(address: tuple[str, str]) -> None:
+        locale, page = address
+        html = site.text(f"/{locale}{page}")
+        assert f'<html lang="{locale}"' in html, f"/{locale}{page} has the wrong language"
+        assert DISCLAIMERS[locale] in html, f"/{locale}{page} has no disclaimer"
+        assert AGE_GATE in html, f"/{locale}{page} does not ask for the age"
+        assert "googletagmanager.com/gtm.js" not in html, f"/{locale}{page} tracks without consent"
+
+    addresses = list(product(LOCALES, PAGES))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(check, addresses))
+    return f"{len(addresses)} pages"
 
 
 def language_follows_the_browser(site: Site) -> str:
