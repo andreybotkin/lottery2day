@@ -56,6 +56,11 @@ class DigitNet:
         return cls(parameters)
 
     @property
+    def features(self) -> int:
+        """How many features of a digit the network reads."""
+        return int(self.parameters["W"].shape[0])
+
+    @property
     def size(self) -> int:
         """How many numbers the network has learned."""
         return sum(value.size for value in self.parameters.values())

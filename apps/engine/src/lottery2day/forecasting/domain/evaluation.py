@@ -2,14 +2,15 @@
 
 import math
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 
 import numpy as np
 
 from lottery2day.draws.domain.model import Draw, Prize
-from lottery2day.forecasting.domain.aggregation import HedgePool
-from lottery2day.forecasting.domain.distribution import CHANCE_BITS, DigitDistribution
+from lottery2day.forecasting.domain.aggregation import TrustPool
+from lottery2day.forecasting.domain.distribution import CHANCE_BITS, DigitDistribution, Matrix
+from lottery2day.forecasting.domain.evidence import ROWS, target_counts
 from lottery2day.forecasting.domain.experts.base import Expert, ExpertName
 from lottery2day.forecasting.domain.experts.statistical import (
     CalendarExpert,
@@ -23,10 +24,6 @@ from lottery2day.forecasting.domain.neural.expert import NeuralExpert
 from lottery2day.forecasting.domain.neural.network import DigitNet
 from lottery2day.forecasting.domain.targets import TARGETS, positions
 
-_BITS_TO_NATS = math.log(2)
-_SHARE = 0.01
-"""How much weight is spread evenly after every draw."""
-
 
 @dataclass(frozen=True, slots=True)
 class Round:
@@ -38,12 +35,6 @@ class Round:
     consensus_bits: float
 
 
-@dataclass(slots=True)
-class TargetTrack:
-    pool: HedgePool
-    rounds: list[Round] = field(default_factory=list)
-
-
 @dataclass(frozen=True, slots=True)
 class Outlook:
     """What everyone thinks about one prize of the next draw."""
@@ -51,6 +42,7 @@ class Outlook:
     consensus: DigitDistribution
     experts: dict[ExpertName, DigitDistribution]
     weights: dict[ExpertName, float]
+    """The say of every expert. They sum to one; blind luck holds what nobody else has earned."""
 
 
 def build_experts(net: DigitNet) -> tuple[Expert, ...]:
@@ -66,42 +58,68 @@ def build_experts(net: DigitNet) -> tuple[Expert, ...]:
 
 
 class Ensemble:
-    """The experts and, for every target, the pool that weighs them."""
+    """The experts and the pool that decides how far to trust them."""
 
     def __init__(self, experts: Sequence[Expert]) -> None:
         self._experts = tuple(experts)
-        even = np.ones(len(experts))
-        self.tracks = {target: TargetTrack(HedgePool(even, _SHARE)) for target in TARGETS}
+        self._names = [expert.name for expert in experts]
+        self._pool = TrustPool(len(experts), [ROWS[target] for target in TARGETS])
+        self.rounds: dict[Prize, list[Round]] = {target: [] for target in TARGETS}
 
-    def outlook(self, target: Prize, on: date) -> Outlook:
-        weights = self.tracks[target].pool.weights.tolist()
-        forecasts = {expert.name: expert.predict(target, on) for expert in self._experts}
-        return Outlook(
-            consensus=DigitDistribution.mixture(list(forecasts.values()), weights),
-            experts=forecasts,
-            weights=dict(zip(forecasts, weights, strict=True)),
-        )
+    def outlooks(self, on: date) -> dict[Prize, Outlook]:
+        """What everyone thinks about every prize of the draw on a day."""
+        return self._outlooks(self._forecasts(on))
 
     def live_through(self, draws: Iterable[Draw]) -> None:
         """Forecast, score and learn from each draw in order."""
         for draw in draws:
-            for target in TARGETS:
-                self._score(target, draw)
+            forecasts = self._forecasts(draw.held_on)
+            for target, outlook in self._outlooks(forecasts).items():
+                self._score(target, outlook, draw)
+            self._pool.update(forecasts, target_counts(draw))
             for expert in self._experts:
                 expert.observe(draw)
 
-    def _score(self, target: Prize, draw: Draw) -> None:
-        numbers = draw.sheet[target]
-        if not numbers:
-            return
-        outlook = self.outlook(target, draw.held_on)
-        bits = {name: dist.bits_per_digit(numbers) for name, dist in outlook.experts.items()}
-        track = self.tracks[target]
-        track.rounds.append(
-            Round(draw.held_on, outlook.weights, bits, outlook.consensus.bits_per_digit(numbers))
+    def _forecasts(self, on: date) -> Matrix:
+        """The forecasts of all experts for all prizes, shaped (experts, rows, 10)."""
+        return np.stack(
+            [
+                np.concatenate([expert.predict(target, on).probabilities for target in TARGETS])
+                for expert in self._experts
+            ]
         )
-        digits = len(numbers) * positions(target)
-        track.pool.update(np.array(list(bits.values())) * digits * _BITS_TO_NATS)
+
+    def _outlooks(self, forecasts: Matrix) -> dict[Prize, Outlook]:
+        combined, trust = self._pool.combine(forecasts), self._pool.trust
+        return {
+            target: Outlook(
+                consensus=DigitDistribution(combined[rows]),
+                experts={
+                    name: DigitDistribution(forecast[rows])
+                    for name, forecast in zip(self._names, forecasts, strict=True)
+                },
+                weights=self._shares(trust[:, rows.start]),
+            )
+            for target, rows in ROWS.items()
+        }
+
+    def _shares(self, trust: Matrix) -> dict[ExpertName, float]:
+        """Trust as shares of the final say.
+
+        Blind luck never gains any trust, because it has no opinion. Trust that nobody has earned
+        leaves the forecast at chance, so that remainder is what luck has to say.
+        """
+        total = max(1.0, float(trust.sum()))
+        shares = dict(zip(self._names, (trust / total).tolist(), strict=True))
+        if ExpertName.UNIFORM in shares:
+            shares[ExpertName.UNIFORM] = max(0.0, 1.0 - sum(shares.values()))
+        return shares
+
+    def _score(self, target: Prize, outlook: Outlook, draw: Draw) -> None:
+        if numbers := draw.sheet[target]:
+            bits = {name: dist.bits_per_digit(numbers) for name, dist in outlook.experts.items()}
+            consensus_bits = outlook.consensus.bits_per_digit(numbers)
+            self.rounds[target].append(Round(draw.held_on, outlook.weights, bits, consensus_bits))
 
 
 @dataclass(frozen=True, slots=True)

@@ -8,6 +8,7 @@ the fair scenario, and more is better everywhere else. The scenarios are not the
 lotteries in which the neural network studied.
 """
 
+import os
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -33,8 +34,9 @@ from lottery2day.forecasting.infrastructure.weights import load_foundation
 from lottery2day.platform.settings import Settings
 
 REPETITIONS = 4
-WORKERS = 6
+WORKERS = min(10, os.process_cpu_count() or 1)
 WARM_UP = 24
+NEW_MACHINE = 2010
 FAIR = np.zeros((TARGET_ROWS, DIGITS))
 
 
@@ -105,6 +107,17 @@ def favourite_months(rng: np.random.Generator) -> Flaw:
     return only(lambda on, past: months[on.month - 1])
 
 
+def two_flaws_at_once(rng: np.random.Generator) -> Flaw:
+    worn, repeating = first_prize_worn(rng).pattern, digits_repeat(rng).pattern
+    return only(lambda on, past: worn(on, past) + repeating(on, past))
+
+
+def machine_replaced(rng: np.random.Generator) -> Flaw:
+    """The heavy balls change in 2010, and what was learned about the old ones misleads."""
+    old, new = one_heavy_ball(rng).pattern, one_heavy_ball(rng).pattern
+    return only(lambda on, past: (old if on.year < NEW_MACHINE else new)(on, past))
+
+
 def only(pattern: Pattern) -> Flaw:
     """A flaw that spares the support prizes."""
     return Flaw(pattern, np.zeros((PLACES, DIGITS)))
@@ -120,6 +133,8 @@ SCENARIOS = (
     digits_step_up,
     absent_digits_return,
     favourite_months,
+    two_flaws_at_once,
+    machine_replaced,
 )
 
 
@@ -160,7 +175,7 @@ def advantage(task: tuple[int, int]) -> dict[str, float]:
     digits = 0
     for target in TARGETS:
         sizes = {draw.held_on: len(draw.sheet[target]) * positions(target) for draw in history}
-        for entry in ensemble.tracks[target].rounds:
+        for entry in ensemble.rounds[target]:
             if entry.held_on < history[WARM_UP].held_on:
                 continue
             digits += sizes[entry.held_on]

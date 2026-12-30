@@ -2,8 +2,8 @@
 
 The real history is one short sample: too little to teach a network what a bias looks like, and
 too precious to train and test on at once. So the network learns here. Half of the worlds are
-fair. The others have worn balls, machines that are replaced, digits that repeat or wait, or
-favourite months.
+fair. The others have worn balls, machines that are replaced, digits that repeat, move on by a step
+or wait, or favourite months.
 """
 
 from dataclasses import dataclass
@@ -78,7 +78,7 @@ class Worlds:
             traits["shared"][:, PLACE_OF_ROW]
             + traits["own"]
             + traits["months"][np.arange(self._count), month]
-            + traits["repeat"] * self._previous
+            + traits["step_size"] * np.take_along_axis(self._previous, traits["origin"], axis=-1)
             + traits["overdue"] * np.tanh(self._numbers_since / DIGITS - 1.0)
         )
 
@@ -106,7 +106,8 @@ class Worlds:
             "keep": np.where(rng.random(each) < 0.5, 1.0, 0.5 ** (1.0 / half_life)),  # noqa: PLR2004
             "replacement": rng.choice([0.0, 1.0 / 200.0], each, p=[0.7, 0.3]),
             "months": size(0.25, 0.1, 0.8)[..., None] * self._wear((count, MONTHS, TARGET_ROWS)),
-            "repeat": size(0.25, 0.1, 2.0) * either_way(),
+            "step_size": size(0.35, 0.1, 2.0) * either_way(),
+            "origin": self._origins(count),
             "overdue": size(0.25, 0.05, 1.0) * either_way(),
             # The real lottery published more prizes over time. Here the reforms move.
             "support_from": rng.integers(0, 500, count),
@@ -115,6 +116,13 @@ class Worlds:
         for name, rows in _WEAR.items():
             traits[name] = traits[f"{name}_size"] * self._wear((count, rows))
         return traits
+
+    def _origins(self, count: int) -> Array:
+        """Which previous digit speaks for each digit: itself in half of the worlds."""
+        rng = self._rng
+        step = rng.integers(DIGITS, size=(count, 1, 1)) * rng.integers(2, size=(count, 1, 1))
+        origins: Array = ((np.arange(DIGITS) - step) % DIGITS).repeat(TARGET_ROWS, axis=1)
+        return origins
 
     def _wear(self, shape: tuple[int, ...]) -> Array:
         """Random deviations: of every ball, or of only a few balls or positions."""

@@ -19,6 +19,11 @@ from lottery2day.forecasting.domain.neural.worlds import LIFETIME, Worlds
 REFRESHER_STEPS = 3000
 _WARM_UP_SHARE = 0.02
 _FINAL_RATE = 0.02
+_DRAWS_BETWEEN_LOOKS = 4
+_ROWS_PER_WORLD = 2
+"""A network learns more from a glance at many lotteries than from a long look at a few. So it sees
+only some rows of each, and several draws pass before it sees the same lottery again."""
+
 _EXAM_EVERY = 9
 """Neighbouring draws look alike, so an exam asks about every ninth one."""
 
@@ -35,7 +40,7 @@ class Lesson:
     learning_rate: float
     seed: int
     classes: int = 24
-    worlds: int = 16
+    worlds: int = 112
 
     @classmethod
     def random(cls, rng: np.random.Generator) -> Self:
@@ -51,12 +56,9 @@ class Architecture:
 
 
 FOUNDATION = Architecture(hidden=64, blocks=2)
-"""Networks up to fifteen times as large did not do better in exams."""
+"""Larger networks did not do better in exams, see ADR 0010 and 0018."""
 
-FOUNDING_COURSE = (
-    Lesson(steps=24_000, learning_rate=0.002, seed=1000),
-    Lesson(steps=30_000, learning_rate=0.0012, seed=2000, worlds=32),
-)
+FOUNDING_COURSE = (Lesson(steps=60_000, learning_rate=0.002, seed=1000),)
 """How the network that ships with the engine was made."""
 
 
@@ -82,11 +84,16 @@ def study(net: DigitNet, lesson: Lesson) -> DigitNet:
     optimizer = AdamW(student.parameters)
     rng = np.random.default_rng(lesson.seed)
     classes = [Worlds(lesson.worlds, rng).settle() for _ in range(lesson.classes)]
+    everyone = np.arange(lesson.worlds)[:, None]
     for step in range(lesson.steps):
         worlds = classes[step % lesson.classes]
         moment = worlds.look()
-        worlds.advance()
-        _, gradients = student.loss_and_gradients(moment.features, moment.truth.astype(np.float32))
+        for _ in range(_DRAWS_BETWEEN_LOOKS):
+            worlds.advance()
+        order = rng.random(moment.truth.shape[:2]).argsort(axis=1)
+        glance = (everyone, order[:, :_ROWS_PER_WORLD])
+        features, truth = moment.features[glance], moment.truth[glance].astype(np.float32)
+        _, gradients = student.loss_and_gradients(features, truth)
         rate = lesson.learning_rate * _schedule(step / lesson.steps)
         optimizer.step(student.parameters, gradients, rate)
     return student

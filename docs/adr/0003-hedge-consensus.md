@@ -1,6 +1,7 @@
 # 0003: Combine models with fixed-share Hedge
 
-**Status:** accepted
+**Status:** replaced by [0017](0017-add-up-what-experts-know.md) for the main forecast. Still used
+inside the experts, see [0011](0011-experts-tune-themselves.md)
 
 ## Context
 

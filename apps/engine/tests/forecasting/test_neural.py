@@ -5,7 +5,7 @@ from conftest import random_history
 from lottery2day.draws.domain.model import Prize
 from lottery2day.forecasting.domain.evidence import PLACES, TARGET_ROWS
 from lottery2day.forecasting.domain.neural.expert import NeuralExpert
-from lottery2day.forecasting.domain.neural.features import FEATURES, Memory
+from lottery2day.forecasting.domain.neural.features import FEATURES, Memory, _Steps
 from lottery2day.forecasting.domain.neural.network import Array, DigitNet
 from lottery2day.forecasting.domain.neural.school import (
     Architecture,
@@ -58,7 +58,7 @@ def test_an_untrained_network_forecasts_chance() -> None:
 
 def test_a_lesson_helps_and_is_reproducible() -> None:
     beginner = newborn(SMALL, seed=1)
-    lesson = Lesson(steps=150, learning_rate=0.01, seed=2, classes=3)
+    lesson = Lesson(steps=150, learning_rate=0.01, seed=2, classes=3, worlds=16)
     student, twin = study(beginner, lesson), study(beginner, lesson)
     assert all(np.array_equal(student.parameters[n], twin.parameters[n]) for n in twin.parameters)
     assert compare(student, beginner, seed=3, worlds=32).advantage > 0.003
@@ -101,6 +101,19 @@ def test_following_one_lottery_equals_following_it_in_a_batch() -> None:
     features = alone.features(np.array([4]))
     assert features.shape == (TARGET_ROWS, 10, FEATURES)
     assert np.allclose(features, together.features(np.array([4, 4, 4]))[1], atol=1e-4)
+
+
+@pytest.mark.parametrize("step", [0, 1, 7])
+def test_memory_notices_digits_that_move_on_by_a_step(step: int) -> None:
+    """The most favoured digit must be the one that the step leads to."""
+    memory, drawn = _Steps(()), np.eye(10, dtype=np.float32)
+    digits = np.arange(TARGET_ROWS) % 10
+    for _ in range(100):
+        previous, digits = digits, (digits + step) % 10
+        memory.add(drawn[previous] - 0.1, drawn[digits])
+    bold, cautious, _ = memory.describe(drawn[digits] - 0.1)
+    assert (bold.argmax(axis=1) == (digits + step) % 10).all()
+    assert (cautious.argmax(axis=1) == (digits + step) % 10).all()
 
 
 def test_weights_survive_storage() -> None:

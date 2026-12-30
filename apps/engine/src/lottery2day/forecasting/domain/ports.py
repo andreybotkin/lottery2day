@@ -44,7 +44,11 @@ class TrainingRunRepository(Protocol):
     def champion(self) -> TrainingRun | None: ...
 
     def champion_network(self) -> DigitNet | None:
-        """The network that forecasts, if any training run has finished."""
+        """The network that forecasts.
+
+        There is none before the first training run, nor if the last champion was taught to read
+        other features than the ones we compute today.
+        """
         ...
 
     def recent(self, limit: int) -> Sequence[TrainingRun]: ...

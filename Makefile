@@ -32,7 +32,7 @@ down: ## Stop the stack and delete its data
 dataset: ## Rebuild the historical dataset from its sources
 	cd $(ENGINE) && uv run lottery2day dataset
 
-network: ## Train the neural network that ships with the engine (about half an hour)
+network: ## Train the neural network that ships with the engine (about 40 minutes)
 	cd $(ENGINE) && uv run lottery2day network
 
 smoke: ## Check a running site: make smoke URL=https://lottery2day.com

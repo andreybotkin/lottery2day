@@ -29,13 +29,6 @@ def test_ties_depend_on_the_seed_only() -> None:
     assert uniform.top(5, seed=1) != uniform.top(5, seed=2)
 
 
-def test_mixture_is_a_weighted_average() -> None:
-    a, b = random_distribution(2, 1), random_distribution(2, 2)
-    mixed = DigitDistribution.mixture([a, b], [0.25, 0.75])
-    expected = 0.25 * a.probabilities + 0.75 * b.probabilities
-    assert np.allclose(mixed.probabilities, expected)
-
-
 @pytest.mark.parametrize("matrix", [np.zeros((2, 10)), np.ones((2, 10)), np.full((2, 5), 0.2)])
 def test_invalid_matrices_are_rejected(matrix: np.ndarray) -> None:
     with pytest.raises(ValueError, match=r"Expected|Every row"):

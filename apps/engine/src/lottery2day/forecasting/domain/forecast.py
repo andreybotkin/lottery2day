@@ -80,7 +80,7 @@ def compose_forecast(
     ensemble: Ensemble, *, target_date: date, based_on: date, origin: Origin, published_at: datetime
 ) -> Forecast:
     """Ask the ensemble about every prize of the next draw."""
-    outlooks = {target: ensemble.outlook(target, target_date) for target in TARGETS}
+    outlooks = ensemble.outlooks(target_date)
     return Forecast(
         target_date=target_date,
         based_on=based_on,

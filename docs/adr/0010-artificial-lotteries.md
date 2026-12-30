@@ -1,6 +1,7 @@
 # 0010: Teach the network in artificial lotteries
 
-**Status:** accepted. Replaces the training part of [0006](0006-own-neural-network.md)
+**Status:** accepted. Replaces the training part of [0006](0006-own-neural-network.md). The
+course and the features are improved by [0018](0018-many-short-looks.md)
 
 ## Context
 

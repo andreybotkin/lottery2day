@@ -2,7 +2,7 @@
 
 import heapq
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from dataclasses import dataclass
 from operator import itemgetter
 from typing import Self
@@ -44,12 +44,6 @@ class DigitDistribution:
     def from_scores(cls, scores: Matrix) -> Self:
         """Normalise strictly positive scores into a distribution."""
         return cls(scores / scores.sum(axis=1, keepdims=True))
-
-    @classmethod
-    def mixture(cls, parts: Sequence[Self], weights: Sequence[float]) -> Self:
-        """The linear pool of several distributions."""
-        stacked = np.stack([part.probabilities for part in parts])
-        return cls.from_scores(np.tensordot(np.asarray(weights), stacked, axes=1))
 
     @property
     def positions(self) -> int:

@@ -17,7 +17,13 @@ _DECAY = 0.5 ** (1.0 / _HALF_LIVES)
 _LAGS = 3
 _LIMIT = 5.0
 
-FEATURES = 2 * (4 * len(_HALF_LIVES) + 3) + 2 * len(_HALF_LIVES) + _LAGS + 7
+_CAUTION = np.array([30.0, 300.0], dtype=np.float32)
+"""How much evidence it takes to believe in a step between two draws: bold and cautious."""
+
+_ORIGIN = (np.arange(DIGITS)[:, None] - np.arange(DIGITS)) % DIGITS
+"""From which digit each step (second axis) leads to each digit (first axis)."""
+
+FEATURES = 2 * 6 * len(_HALF_LIVES) + 2 * len(_HALF_LIVES) + 6 + _LAGS + len(_CAUTION) + 8
 
 
 class _Counts:
@@ -36,19 +42,28 @@ class _Counts:
         self._noise = self._noise * decay**2 + total
 
     def describe(self) -> tuple[list[Array], list[Array]]:
-        """Surprise, bias, evidence and spread per position, then the spread of all positions.
+        """What is known about each position, then the spread of all positions together.
 
         The overall spread tells how biased the lottery is as a whole.
         """
         surprise = _surprise(self._excess, self._noise)
         spread = _spread(surprise, axis=(-1,))
+        overall = spread.mean(axis=-2, keepdims=True)
+        tilt = _tilt(self._excess, self._seen)
         details = [
             *(surprise / 2.0),
             *_bias(self._excess, self._seen),
             *(np.log1p(self._seen) / 5.0),
             *spread,
+            *(tilt * _credible(spread)),
+            *(tilt * _credible(overall)),
         ]
-        return details, list(spread.mean(axis=-2, keepdims=True))
+        return details, list(overall)
+
+    def lasting(self) -> Array:
+        """The share by which each digit has exceeded chance over the whole history."""
+        result: Array = self._excess[-1] / np.maximum(self._seen[-1], 1.0)
+        return result
 
     def forget(self, worlds: Array) -> None:
         for array in (self._excess, self._seen, self._noise):
@@ -70,10 +85,26 @@ class _MonthlyCounts:
         self._excess[self._everyone, month] += counts - total * _CHANCE
         self._seen[self._everyone, month] += total
 
-    def describe(self, month: Array) -> list[Array]:
-        excess, seen = self._excess[self._everyone, month], self._seen[self._everyone, month]
-        surprise = _surprise(excess, seen)
-        columns = [surprise / 2.0, _bias(excess, seen), _spread(surprise, axis=(-2, -1))]
+    def describe(self, month: Array, lasting: Array) -> list[Array]:
+        """The habits of one month, apart from those that last all year.
+
+        One month is a short sample, so all twelve decide together whether months matter at all.
+        """
+        excess = self._excess - self._seen * lasting.reshape(-1, 1, *lasting.shape[-2:])
+        surprise = _surprise(excess, self._seen)
+        observed = (self._seen > 0).mean(axis=(1, 2, 3), keepdims=True, dtype=np.float32)
+        spread = (surprise**2).mean(axis=(1, 2, 3), keepdims=True) / np.maximum(observed, 0.01)
+        spread = np.where(observed > 0, spread - 1.0, 0.0)[:, 0]
+        now = (self._everyone, month)
+        raw = _surprise(self._excess[now], self._seen[now])
+        columns = [
+            raw / 2.0,
+            _bias(self._excess[now], self._seen[now]),
+            _spread(raw, axis=(-2, -1)),
+            surprise[now] / 2.0,
+            spread,
+            _tilt(excess[now], self._seen[now]) * _credible(spread),
+        ]
         if self._batched:
             return columns
         return [column.squeeze(0) for column in columns]
@@ -106,6 +137,32 @@ class _Habit:
         self._noise[worlds] = 0.0
 
 
+class _Steps:
+    """Whether digits tend to move on by a fixed step from one draw to the next."""
+
+    def __init__(self, batch: tuple[int, ...]) -> None:
+        self._gain = np.zeros((*batch, DIGITS), dtype=np.float32)
+        self._noise = np.zeros_like(self._gain)
+
+    def add(self, previous: Array, counts: Array) -> None:
+        origins = previous[..., _ORIGIN]
+        total = counts.sum(axis=-1)
+        self._gain += np.einsum("...rds,...rd->...s", origins, counts)
+        self._noise += _CHANCE * np.einsum("...rds,...r->...s", origins**2, total)
+
+    def describe(self, previous: Array) -> list[Array]:
+        """The log-odds that the steps so far suggest, and how remarkable the best step is."""
+        origins = previous[..., _ORIGIN]
+        habits = self._gain[..., None] / (self._noise[..., None] + _CAUTION)
+        hints = np.einsum("...rds,...sc->c...rd", origins, habits)
+        remarkable = (0.5 * np.abs(self._gain) / np.sqrt(self._noise + 1.0)).max(axis=-1)
+        return [*(2.0 * hints), remarkable[..., None, None]]
+
+    def forget(self, worlds: Array) -> None:
+        self._gain[worlds] = 0.0
+        self._noise[worlds] = 0.0
+
+
 class Memory:
     """Everything the network remembers about past draws, updated in constant time per draw."""
 
@@ -115,8 +172,8 @@ class Memory:
         self._own = _Counts(cells[:-1])
         self._support = _Counts((*batch, PLACES))
         self._own_months = _MonthlyCounts(batch, TARGET_ROWS)
-        self._support_months = _MonthlyCounts(batch, PLACES)
         self._repeats, self._overdue = _Habit(batch), _Habit(batch)
+        self._steps = _Steps(batch)
         self._lags = np.zeros((_LAGS, *cells), dtype=np.float32)
         self._numbers_since = np.zeros(cells, dtype=np.float32)
 
@@ -124,16 +181,16 @@ class Memory:
         """Inputs for the next draw, shaped (..., rows, 10, FEATURES). Months count from 0."""
         own, own_spread = self._own.describe()
         support, support_spread = self._support.describe()
-        by_place = [*support, *self._support_months.describe(month)]
         waiting = self._waiting()
         repeats, overdue = self._repeats.strength(), self._overdue.strength()
         columns = [
             *own,
-            *self._own_months.describe(month),
-            *(_per_row(column) for column in by_place),
+            *self._own_months.describe(month, self._own.lasting()),
+            *(_per_row(column) for column in support),
             *own_spread,
             *support_spread,
             *self._lags,
+            *self._steps.describe(self._lags[-1]),
             repeats,
             np.abs(repeats),
             repeats * self._lags[-1],
@@ -148,12 +205,12 @@ class Memory:
 
     def add(self, own: Array, support: Array, month: Array) -> None:
         """Learn a draw from its digit counts per row and per place."""
+        self._steps.add(self._lags[-1], own)
         self._repeats.add(self._lags[-1], own)
         self._overdue.add(self._waiting(), own)
         self._own.add(own)
         self._support.add(support)
         self._own_months.add(own, month)
-        self._support_months.add(support, month)
         total = own.sum(axis=-1, keepdims=True)
         lag = np.where(total > 0, own / np.maximum(total, 1.0) - _CHANCE, 0.0)
         self._lags = np.concatenate([self._lags[1:], lag[None]]).astype(np.float32)
@@ -166,7 +223,7 @@ class Memory:
             self._own,
             self._support,
             self._own_months,
-            self._support_months,
+            self._steps,
             self._repeats,
             self._overdue,
         ):
@@ -195,6 +252,18 @@ def _bias(excess: Array, seen: Array) -> Array:
 def _spread(surprise: Array, axis: tuple[int, ...]) -> Array:
     """Near zero if the digits vary as much as chance makes them vary."""
     result: Array = (surprise**2).mean(axis=axis, keepdims=True) - 1.0
+    return result
+
+
+def _tilt(excess: Array, seen: Array) -> Array:
+    """The log-odds that would explain the observed shares, taken at face value."""
+    result: Array = excess / (_CHANCE * seen + 1.0)
+    return result
+
+
+def _credible(spread: Array) -> Array:
+    """The share of the observed spread that chance does not explain (James and Stein, 1961)."""
+    result: Array = np.maximum(spread, 0.0) / (1.0 + np.maximum(spread, 0.0))
     return result
 
 

@@ -13,6 +13,7 @@ from lottery2day.draws.domain.model import Prize
 from lottery2day.forecasting.domain.distribution import DigitDistribution
 from lottery2day.forecasting.domain.evaluation import Skill
 from lottery2day.forecasting.domain.forecast import Forecast, Origin
+from lottery2day.forecasting.domain.neural.features import FEATURES
 from lottery2day.forecasting.domain.neural.network import DigitNet
 from lottery2day.forecasting.domain.neural.school import Lesson, Verdict
 from lottery2day.forecasting.domain.ports import TrainingRun
@@ -69,7 +70,8 @@ class SqlTrainingRunRepository:
     def champion_network(self) -> DigitNet | None:
         with self._engine.connect() as connection:
             stored = connection.scalar(_of_champion(training_runs.c.network))
-            return weights.from_bytes(stored) if stored else None
+        network = weights.from_bytes(stored) if stored else None
+        return network if network and network.features == FEATURES else None
 
     def recent(self, limit: int) -> Sequence[TrainingRun]:
         statement = select(*self._SUMMARY).order_by(training_runs.c.id.desc()).limit(limit)
