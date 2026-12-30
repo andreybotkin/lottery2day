@@ -2,8 +2,10 @@ import { createMcpHandler } from "@modelcontextprotocol/server";
 import { after } from "next/server";
 import { logExchange } from "@/features/assistants/log";
 import { createAssistantServer } from "@/features/assistants/server";
+import { Limit } from "@/shared/api/limit";
 
 const TOO_LARGE = 413;
+const limit = new Limit(30);
 
 const handler = createMcpHandler(createAssistantServer, {
   maxRequestBodySize: 64 * 1024,
@@ -11,6 +13,8 @@ const handler = createMcpHandler(createAssistantServer, {
 });
 
 async function serve(request: Request): Promise<Response> {
+  const refusal = limit.refuse(request);
+  if (refusal) return refusal;
   if (request.method !== "POST") return handler.fetch(request);
   const began = performance.now();
   const asked = request.clone();

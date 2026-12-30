@@ -557,9 +557,9 @@
     "rows": {
       "logs": {
         "data": "Connection data: IP address, time and the address of the page",
-        "purpose": "To send you the page",
+        "purpose": "To send you the page and to limit how often one address may ask for data",
         "basis": "Needed for the service you ask for, section 24(3)",
-        "kept": "Not stored: we keep no access log. Entries from before 30 December 2026 are deleted within 14 days"
+        "kept": "Not stored: we keep no access log. The limit counts in working memory and forgets an address after a minute. Entries from before 30 December 2026 are deleted within 14 days"
       },
       "assistants": {
         "data": "Requests of AI assistants to our MCP server: time, tool, its settings such as a language or the day of a draw, result, duration, and the name of the program. No IP address and nothing you wrote to the assistant",

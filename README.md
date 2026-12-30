@@ -47,11 +47,11 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
 
 ## Does it work?
 
-As software, yes. As a way to win, no. In a blind simulation of 740 draws the main forecast hit the
-last two digits 38 times, and blind guessing would be expected to hit them 37 times. No model beats
-chance reliably, and the site says so next to every score. What the project does show is how to
-measure a forecast fairly: forecast first, look at the result, then learn, and always compare with
-chance.
+As software, yes. As a way to win, no. In a blind simulation of 740 draws, version 1 of the main
+forecast hit the last two digits 38 times and version 2 hit them 28 times; blind guessing would be
+expected to hit them 37 times. No model beats chance reliably, and the site says so next to every
+score. What the project does show is how to measure a forecast fairly: forecast first, look at the
+result, then learn, and always compare with chance.
 
 What can be improved is how rarely a model is fooled by a fair lottery and how quickly it would
 notice an unfair one. We test that by hiding known patterns in invented histories:
