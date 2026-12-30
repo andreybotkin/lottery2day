@@ -42,7 +42,7 @@ Every page exists in English under /en and in Thai under /th.
 
 ## Data
 
-- [MCP server](${url}/mcp): results, forecasts, statistics and the games as tools over Streamable HTTP, no key needed
+- [MCP server](${url}/mcp): results, forecasts, statistics and the games as tools over Streamable HTTP, and tarot readings and Siam Si fortunes for their own sake in nine languages, no key needed
 - [OpenAPI description](${url}/api/openapi.json): the public JSON API, no key needed
 - [Source code](${REPOSITORY}): MIT License
 `;

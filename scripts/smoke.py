@@ -84,6 +84,11 @@ def assistants_are_served(site: Site) -> str:
     assert site.api("/forecasts/current")["seal"] in reply, "the tool gave another forecast"
     assert "not a recommendation" in reply, "the tool gave no disclaimer"
     assert "meaning" in call("play_game", game="tarot"), "the cards have no meaning"
+    cards = call("read_tarot", language="ru")
+    assert "how_to_read" in cards and "Прошлое" in cards, "the cards speak no Russian"
+    stick = call("draw_siam_si", language="de")
+    assert "how_to_read" in stick and "into German" in stick, "the stick asks for no translation"
+    assert "lottery" not in cards + stick, "a fortune talks about the lottery"
     return "llms.txt and MCP"
 
 

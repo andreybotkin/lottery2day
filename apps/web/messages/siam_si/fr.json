@@ -1,0 +1,122 @@
+{
+  "omens": {
+    "great": "Très bon présage",
+    "good": "Bon présage",
+    "fair": "Présage mitigé",
+    "careful": "Prudence"
+  },
+  "sticks": {
+    "1": {
+      "title": "Le soleil après la pluie",
+      "text": "Ce qui vous pesait s’éloigne, et le chemin est de nouveau sec. Des personnes perdues de vue se rapprochent. Commencez ce que vous remettiez à plus tard."
+    },
+    "2": {
+      "title": "Une barque, le vent dans le dos",
+      "text": "Votre travail avance maintenant sans grand effort. Partagez le voyage avec un proche et dites-lui où vous allez. Ne changez pas de cap à mi-chemin."
+    },
+    "3": {
+      "title": "Une graine sous la terre",
+      "text": "Rien ne se voit encore, mais elle pousse. Les sentiments demandent autant de temps que les projets. Arrosez-les, et ne creusez pas pour voir où ils en sont."
+    },
+    "4": {
+      "title": "Brouillard sur la rivière",
+      "text": "Aujourd’hui, l’autre rive reste cachée. Demandez deux fois avant d’accepter, et ne devinez pas ce que pensent les autres. Le brouillard se lève si vous attendez."
+    },
+    "5": {
+      "title": "Une lampe à la fenêtre",
+      "text": "Quelqu’un attend de vos nouvelles. Un court message maintenant fait plus qu’un long message plus tard. Au travail, une ancienne relation se révèle utile."
+    },
+    "6": {
+      "title": "Le lotus s’ouvre",
+      "text": "Ce que vous avez appris dans les moments difficiles vous porte maintenant. Les autres le voient et vous font davantage confiance. En amour, la franchise apporte la réponse que vous espériez."
+    },
+    "7": {
+      "title": "Deux sentiers près du pont",
+      "text": "Les deux chemins mènent à un bon endroit, et le choix compte donc moins que vous ne le craignez. Parlez-en à quelqu’un qui n’a rien à y gagner. Puis allez-y sans vous retourner."
+    },
+    "8": {
+      "title": "L’éléphant marche lentement",
+      "text": "La force sans hâte vous mène loin. Terminez une chose avant la suivante. Chez vous, on remarque votre calme et on s’apaise avec vous."
+    },
+    "9": {
+      "title": "Des cloches au matin",
+      "text": "Une bonne nouvelle est proche, et elle ne concerne pas que vous. Partagez-la, car c’est ainsi que la joie grandit. Une demande faite maintenant sera bien accueillie."
+    },
+    "10": {
+      "title": "La marée se retire",
+      "text": "Quelque chose s’en va et découvre ce qu’il y avait dessous. Ne courez pas après. Profitez du calme pour mettre vos affaires en ordre."
+    },
+    "11": {
+      "title": "Un oiseau revient au nid",
+      "text": "Une personne ou un projet revient vers vous. Accueillez ce retour sans vieux reproches. Ce que vous réparez maintenant tiendra."
+    },
+    "12": {
+      "title": "Le vent dans les feuilles sèches",
+      "text": "Il y a beaucoup de bruit pour peu de chose. Laissez les rumeurs là où vous les entendez, et gardez vos projets pour vous un moment. Le repos n’est pas du temps perdu."
+    },
+    "13": {
+      "title": "Le riz en épis",
+      "text": "Votre patience commence à porter ses fruits. Remerciez les personnes qui ont travaillé à vos côtés. Une petite promesse tenue compte beaucoup pour quelqu’un."
+    },
+    "14": {
+      "title": "La lune derrière les nuages",
+      "text": "Vous ressentez plus que vous ne dites, et un proche aussi. Une question douce ouvre la conversation. Décidez des grandes choses après une bonne nuit."
+    },
+    "15": {
+      "title": "Un portail ouvert",
+      "text": "Une porte à laquelle vous ne croyiez plus s’ouvre de nouveau. Entrez sans hâte et regardez d’abord autour de vous. À l’intérieur, quelqu’un se réjouit de vous voir."
+    },
+    "16": {
+      "title": "Le puits est profond",
+      "text": "Vous avez plus à donner que vous ne le pensez. Enseignez ce que vous savez, et vous le comprendrez mieux. Une amitié discrète devient proche."
+    },
+    "17": {
+      "title": "Une lettre en chemin",
+      "text": "La bonne nouvelle voyage lentement vers vous, mais elle voyage. La réclamer chaque jour ne la fait pas aller plus vite. Remplissez l’attente en faisant quelque chose de vos mains."
+    },
+    "18": {
+      "title": "La glace mince des mots",
+      "text": "Une phrase maladroite pourrait blesser maintenant, la vôtre ou celle d’un autre. Parlez lentement et pardonnez vite. Mettez les accords par écrit."
+    },
+    "19": {
+      "title": "Le bambou plie",
+      "text": "Vous cédez un peu et ne perdez rien. Les autres se souviendront que vous n’avez pas insisté. Un projet qui a de la marge survit à la tempête."
+    },
+    "20": {
+      "title": "Pleine lune sur l’eau",
+      "text": "Ce qui était une moitié est maintenant entier. Deux côtés se trouvent, en famille ou en amour. Profitez-en, et laissez les questions de demain à demain."
+    },
+    "21": {
+      "title": "Le potier recommence",
+      "text": "Le premier essai n’a pas gardé sa forme, mais vos mains en ont appris quelque chose. Recommencez avec moins d’argile. Personne ne compte les essais, sauf vous."
+    },
+    "22": {
+      "title": "Une bonté revient",
+      "text": "Quelqu’un se souvient de ce que vous avez fait un jour et vous le rend. Acceptez sans discuter. Transmettez-le quand viendra votre tour."
+    },
+    "23": {
+      "title": "Tenez la corde avec calme",
+      "text": "C’est un temps pour préserver, pas pour grandir. Prenez soin de ce que vous avez et de ceux qui vous soutiennent. Le prochain pas se montrera bien assez tôt."
+    },
+    "24": {
+      "title": "Les traces d’un ami",
+      "text": "Quelqu’un a déjà suivi le chemin que vous redoutez. Demandez-lui comment c’était. À deux, la partie difficile est moitié moins longue."
+    },
+    "25": {
+      "title": "La chandelle brûle par les deux bouts",
+      "text": "Vous en faites trop à la fois, et cela se voit. Laissez une tâche, ou confiez-la à qui a proposé son aide. Ce qui vous est destiné attendra."
+    },
+    "26": {
+      "title": "Le cerf-volant trouve le vent",
+      "text": "Une idée qui semblait trop légère s’élève maintenant. Montrez-la pendant qu’elle vole. En amour, le jeu fait plus que les projets."
+    },
+    "27": {
+      "title": "Un vieil arbre, une feuille nouvelle",
+      "text": "Une habitude change, lentement et pour de bon. Ayez avec les autres la patience que vous aimeriez recevoir. Aujourd’hui, les petits pas comptent."
+    },
+    "28": {
+      "title": "La fête des lanternes",
+      "text": "Laissez partir ce qui est fini, et vos mains sont libres. On se rassemble autour de vous, et un vieux souhait prend une forme nouvelle. Remerciez avant de demander à nouveau."
+    }
+  }
+}

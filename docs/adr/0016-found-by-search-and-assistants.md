@@ -20,10 +20,20 @@ instead of a search engine. Assistants could not read the API, because `robots.t
   raw data stays out of search results.
 - **`/llms.txt`** gives assistants an overview with the latest result. Google ignores such files. Other
   tools read them, and it costs one small route.
-- **`/mcp`** is a Model Context Protocol server with six tools that change nothing. It keeps no
-  session, needs no key and asks nothing about the visitor. Four tools read our data. `play_game` draws
-  tarot cards, a Siam Si stick or dice, and `get_game_rules` explains all six games. Every answer carries the rules: a game, random
-  draws, 20 and over, not connected with the lottery.
+- **`/mcp`** is a Model Context Protocol server with eight tools that change nothing. It keeps no
+  session, needs no key and asks nothing about the visitor. Four tools read our data. `play_game`
+  draws tarot cards, a Siam Si stick or dice for a number, and `get_game_rules` explains all six
+  games. Every answer of these six tools carries the rules: a game, random draws, 20 and over, not
+  connected with the lottery.
+- **`read_tarot` and `draw_siam_si` tell a fortune for its own sake.** They know nothing of the lottery:
+  no number, no draw, no forecast. `play_game` stays for those who want a number.
+- **`how_to_read`** comes with every card and stick. It tells the assistant how to turn the texts into
+  one reading.
+- **Games and fortunes answer in the language that the assistant asks for**, or in English if it names
+  none. The number games are written in English and Thai. The fortunes are also written in Chinese,
+  Hindi, Spanish, Arabic, French, Bengali (with English the seven most spoken languages by Ethnologue
+  2026) and Russian. For any other language the assistant gets the English original with a request to
+  translate it. The site itself stays in English and Thai.
 
 ## Consequences
 

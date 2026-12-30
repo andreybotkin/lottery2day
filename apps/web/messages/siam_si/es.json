@@ -1,0 +1,122 @@
+{
+  "omens": {
+    "great": "Muy buen augurio",
+    "good": "Buen augurio",
+    "fair": "Augurio incierto",
+    "careful": "Ten cuidado"
+  },
+  "sticks": {
+    "1": {
+      "title": "El sol tras la lluvia",
+      "text": "Lo que te pesaba va pasando y el camino vuelve a estar seco. Se acerca gente a la que habías perdido de vista. Empieza eso que has ido aplazando."
+    },
+    "2": {
+      "title": "Una barca con viento a favor",
+      "text": "Tu trabajo avanza ahora con poco esfuerzo. Comparte el viaje con alguien cercano y dile adónde vas. No cambies de rumbo a mitad de camino."
+    },
+    "3": {
+      "title": "Una semilla bajo la tierra",
+      "text": "Todavía no se ve nada, pero está creciendo. Los sentimientos necesitan tanto tiempo como los planes. Riégalos y no escarbes para ver cómo van."
+    },
+    "4": {
+      "title": "Niebla en el río",
+      "text": "Hoy no se ve la otra orilla. Pregunta dos veces antes de aceptar algo y no adivines lo que piensan los demás. La niebla se levanta si esperas."
+    },
+    "5": {
+      "title": "Una lámpara en la ventana",
+      "text": "Alguien espera noticias tuyas. Un mensaje corto ahora hace más que uno largo después. En el trabajo, un viejo contacto resulta útil."
+    },
+    "6": {
+      "title": "El loto se abre",
+      "text": "Lo que aprendiste en tiempos difíciles ahora te sostiene. Los demás lo ven y confían más en ti. En el amor, la sinceridad trae la respuesta que esperabas."
+    },
+    "7": {
+      "title": "Dos sendas junto al puente",
+      "text": "Los dos caminos llevan a un buen lugar, así que la elección importa menos de lo que temes. Háblalo con alguien que no gane nada con ello. Después, ve y no mires atrás."
+    },
+    "8": {
+      "title": "El elefante camina despacio",
+      "text": "La fuerza sin prisa te lleva lejos. Termina una cosa antes de la siguiente. En casa notan tu calma y se calman contigo."
+    },
+    "9": {
+      "title": "Campanas por la mañana",
+      "text": "Hay una buena noticia cerca, y no te toca solo a ti. Compártela, porque así crece la alegría. Una petición que hagas ahora será bien recibida."
+    },
+    "10": {
+      "title": "La marea se retira",
+      "text": "Algo se va y deja al descubierto lo que había debajo. No corras tras ello. Aprovecha la calma para poner tus cosas en orden."
+    },
+    "11": {
+      "title": "Un pájaro vuelve al nido",
+      "text": "Una persona o un plan regresa a ti. Dale la bienvenida sin viejos reproches. Lo que repares ahora aguantará."
+    },
+    "12": {
+      "title": "Viento en las hojas secas",
+      "text": "Hay mucho ruido por poca cosa. Deja los rumores donde los oigas y guárdate tus planes por un tiempo. Descansar no es perder el tiempo."
+    },
+    "13": {
+      "title": "El arroz espiga",
+      "text": "Tu paciencia empieza a dar fruto. Da las gracias a quienes trabajaron a tu lado. Una pequeña promesa cumplida significa mucho para alguien."
+    },
+    "14": {
+      "title": "La luna tras las nubes",
+      "text": "Sientes más de lo que dices, y alguien cercano también. Una pregunta amable abre la conversación. Decide los asuntos importantes después de dormir bien."
+    },
+    "15": {
+      "title": "Un portón abierto",
+      "text": "Una puerta que dabas por perdida vuelve a abrirse. Entra sin prisa y mira primero a tu alrededor. Dentro hay alguien que se alegra de verte."
+    },
+    "16": {
+      "title": "El pozo es hondo",
+      "text": "Tienes más que dar de lo que crees. Enseña lo que sabes y lo entenderás mejor. Una amistad tranquila se vuelve cercana."
+    },
+    "17": {
+      "title": "Una carta en camino",
+      "text": "La buena noticia viaja despacio hacia ti, pero viaja. Preguntar cada día no la hace ir más rápido. Llena la espera con algo para tus propias manos."
+    },
+    "18": {
+      "title": "El hielo fino de las palabras",
+      "text": "Una frase descuidada podría herir ahora, sea tuya o ajena. Habla despacio y perdona deprisa. Pon los acuerdos por escrito."
+    },
+    "19": {
+      "title": "El bambú se dobla",
+      "text": "Cedes un poco y no pierdes nada. Los demás recordarán que no insististe. Un plan con margen sobrevive a la tormenta."
+    },
+    "20": {
+      "title": "Luna llena sobre el agua",
+      "text": "Lo que estaba a medias ahora está entero. Dos partes se encuentran, en la familia o en el amor. Disfrútalo y deja las preguntas de mañana para mañana."
+    },
+    "21": {
+      "title": "Volver a empezar en el torno",
+      "text": "El primer intento no mantuvo la forma, pero tus manos han aprendido de él. Empieza otra vez con menos barro. Nadie cuenta los intentos salvo tú."
+    },
+    "22": {
+      "title": "Una bondad vuelve a casa",
+      "text": "Alguien recuerda lo que hiciste una vez y te lo devuelve. Acéptalo sin discutir. Pásalo a otra persona cuando te toque."
+    },
+    "23": {
+      "title": "Mantén firme la cuerda",
+      "text": "Es tiempo de conservar, no de crecer. Cuida lo que tienes y a quienes están a tu lado. El próximo paso se mostrará pronto."
+    },
+    "24": {
+      "title": "Las huellas de una amistad",
+      "text": "Alguien ya ha recorrido el camino que temes. Pregúntale cómo fue. En compañía, la parte difícil dura la mitad."
+    },
+    "25": {
+      "title": "La vela arde por los dos extremos",
+      "text": "Haces demasiado a la vez, y se nota. Suelta una tarea o dásela a quien ofreció ayuda. Lo que es para ti esperará."
+    },
+    "26": {
+      "title": "La cometa encuentra el viento",
+      "text": "Una idea que parecía demasiado ligera ahora se eleva. Enséñala mientras vuela. En el amor, el juego logra más que los planes."
+    },
+    "27": {
+      "title": "Árbol viejo, hoja nueva",
+      "text": "Un hábito cambia, despacio y para siempre. Ten con los demás la paciencia que te gustaría recibir. Hoy cuentan los pasos pequeños."
+    },
+    "28": {
+      "title": "La fiesta de los faroles",
+      "text": "Suelta lo que ya terminó y tendrás las manos libres. La gente se reúne a tu alrededor y un viejo deseo toma una forma nueva. Da las gracias antes de volver a pedir."
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "spread": {
+    "0": "Pasado",
+    "1": "Presente",
+    "2": "Futuro"
+  },
+  "cards": {
+    "fool": {
+      "name": "El Loco",
+      "upright": "Un nuevo comienzo y el valor de empezar sin conocer el final. Viaja con poco equipaje y confía en tu curiosidad.",
+      "reversed": "Un salto sin mirar, o un miedo que te retiene al borde. Comprueba el suelo y después da un paso."
+    },
+    "magician": {
+      "name": "El Mago",
+      "upright": "Tienes las herramientas y la voluntad. Lo que nombras con claridad, puedes hacerlo realidad.",
+      "reversed": "Un talento sin usar, o palabras que prometen demasiado. Mira bien qué hay de verdad sobre la mesa."
+    },
+    "high_priestess": {
+      "name": "La Sacerdotisa",
+      "upright": "Algo se sabe, pero aún no se ha dicho. Escucha la voz tranquila, porque la respuesta viene de dentro.",
+      "reversed": "Hablas por encima de tu propia intuición, o un secreto se interpone entre las personas. Haz silencio y escúchala."
+    },
+    "empress": {
+      "name": "La Emperatriz",
+      "upright": "Calidez, crecimiento y abundancia. Lo que cuidas florece, ya sean personas, un hogar o una idea.",
+      "reversed": "Das a todo el mundo menos a ti, o sujetas con demasiada fuerza. Cuídate también a ti."
+    },
+    "emperor": {
+      "name": "El Emperador",
+      "upright": "Orden, protección y una palabra clara. Pon tú las reglas y cúmplelas.",
+      "reversed": "Un control que se ha vuelto rígido, o una falta total de estructura. Sé firme en el fondo y suave en el tono."
+    },
+    "hierophant": {
+      "name": "El Hierofante",
+      "upright": "Tradición, alguien que enseña, una creencia compartida. El camino ya probado te ayuda ahora.",
+      "reversed": "Una regla que ya no te sirve. Puedes preguntar por qué y encontrar tu propio camino."
+    },
+    "lovers": {
+      "name": "Los Enamorados",
+      "upright": "Un vínculo y una elección hecha de todo corazón. Di que sí solo a lo que de verdad quieres.",
+      "reversed": "Dos que tiran en direcciones distintas, o una elección aplazada. Hablad de lo que valora cada parte."
+    },
+    "chariot": {
+      "name": "El Carro",
+      "upright": "La voluntad y el rumbo te llevan adelante. Sujeta las dos riendas y las fuerzas opuestas tirarán a tu favor.",
+      "reversed": "Empujas con fuerza y das vueltas en círculo. Para, elige una sola meta y vuelve a empezar."
+    },
+    "strength": {
+      "name": "La Fuerza",
+      "upright": "Valor sereno. Ganas con paciencia y amabilidad, no por la fuerza.",
+      "reversed": "Dudas de ti, o manda tu mal genio. Trátate con la misma suavidad que a una amistad."
+    },
+    "hermit": {
+      "name": "El Ermitaño",
+      "upright": "Un tiempo a solas que trae luz. Da un paso atrás y verás el camino con más claridad.",
+      "reversed": "Un retiro que ha durado demasiado. Alguien quisiera caminar contigo. Déjale."
+    },
+    "wheel_of_fortune": {
+      "name": "La Rueda de la Fortuna",
+      "upright": "Un giro de los acontecimientos que no dirigías tú. Muévete con él, pues lo que está abajo sube.",
+      "reversed": "El mismo patrón vuelve otra vez. Reconoce tu parte en él y la rueda podrá girar hacia otro lado."
+    },
+    "justice": {
+      "name": "La Justicia",
+      "upright": "Causa y efecto, y una decisión justa. Actúa con honestidad, ante todo contigo.",
+      "reversed": "Algo está desequilibrado, o la culpa está donde no debe. Mira los hechos una vez más."
+    },
+    "hanged_man": {
+      "name": "El Colgado",
+      "upright": "Una pausa que cambia la mirada. Suelta la prisa y el asunto se verá distinto.",
+      "reversed": "Esperas donde ya no vendrá nada más, o renuncias a demasiado. Es hora de moverse."
+    },
+    "death": {
+      "name": "La Muerte",
+      "upright": "Un final que deja sitio. No habla de morir, sino de un cambio que no tiene vuelta atrás.",
+      "reversed": "Te aferras a lo que ya terminó. Soltar duele menos que aferrarse."
+    },
+    "temperance": {
+      "name": "La Templanza",
+      "upright": "La justa medida y la mezcla serena de los opuestos. Ve despacio y todo encajará.",
+      "reversed": "Demasiado de una sola cosa. Descubre qué falta y añádelo gota a gota."
+    },
+    "devil": {
+      "name": "El Diablo",
+      "upright": "Una atadura que está en tu mano aflojar: un hábito, un ansia, una dependencia. Mira la cadena como lo que es.",
+      "reversed": "La cadena se está soltando. Ves lo que te retenía y recuperas tu libertad."
+    },
+    "tower": {
+      "name": "La Torre",
+      "upright": "Una sacudida repentina a algo que se alzaba sobre terreno débil. Lo verdadero sigue en pie.",
+      "reversed": "Notas las grietas y aplazas la reparación. Un cambio elegido es más suave que uno que te cae encima."
+    },
+    "star": {
+      "name": "La Estrella",
+      "upright": "Esperanza y sanación tras un tiempo difícil. Muéstrate tal como eres y lo bueno te encontrará.",
+      "reversed": "Tu confianza es tenue, aunque la estrella sigue brillando. Haz una cosa pequeña que te siente bien."
+    },
+    "moon": {
+      "name": "La Luna",
+      "upright": "Sueños, estados de ánimo y cosas vistas a medias. No todo es lo que parece, así que espera a la luz del día.",
+      "reversed": "La confusión se aclara. Un miedo resulta ser más pequeño que su sombra."
+    },
+    "sun": {
+      "name": "El Sol",
+      "upright": "Alegría, claridad y calor. Las cosas son tan buenas como parecen, así que compártelas.",
+      "reversed": "La alegría está ahí, pero detrás de una nube. No le pidas demasiado al día y se despejará."
+    },
+    "judgement": {
+      "name": "El Juicio",
+      "upright": "Una llamada que no puedes pasar por alto. Mira atrás con honestidad, perdona y levántate hacia algo nuevo.",
+      "reversed": "Te juzgas con demasiada dureza, o no oyes la llamada. Pon punto final y sigue adelante."
+    },
+    "world": {
+      "name": "El Mundo",
+      "upright": "Un círculo se cierra bien. Has llegado, así que celébralo antes del próximo viaje.",
+      "reversed": "Casi está, pero falta una pieza. Complétala y el camino quedará libre."
+    }
+  }
+}

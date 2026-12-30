@@ -15,20 +15,23 @@ import {
 } from "@/shared/api/server";
 import { MODELS, TARGETS } from "@/shared/api/types";
 import { noDrawOn, noForecastFor, notYetForecast, type Calendar } from "./absence";
-import { DRAWN_GAMES, explainGame, playGame, type Outlook } from "./games";
+import { DRAWN_GAMES, explainGame, playGame, type DrawnGame, type Outlook } from "./games";
+import { howToReadCards, howToReadStick } from "./how-to-read";
+import { chooseWording, FORTUNE_LANGUAGES, languageAmong } from "./language";
 import { RULES } from "./rules";
+import { drawStick } from "./siam-si";
+import { readTarot } from "./tarot";
 
 const day = z.iso.date().describe("The day of a draw as YYYY-MM-DD");
-const language = z
-  .enum(routing.locales)
-  .default(routing.defaultLocale)
-  .describe("Language of the texts: English or Thai");
+const language = languageAmong(routing.locales);
+const fortuneLanguage = languageAmong(FORTUNE_LANGUAGES);
 const annotations = { readOnlyHint: true, idempotentHint: true, openWorldHint: false };
 
-/** The rules travel with every answer, because an assistant may quote it without its context. */
-const answer = (data: Record<string, unknown>) => ({
-  content: [{ type: "text" as const, text: JSON.stringify({ notice: RULES, ...data }) }],
+const reply = (data: Record<string, unknown>) => ({
+  content: [{ type: "text" as const, text: JSON.stringify(data) }],
 });
+/** The rules travel with every answer, because an assistant may quote it without its context. */
+const answer = (data: Record<string, unknown>) => reply({ notice: RULES, ...data });
 const mistake = (text: string) => ({
   content: [{ type: "text" as const, text }],
   isError: true,
@@ -44,13 +47,20 @@ async function getOutlook(): Promise<Outlook | null> {
   const number = picks.consensus?.first?.[0];
   return number ? { draw, number } : null;
 }
+/** Dice have nothing to read. */
+const HOW_TO_READ: Partial<Record<DrawnGame, (language: string) => string[]>> = {
+  tarot: howToReadCards,
+  siam_si: howToReadStick,
+};
 const NO_OUTLOOK = "The forecast for the next draw is not ready yet. Try again later.";
 
 /** Public data and games for AI assistants. Every tool only reads, and none asks about the visitor. */
 export function createAssistantServer(): McpServer {
   const server = new McpServer(
     { name: "lottery2day", title: "Lottery2Day", version: "1.0.0" },
-    { instructions: RULES.join(" ") },
+    {
+      instructions: `read_tarot and draw_siam_si are entertainment of their own and have nothing to do with the lottery. For all other tools: ${RULES.join(" ")}`,
+    },
   );
 
   server.registerTool(
@@ -130,19 +140,49 @@ export function createAssistantServer(): McpServer {
   );
 
   server.registerTool(
+    "read_tarot",
+    {
+      title: "Tarot reading",
+      description:
+        "A tarot reading for its own sake, without a lottery number. Lays three cards at random for the past, the present and the future, upright or reversed, and returns what each means together with how to read the three as one story. Entertainment of its own, not connected with the lottery tools. Set language to the one the person speaks. Each call is a new reading, and nothing is kept. If the person has a question, keep it in the conversation. This tool does not need it.",
+      inputSchema: z.object({ language: fortuneLanguage }),
+      annotations: { ...annotations, idempotentHint: false },
+    },
+    async ({ language }) => reply(await readTarot(language, chance)),
+  );
+
+  server.registerTool(
+    "draw_siam_si",
+    {
+      title: "Siam Si fortune stick",
+      description:
+        "A Siam Si fortune for its own sake, without a lottery number. Lets one of the 28 sticks fall from the temple cup, as in many Thai temples, and returns its omen and its fortune together with how to read it. Entertainment of its own, not connected with the lottery tools. Set language to the one the person speaks. Each call is a new stick, and nothing is kept. If the person has a question, keep it in the conversation. This tool does not need it.",
+      inputSchema: z.object({ language: fortuneLanguage }),
+      annotations: { ...annotations, idempotentHint: false },
+    },
+    async ({ language }) => reply(await drawStick(language, chance)),
+  );
+
+  server.registerTool(
     "play_game",
     {
-      title: "Play a game of chance",
+      title: "Play for a lottery number",
       description:
-        "Draws at random and returns a six-digit number, where each part of it comes from and what it means. tarot: three cards for past, present and future with their meanings. siam_si: one of 28 fortune sticks from the temple cup with its fortune. dice: twelve dice. Each call is a new draw, and nothing is kept. For the dream, birthday and lucky number games use get_game_rules.",
+        "For a playful lottery number: draws at random and returns a six-digit number, where each part of it comes from and what it means. tarot: three cards for past, present and future with their meanings. siam_si: one of 28 fortune sticks from the temple cup with its fortune. dice: twelve dice. If the person wants a tarot reading or a fortune and no number, use read_tarot or draw_siam_si instead. Set language to the one the person speaks. Each call is a new draw, and nothing is kept. For the dream, birthday and lucky number games use get_game_rules.",
       inputSchema: z.object({ game: z.enum(DRAWN_GAMES), language }),
       annotations: { ...annotations, idempotentHint: false },
     },
     async ({ game, language }) => {
       const outlook = await getOutlook();
-      return outlook
-        ? answer(await playGame(game, language, outlook, chance))
-        : mistake(NO_OUTLOOK);
+      if (!outlook) return mistake(NO_OUTLOOK);
+      const { locale, name, translate } = chooseWording(language, routing.locales);
+      const played = await playGame(game, locale, outlook, chance);
+      const how_to_read = HOW_TO_READ[game]?.(name);
+      return answer({
+        ...(how_to_read && { how_to_read }),
+        ...(translate && { translate }),
+        ...played,
+      });
     },
   );
 
@@ -151,13 +191,16 @@ export function createAssistantServer(): McpServer {
     {
       title: "Rules of a game",
       description:
-        "How one of the six games makes its number, with the tables it needs, such as the dream book with the digits of every dream or the planets of the weekdays, and a worked example. For dream, birthday and lucky_number work the number out yourself from this. There is no tool that takes what the person dreamed or when they were born.",
+        "How one of the six games makes its number, with the tables it needs, such as the dream book with the digits of every dream or the planets of the weekdays, and a worked example. Set language to the one the person speaks. For dream, birthday and lucky_number work the number out yourself from this. There is no tool that takes what the person dreamed or when they were born.",
       inputSchema: z.object({ game: z.enum(ORACLES), language }),
       annotations,
     },
     async ({ game, language }) => {
       const outlook = await getOutlook();
-      return outlook ? answer(await explainGame(game, language, outlook)) : mistake(NO_OUTLOOK);
+      if (!outlook) return mistake(NO_OUTLOOK);
+      const { locale, translate } = chooseWording(language, routing.locales);
+      const rules = await explainGame(game, locale, outlook);
+      return answer({ ...(translate && { translate }), ...rules });
     },
   );
 

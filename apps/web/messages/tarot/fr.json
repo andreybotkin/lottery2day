@@ -1,0 +1,119 @@
+{
+  "spread": {
+    "0": "Passé",
+    "1": "Présent",
+    "2": "Avenir"
+  },
+  "cards": {
+    "fool": {
+      "name": "Le Mat",
+      "upright": "Un nouveau départ et le courage de commencer sans connaître la fin. Voyagez léger et faites confiance à votre curiosité.",
+      "reversed": "Un saut sans regarder, ou une peur qui vous retient au bord. Vérifiez le sol, puis faites un pas."
+    },
+    "magician": {
+      "name": "Le Magicien",
+      "upright": "Vous avez les outils et la volonté. Ce que vous nommez clairement, vous pouvez le réaliser.",
+      "reversed": "Un talent qui dort, ou des mots qui promettent trop. Regardez bien ce qui se trouve vraiment sur la table."
+    },
+    "high_priestess": {
+      "name": "La Papesse",
+      "upright": "Quelque chose est su, mais pas encore dit. Écoutez la voix discrète, car la réponse vient de l’intérieur.",
+      "reversed": "Vous parlez plus fort que votre intuition, ou un secret sépare des proches. Faites silence et écoutez-la."
+    },
+    "empress": {
+      "name": "L’Impératrice",
+      "upright": "Chaleur, croissance et abondance. Ce dont vous prenez soin s’épanouit, que ce soit des proches, un foyer ou une idée.",
+      "reversed": "Vous donnez à tout le monde sauf à vous-même, ou vous serrez trop fort. Prenez aussi soin de vous."
+    },
+    "emperor": {
+      "name": "L’Empereur",
+      "upright": "De l’ordre, une protection et une parole claire. Fixez vous-même les règles et tenez-vous-y.",
+      "reversed": "Un contrôle devenu rigide, ou une absence totale de cadre. Restez ferme sur le fond et doux dans le ton."
+    },
+    "hierophant": {
+      "name": "Le Hiérophante",
+      "upright": "Une tradition, un maître, une croyance partagée. La voie éprouvée vous aide maintenant.",
+      "reversed": "Une règle qui ne vous convient plus. Vous pouvez demander pourquoi et trouver votre propre voie."
+    },
+    "lovers": {
+      "name": "Les Amoureux",
+      "upright": "Un lien, et un choix fait de tout cœur. Ne dites oui qu’à ce que vous voulez vraiment.",
+      "reversed": "Deux êtres qui tirent dans des directions différentes, ou un choix remis à plus tard. Parlez de ce qui compte pour chacun."
+    },
+    "chariot": {
+      "name": "Le Chariot",
+      "upright": "La volonté et le cap vous font avancer. Tenez les deux rênes, et les forces contraires tireront pour vous.",
+      "reversed": "Vous poussez fort et tournez en rond. Arrêtez-vous, choisissez un seul but et recommencez."
+    },
+    "strength": {
+      "name": "La Force",
+      "upright": "Un courage tout en douceur. Vous gagnez par la patience et la bonté, non par la contrainte.",
+      "reversed": "Vous doutez de vous, ou la colère vous mène. Montrez-vous la même douceur qu’à un ami."
+    },
+    "hermit": {
+      "name": "L’Ermite",
+      "upright": "Un temps de solitude qui apporte la lumière. Prenez du recul, et vous verrez mieux le chemin.",
+      "reversed": "Un retrait qui a trop duré. Quelqu’un aimerait marcher avec vous. Laissez-le venir."
+    },
+    "wheel_of_fortune": {
+      "name": "La Roue de Fortune",
+      "upright": "Un tournant que vous n’avez pas dirigé. Suivez le mouvement, car ce qui est en bas remonte.",
+      "reversed": "Le même schéma revient encore. Voyez la part que vous y prenez, et la roue pourra tourner autrement."
+    },
+    "justice": {
+      "name": "La Justice",
+      "upright": "La cause et l’effet, et une décision équitable. Soyez honnête, d’abord avec vous-même.",
+      "reversed": "Quelque chose est en déséquilibre, ou le reproche vise la mauvaise cible. Regardez les faits encore une fois."
+    },
+    "hanged_man": {
+      "name": "Le Pendu",
+      "upright": "Une pause qui change le regard. Laissez la hâte de côté, et l’affaire prend un autre aspect.",
+      "reversed": "Vous attendez là où plus rien ne viendra, ou vous renoncez à trop de choses. Il est temps de bouger."
+    },
+    "death": {
+      "name": "La Mort",
+      "upright": "Une fin qui fait de la place. Il ne s’agit pas de mourir, mais d’un changement sans retour.",
+      "reversed": "Vous vous accrochez à ce qui est déjà fini. Lâcher prise fait moins mal que s’accrocher."
+    },
+    "temperance": {
+      "name": "La Tempérance",
+      "upright": "La juste mesure et le mélange paisible des contraires. Allez doucement, et tout s’accordera.",
+      "reversed": "Trop d’une seule chose. Trouvez ce qui manque et ajoutez-le goutte à goutte."
+    },
+    "devil": {
+      "name": "Le Diable",
+      "upright": "Une attache que vous pourriez desserrer vous-même : une habitude, une envie, une dépendance. Voyez la chaîne telle qu’elle est.",
+      "reversed": "La chaîne se détache. Vous voyez ce qui vous retenait, et vous reprenez votre liberté."
+    },
+    "tower": {
+      "name": "La Tour",
+      "upright": "Un choc soudain pour une chose bâtie sur un sol fragile. Ce qui est vrai reste debout.",
+      "reversed": "Vous sentez les fissures et remettez la réparation à plus tard. Un changement choisi est plus doux qu’un changement subi."
+    },
+    "star": {
+      "name": "L’Étoile",
+      "upright": "L’espoir et la guérison après une période difficile. Montrez-vous sans masque, et de bonnes choses viendront à vous.",
+      "reversed": "Votre confiance a pâli, mais l’étoile brille encore. Faites une petite chose qui vous fait du bien."
+    },
+    "moon": {
+      "name": "La Lune",
+      "upright": "Des rêves, des humeurs et des choses à demi entrevues. Tout n’est pas ce qu’il paraît, alors attendez le jour.",
+      "reversed": "La confusion se dissipe. Une peur se révèle plus petite que son ombre."
+    },
+    "sun": {
+      "name": "Le Soleil",
+      "upright": "Joie, clarté et chaleur. Les choses vont aussi bien que vous le sentez, alors partagez-les.",
+      "reversed": "La joie est là, mais derrière un nuage. N’en demandez pas trop à la journée, et elle s’éclaircira."
+    },
+    "judgement": {
+      "name": "Le Jugement",
+      "upright": "Un appel que vous ne pouvez manquer. Regardez en arrière avec honnêteté, pardonnez et levez-vous vers du nouveau.",
+      "reversed": "Vous vous jugez trop durement, ou vous n’entendez pas l’appel. Tirez un trait et continuez."
+    },
+    "world": {
+      "name": "Le Monde",
+      "upright": "Un cercle se referme bien. Vous touchez au but, alors fêtez-le avant le prochain voyage.",
+      "reversed": "C’est presque fini, mais il manque une pièce. Ajoutez-la, et la voie est libre."
+    }
+  }
+}
