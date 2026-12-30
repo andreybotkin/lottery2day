@@ -1,0 +1,69 @@
+slug = "quantum-walk"
+published_on = 2026-12-30
+finding = "no_difference"
+
+[en]
+title = "We asked quantum mechanics for lottery numbers"
+summary = "A quantum walk looked like a success, until we gave it a classical twin."
+body = '''
+Quantum computers are often described as machines that try everything at once. Could one see a pattern in the draws that ordinary models miss?
+
+## What we tried
+
+Imagine a walker on a ring of ten digits. A coin decides which way to go. If the coin is quantum, the walker takes both ways at once, and the paths strengthen or cancel each other. We started the walker on the digits of the latest draws, let it take up to three steps and looked where it was likely to be.
+
+The whole quantum state has only twenty numbers, so a laptop computes it exactly. A real quantum computer would give the same answer, only with more noise.
+
+## How we tested it
+
+We hid patterns in invented draw histories and measured how much the model learned about the next draw. The unit is a thousandth of a bit per digit, and 0 is blind luck. Then we built a twin: the same walk with an ordinary coin, without any quantum effects.
+
+| Hidden pattern | Quantum walk | Classical twin |
+|---|---:|---:|
+| None, a fair lottery | −0.6 | −0.6 |
+| Digits repeat | 24.5 | 24.5 |
+| Digits move up by one | 11.4 | 11.4 |
+| Digits repeat and a machine is worn | 26.9 | 26.9 |
+| The real draws since 1996 | −0.39 | −0.26 |
+
+## What came of it
+
+At first the walk looked like a discovery. With repeating digits it did better than most of our models. But its twin did exactly as well. The credit belongs to a simple idea, "the last digit may come again", and not to quantum mechanics.
+
+On real draws both were slightly worse than luck, so neither joined the main forecast.
+
+A quantum computer can speed up some calculations. It cannot find information that past draws do not contain. If somebody shows you a quantum lottery forecast, ask how its classical twin did.
+'''
+
+[th]
+title = "เราลองถามเลขหวยจากกลศาสตร์ควอนตัม"
+summary = "ควอนตัมวอล์กดูเหมือนจะสำเร็จ จนเราสร้างฝาแฝดแบบธรรมดามาเทียบ"
+body = '''
+หลายคนอธิบายว่าคอมพิวเตอร์ควอนตัมลองทุกทางได้พร้อมกัน แล้วมันจะเห็นรูปแบบในผลสลากที่แบบจำลองทั่วไปมองไม่เห็นหรือไม่
+
+## เราลองอะไร
+
+ลองนึกถึงคนเดินบนวงกลมที่มีเลขสิบตัว โดยใช้เหรียญเลือกว่าจะไปทางไหน ถ้าเป็นเหรียญควอนตัม คนเดินจะไปทั้งสองทางพร้อมกัน และเส้นทางเหล่านั้นจะเสริมหรือหักล้างกัน เราให้เริ่มเดินจากเลขของงวดล่าสุด เดินไม่เกินสามก้าว แล้วดูว่าน่าจะอยู่ที่เลขใด
+
+สถานะควอนตัมทั้งหมดมีตัวเลขเพียงยี่สิบตัว คอมพิวเตอร์ธรรมดาจึงคำนวณได้ตรงเป๊ะ คอมพิวเตอร์ควอนตัมจริงก็จะให้คำตอบเดียวกัน เพียงแต่มีสัญญาณรบกวนมากกว่า
+
+## เราทดสอบอย่างไร
+
+เราซ่อนรูปแบบไว้ในประวัติผลสลากที่แต่งขึ้น แล้ววัดว่าแบบจำลองรู้เรื่องงวดถัดไปมากแค่ไหน หน่วยคือหนึ่งในพันบิตต่อหลัก และ 0 คือดวงล้วน ๆ จากนั้นเราสร้างฝาแฝด คือการเดินแบบเดียวกันแต่ใช้เหรียญธรรมดา ไม่มีผลทางควอนตัมเลย
+
+| รูปแบบที่ซ่อนไว้ | ควอนตัมวอล์ก | ฝาแฝดแบบธรรมดา |
+|---|---:|---:|
+| ไม่มี สลากยุติธรรม | −0.6 | −0.6 |
+| เลขออกซ้ำ | 24.5 | 24.5 |
+| เลขขยับขึ้นทีละหนึ่ง | 11.4 | 11.4 |
+| เลขออกซ้ำและเครื่องสึก | 26.9 | 26.9 |
+| ผลจริงตั้งแต่ปี 2539 | −0.39 | −0.26 |
+
+## ได้ผลอย่างไร
+
+ตอนแรกดูเหมือนเป็นการค้นพบ เพราะเมื่อเลขออกซ้ำ มันทำได้ดีกว่าแบบจำลองส่วนใหญ่ของเรา แต่ฝาแฝดก็ทำได้ดีเท่ากันทุกอย่าง ความดีความชอบจึงเป็นของความคิดง่าย ๆ ว่า "เลขล่าสุดอาจออกอีก" ไม่ใช่ของกลศาสตร์ควอนตัม
+
+กับผลจริง ทั้งคู่แย่กว่าดวงเล็กน้อย เราจึงไม่ได้นำแบบใดเข้าพยากรณ์หลัก
+
+คอมพิวเตอร์ควอนตัมช่วยให้การคำนวณบางอย่างเร็วขึ้นได้ แต่หาข้อมูลที่ไม่มีอยู่ในผลที่ผ่านมาไม่ได้ ถ้ามีใครเสนอพยากรณ์หวยด้วยควอนตัม ลองถามว่าฝาแฝดแบบธรรมดาทำได้เท่าไร
+'''

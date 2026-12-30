@@ -1,8 +1,12 @@
 import "server-only";
 import { cache } from "react";
+import type { Locale } from "@/shared/i18n/routing";
 import type {
+  Article,
+  ArticleSummary,
   Draw,
   DrawPage,
+  Edge,
   Forecast,
   Model,
   ModelBoard,
@@ -40,5 +44,11 @@ export const findSealedForecast = (draw: string) => find<Forecast>(`/forecasts/$
 export const getHistory = (model: Model, target: Target) =>
   get<ModelHistory>(`/models/${model}/history/${target}`);
 export const getBoard = (target: Target) => get<ModelBoard>(`/models/${target}`);
+export const getEdge = () => get<Edge>("/edge");
+/** Newest first. */
+export const getArticles = (locale: Locale) => get<ArticleSummary[]>(`/articles?locale=${locale}`);
+export const findArticle = cache((slug: string, locale: Locale) =>
+  find<Article>(`/articles/${encodeURIComponent(slug)}?locale=${locale}`),
+);
 export const getStatistics = () => get<Statistics>("/statistics");
 export const getTraining = () => get<TrainingLog>("/training");

@@ -20,9 +20,10 @@ worker, so a busy site cannot delay a forecast and training cannot slow down a p
 | Context | Responsibility | Key concepts |
 |---|---|---|
 | `draws` | What was drawn, and how sure we are | `Draw`, `PrizeSheet`, `Claim`, `reconcile` |
-| `forecasting` | What comes next, and how good we are at it | `Expert`, `HedgePool`, `Ensemble`, `Forecast` |
+| `forecasting` | What comes next, and how good we are at it | `Expert`, `TrustPool`, `Ensemble`, `Forecast`, `EdgePoint` |
+| `journal` | What we tried and what came of it | `Article`, `Finding` |
 
-Dependencies point one way: `forecasting → draws`. Inside a context,
+Dependencies point one way: `forecasting → draws`. The `journal` stands alone. Inside a context,
 `domain` holds the rules and knows no framework, `application` holds the use cases and knows only
 ports, and `infrastructure` holds the adapters. `entrypoints/container.py` is the only place that
 connects them. Import Linter checks all of this on every change.
@@ -58,20 +59,23 @@ sequenceDiagram
 
 ## How the consensus works
 
-Every model gives a probability to each digit at each position. The main forecast is their weighted
-average. After each draw a model's weight is multiplied by `exp(-loss)`, where the loss is the
-surprise (negative log-likelihood) at the real result. One percent of the weight is then shared out
-evenly, so no model is written off forever. See [ADR 0003](adr/0003-hedge-consensus.md).
+Every model states log-odds for each digit at each position. The main forecast adds them up, each
+multiplied by the trust in that model. Trust starts at zero and is learned after each draw by Bayesian
+logistic regression, so a model has to show that it knows something before it is heard. Two models that
+know different things strengthen each other. See [ADR 0017](adr/0017-add-up-what-experts-know.md).
 
-Inside every expert the same rule mixes [bold and cautious versions](adr/0011-experts-tune-themselves.md)
-of its idea, so a worthless idea fades into chance.
+Inside every expert, [bold and cautious versions](adr/0011-experts-tune-themselves.md) of its idea
+compete for weight (Hedge), so a worthless idea fades into chance.
 
-The uniform model, which knows nothing, is a full member of the pool. When it holds most of the
-weight, the consensus is telling us that history does not help.
+The published weights are shares of the trust. What no model has earned belongs to the uniform model,
+which knows nothing. When it holds most of the weight, the main forecast is telling us that history
+does not help.
 
 ## Honest measurement
 
 - The neural network never trains on real draws, and no model is chosen by its score on them.
 - Every score is *prequential*: forecast first, look at the result, then learn.
 - Past forecasts come from a [blind simulation](adr/0005-blind-simulation.md) and are labelled so.
+- Success has [one measure](adr/0019-evidence-that-may-be-read-any-time.md), which stays valid however
+  often we look at it.
 - Hits are always shown next to the hits that blind guessing would be expected to make.

@@ -9,6 +9,7 @@ from pathlib import Path
 from lottery2day.draws.domain.schedule import is_result_window
 from lottery2day.draws.infrastructure import dataset
 from lottery2day.entrypoints.container import Container
+from lottery2day.journal.infrastructure import files
 
 logger = logging.getLogger(__name__)
 
@@ -49,13 +50,14 @@ class Worker:
             self._container.train_challenger.execute()
 
     def _prepare(self) -> None:
-        """Fill an empty database with the dataset and the blind simulation."""
+        """Fill an empty database with history and simulation, and add the articles of a release."""
         container = self._container
         if container.draws.latest() is None:
             history = dataset.read(container.settings.dataset_path)
             container.draws.save(history)
             logger.info("Loaded %d historical draws", len(history))
         container.simulate_blindly.execute()
+        container.publish_articles.add_missing(files.read_all(container.settings.articles_path))
 
     def _sync_is_due(self, now: datetime) -> bool:
         pause = _SYNC_ON_DRAW_AFTERNOON if is_result_window(now) else _SYNC_OTHERWISE

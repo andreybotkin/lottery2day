@@ -172,6 +172,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/edge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Edge
+     * @description The measure of success: how much better than chance the main forecast has been so far.
+     */
+    get: operations["get_edge_api_v1_edge_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/training": {
     parameters: {
       query?: never;
@@ -189,10 +209,79 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/articles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Articles
+     * @description All articles without their bodies, newest first.
+     */
+    get: operations["list_articles_api_v1_articles_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/articles/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Article */
+    get: operations["get_article_api_v1_articles__slug__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** ArticleOut */
+    ArticleOut: {
+      /** Slug */
+      slug: string;
+      /**
+       * Published On
+       * Format: date
+       */
+      published_on: string;
+      finding: components["schemas"]["Finding"];
+      /** Title */
+      title: string;
+      /** Summary */
+      summary: string;
+      /** Body */
+      body: string;
+    };
+    /** ArticleSummary */
+    ArticleSummary: {
+      /** Slug */
+      slug: string;
+      /**
+       * Published On
+       * Format: date
+       */
+      published_on: string;
+      finding: components["schemas"]["Finding"];
+      /** Title */
+      title: string;
+      /** Summary */
+      summary: string;
+    };
     /**
      * Check
      * @enum {string}
@@ -234,10 +323,38 @@ export interface components {
       items: components["schemas"]["DrawOut"][];
     };
     /**
+     * Edge
+     * @description Evidence that the main forecast knows more than chance, in bits. Zero is blind luck.
+     */
+    Edge: {
+      /** Proof Bits */
+      proof_bits: number;
+      /** Simulated */
+      simulated: components["schemas"]["EdgePointOut"][];
+      /** Live */
+      live: components["schemas"]["EdgePointOut"][];
+    };
+    /** EdgePointOut */
+    EdgePointOut: {
+      /**
+       * Held On
+       * Format: date
+       */
+      held_on: string;
+      /** Bits */
+      bits: number;
+    };
+    /**
      * ExpertName
      * @enum {string}
      */
     ExpertName: "uniform" | "frequency" | "hot" | "overdue" | "markov" | "calendar" | "neural";
+    /**
+     * Finding
+     * @description How an experiment ended. Failures are worth telling too.
+     * @enum {string}
+     */
+    Finding: "better" | "no_difference" | "worse" | "open";
     /** ForecastOut */
     ForecastOut: {
       /**
@@ -296,6 +413,11 @@ export interface components {
       /** Chance */
       chance: number;
     };
+    /**
+     * Locale
+     * @enum {string}
+     */
+    Locale: "en" | "th";
     /** ModelBoard */
     ModelBoard: {
       prize: components["schemas"]["Prize"];
@@ -701,6 +823,26 @@ export interface operations {
       };
     };
   };
+  get_edge_api_v1_edge_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Edge"];
+        };
+      };
+    };
+  };
   get_training_log_api_v1_training_get: {
     parameters: {
       query?: {
@@ -719,6 +861,70 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TrainingLog"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_articles_api_v1_articles_get: {
+    parameters: {
+      query?: {
+        locale?: components["schemas"]["Locale"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ArticleSummary"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_article_api_v1_articles__slug__get: {
+    parameters: {
+      query?: {
+        locale?: components["schemas"]["Locale"];
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ArticleOut"];
         };
       };
       /** @description Validation Error */

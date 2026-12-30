@@ -19,8 +19,8 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
 
 ## What it does
 
-- **Forecasts.** Seven models, one of them a neural network written from scratch, vote on every
-  digit. Their weights change after each draw. The result is published once, sealed with SHA-256 and
+- **Forecasts.** Seven models, one of them a neural network written from scratch, judge every
+  digit. The main forecast adds up what they know and trusts those that proved useful. The result is published once, sealed with SHA-256 and
   protected from changes by the database.
 - **Shows hits and misses.** Every draw since 1996 is a mark on a ring. Switch between the main
   forecast and the models behind it, or replay thirty years in fourteen seconds.
@@ -28,9 +28,13 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
 - **Learns in the background.** Every few hours a copy of the network takes a lesson in artificial
   lotteries whose true odds are known. It replaces the champion only if it does clearly better in a
   new exam. Real draws are never used for training.
+- **Keeps score in public.** One measure says how much better than chance the live forecasts are, and
+  where proof would begin. It stays valid however often you look.
+- **Tells what failed.** A blog about every method we tried, from neural networks to quantum walks.
 - **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number.
 - **Talks to AI assistants.** Add `https://lottery2day.com/mcp` as a connector and ask about results,
-  forecasts and statistics, or have it draw tarot cards, a Siam Si stick or dice. It needs no key.
+  forecasts and statistics, or have it draw tarot cards, a Siam Si stick or dice for a number. It
+  also reads cards and sticks just for the fun of it, in nine languages. It needs no key.
 - **Keeps nothing about visitors.** No accounts, no points, and nothing about you in the database.
 - **Speaks** English and Thai, and is designed for a phone first.
 
@@ -50,19 +54,29 @@ chance.
 What can be improved is how rarely a model is fooled by a fair lottery and how quickly it would
 notice an unfair one. We test that by hiding known patterns in invented histories:
 
-| Advantage of the main forecast over chance, in thousandths of a bit per digit | First version | Now |
-|---|---:|---:|
-| Fair lottery (0 is right) | −0.7 | 0.1 |
-| The last ten years of real draws | −1.2 | 0.0 |
-| Digits tend to repeat | 3.9 | 19.9 |
-| Digits tend to move up by one | 1.9 | 13.4 |
-| Absent digits tend to return | 6.2 | 16.0 |
-| Every machine is slightly worn | 1.7 | 4.0 |
-| One heavy ball per position | 21.9 | 21.7 |
+| Advantage over chance, in thousandths of a bit per digit | Main forecast: before | now | Neural network: before | now |
+|---|---:|---:|---:|---:|
+| Fair lottery (0 is right) | 0.0 | 0.0 | 0.0 | 0.0 |
+| Every machine is slightly worn | 5.9 | 6.6 | 5.6 | 6.3 |
+| The machine of the first prize is worn | 9.9 | 10.4 | 9.5 | 10.3 |
+| One heavy ball per position | 21.0 | 21.8 | 19.4 | 22.0 |
+| Digits have streaks | 19.1 | 20.9 | 18.1 | 21.3 |
+| Digits tend to repeat | 19.2 | 24.4 | 20.1 | 22.2 |
+| Digits tend to move up by one | 17.1 | 24.6 | 0.1 | 22.0 |
+| Absent digits tend to return | 17.9 | 19.3 | 17.1 | 18.7 |
+| Months have favourite digits | 42.6 | 46.1 | 35.1 | 43.4 |
+| Two flaws at once | 28.3 | 37.0 | 13.3 | 30.7 |
+| A machine is replaced | 15.0 | 15.2 | 9.9 | 13.9 |
 
-Each pattern was hidden in four invented histories, the same ones for both versions.
-`apps/engine/benchmarks/planted_patterns.py` repeats this with other histories, so its numbers differ
-a little.
+"Before" is the version that made the blind simulation and the first live forecast: a weighted average
+of the experts and a network with a shorter course. Each pattern was hidden in four invented
+histories, the same ones for both versions. `apps/engine/benchmarks/planted_patterns.py` repeats the
+test. On real draws both versions are level with chance.
+
+What we tried, failures included, is told in the [blog](https://lottery2day.com/en/blog) and decided in
+the [ADRs](docs/adr/README.md). The latest failure: a
+[quantum walk](docs/adr/0021-quantum-models-need-a-classical-twin.md) that did no better than its
+classical twin.
 
 ## How it is built
 
@@ -75,8 +89,8 @@ flowchart LR
   sources([Three result sources]) --> worker
 ```
 
-The engine is a modular monolith in Python 3.14 with two bounded contexts: `draws` and
-`forecasting`. Import Linter keeps the domain free of frameworks and the dependencies pointing one
+The engine is a modular monolith in Python 3.14 with three bounded contexts: `draws`,
+`forecasting` and `journal`. Import Linter keeps the domain free of frameworks and the dependencies pointing one
 way. The TypeScript types of the web application are generated from the API schema. The oracles run
 in the browser, so birthdays, dreams and lucky numbers never reach a server.
 

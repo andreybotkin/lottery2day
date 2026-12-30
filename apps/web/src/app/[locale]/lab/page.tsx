@@ -2,15 +2,16 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Audit } from "@/features/lab/Audit";
 import { BoardTable } from "@/features/lab/BoardTable";
+import { EdgeChart } from "@/features/lab/EdgeChart";
 import { FrequencyMap } from "@/features/lab/FrequencyMap";
 import { Training } from "@/features/lab/Training";
 import { WeightCharts } from "@/features/lab/WeightCharts";
-import { getBoard, getStatistics, getTraining } from "@/shared/api/server";
+import { getBoard, getEdge, getStatistics, getTraining } from "@/shared/api/server";
 import { isTarget, TARGETS_BY_CHANCE } from "@/shared/api/types";
 import { Link } from "@/shared/i18n/navigation";
 import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
-import { formatDay } from "@/shared/lib/dates";
+import { formatDay, formatNumber } from "@/shared/lib/dates";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
 interface Props {
@@ -24,10 +25,11 @@ export const generateMetadata = async ({ params }: Props) =>
 export default async function LabPage({ searchParams }: Props) {
   const { prize } = await searchParams;
   const target = isTarget(prize) ? prize : "last2";
-  const [t, locale, board, statistics, training] = await Promise.all([
+  const [t, locale, board, edge, statistics, training] = await Promise.all([
     getTranslations(),
     getLocale(),
     getBoard(target),
+    getEdge(),
     getStatistics(),
     getTraining(),
   ]);
@@ -50,6 +52,17 @@ export default async function LabPage({ searchParams }: Props) {
       <div className="space-y-12 lg:space-y-16">
         <Section title={t("lab.board")} help={t("lab.boardHelp")}>
           <BoardTable board={board} />
+        </Section>
+        <Section
+          title={t("lab.edge")}
+          help={t("lab.edgeHelp", {
+            proof: formatNumber(edge.proof_bits, locale, { maximumFractionDigits: 1 }),
+          })}
+        >
+          <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+            <EdgeChart kind="live" points={edge.live} proof={edge.proof_bits} />
+            <EdgeChart kind="simulated" points={edge.simulated} proof={edge.proof_bits} />
+          </div>
         </Section>
         <Section title={t("lab.weights")} help={t("lab.weightsHelp")}>
           <WeightCharts weights={board.weights} />

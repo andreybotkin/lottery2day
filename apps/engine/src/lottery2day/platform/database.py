@@ -59,6 +59,22 @@ training_runs = Table(
     Column("network", LargeBinary),
 )
 
+articles = Table(
+    "articles",
+    metadata,
+    Column("slug", String(80), primary_key=True),
+    Column("published_on", Date, nullable=False),
+    Column("finding", String(16), nullable=False),
+    # One entry per language: title, summary and a body in Markdown.
+    Column("texts", JSONB, nullable=False),
+    Column(
+        "updated_at",
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    ),
+)
+
 
 def build_engine(url: str) -> Engine:
     return create_engine(url, pool_size=5, max_overflow=5, pool_pre_ping=True, pool_recycle=1800)

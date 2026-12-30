@@ -13,6 +13,7 @@ from lottery2day.forecasting.domain.forecast import Forecast, HistoryEntry, Orig
 from lottery2day.forecasting.domain.neural.school import Verdict
 from lottery2day.forecasting.domain.ports import TrainingRun
 from lottery2day.forecasting.domain.randomness import Check, CheckResult
+from lottery2day.journal.domain.model import Article, Finding, Locale
 
 type ModelName = Literal["consensus"] | ExpertName
 type Target = Literal[Prize.FIRST, Prize.FRONT3, Prize.LAST3, Prize.LAST2]
@@ -171,6 +172,49 @@ class ModelBoard(Schema):
     prize: Prize
     models: list[ModelStanding]
     weights: list[WeightPoint]
+
+
+class EdgePointOut(Schema):
+    held_on: date
+    bits: float
+
+
+class Edge(Schema):
+    """Evidence that the main forecast knows more than chance, in bits. Zero is blind luck."""
+
+    proof_bits: float
+    """Where evidence becomes proof. A fair lottery ever gets there at most once in twenty tries."""
+    simulated: list[EdgePointOut]
+    live: list[EdgePointOut]
+
+
+class ArticleSummary(Schema):
+    slug: str
+    published_on: date
+    finding: Finding
+    title: str
+    summary: str
+
+    @classmethod
+    def of(cls, article: Article, locale: Locale) -> Self:
+        text = article.texts[locale]
+        return cls(
+            slug=article.slug,
+            published_on=article.published_on,
+            finding=article.finding,
+            title=text.title,
+            summary=text.summary,
+        )
+
+
+class ArticleOut(ArticleSummary):
+    body: str
+    """Markdown."""
+
+    @classmethod
+    def of(cls, article: Article, locale: Locale) -> Self:
+        summary = ArticleSummary.of(article, locale)
+        return cls(**summary.model_dump(), body=article.texts[locale].body)
 
 
 class SkillOut(Schema):

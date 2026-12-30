@@ -1,18 +1,27 @@
 import type { MetadataRoute } from "next";
 import { ORACLES } from "@/features/oracles/domain/reading";
 import { slugOf } from "@/features/oracles/kinds";
-import { getDrawDates, getForecast } from "@/shared/api/server";
+import { getArticles, getDrawDates, getForecast } from "@/shared/api/server";
 import { routing } from "@/shared/i18n/routing";
-import { LIVE_PAGES, POLICY_PAGES, siteUrl } from "@/shared/lib/site";
+import { BLOG, LIVE_PAGES, POLICY_PAGES, siteUrl } from "@/shared/lib/site";
 
 export const dynamic = "force-dynamic"; // New draws appear without a new build.
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [dates, forecast] = await Promise.all([getDrawDates(), getForecast()]);
+  const [dates, forecast, articles] = await Promise.all([
+    getDrawDates(),
+    getForecast(),
+    getArticles(routing.defaultLocale),
+  ]);
   const pages: [path: string, lastModified?: string][] = [
     // The forecast is published right after a result, and these pages change with it.
     ...LIVE_PAGES.map((path): [string, string] => [path, forecast.published_at]),
     ...POLICY_PAGES.map((path): [string] => [path]),
+    [BLOG, articles[0]?.published_on],
+    ...articles.map(({ slug, published_on }): [string, string] => [
+      `${BLOG}/${slug}`,
+      published_on,
+    ]),
     ...ORACLES.map((kind): [string] => [`/play/${slugOf(kind)}`]),
     ...dates.map((date): [string, string] => [`/draws/${date}`, date]),
   ];

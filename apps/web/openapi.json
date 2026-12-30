@@ -331,6 +331,26 @@
         }
       }
     },
+    "/api/v1/edge": {
+      "get": {
+        "tags": ["forecasts"],
+        "summary": "Get Edge",
+        "description": "The measure of success: how much better than chance the main forecast has been so far.",
+        "operationId": "get_edge_api_v1_edge_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Edge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/training": {
       "get": {
         "tags": ["forecasts"],
@@ -373,10 +393,162 @@
           }
         }
       }
+    },
+    "/api/v1/articles": {
+      "get": {
+        "tags": ["journal"],
+        "summary": "List Articles",
+        "description": "All articles without their bodies, newest first.",
+        "operationId": "list_articles_api_v1_articles_get",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Locale",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArticleSummary"
+                  },
+                  "title": "Response List Articles Api V1 Articles Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/articles/{slug}": {
+      "get": {
+        "tags": ["journal"],
+        "summary": "Get Article",
+        "operationId": "get_article_api_v1_articles__slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Locale",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ArticleOut": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "published_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Published On"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": ["slug", "published_on", "finding", "title", "summary", "body"],
+        "title": "ArticleOut"
+      },
+      "ArticleSummary": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "published_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Published On"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": ["slug", "published_on", "finding", "title", "summary"],
+        "title": "ArticleSummary"
+      },
       "Check": {
         "type": "string",
         "enum": ["uniformity", "independence"],
@@ -467,10 +639,58 @@
         "required": ["total", "items"],
         "title": "DrawPage"
       },
+      "Edge": {
+        "properties": {
+          "proof_bits": {
+            "type": "number",
+            "title": "Proof Bits"
+          },
+          "simulated": {
+            "items": {
+              "$ref": "#/components/schemas/EdgePointOut"
+            },
+            "type": "array",
+            "title": "Simulated"
+          },
+          "live": {
+            "items": {
+              "$ref": "#/components/schemas/EdgePointOut"
+            },
+            "type": "array",
+            "title": "Live"
+          }
+        },
+        "type": "object",
+        "required": ["proof_bits", "simulated", "live"],
+        "title": "Edge",
+        "description": "Evidence that the main forecast knows more than chance, in bits. Zero is blind luck."
+      },
+      "EdgePointOut": {
+        "properties": {
+          "held_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Held On"
+          },
+          "bits": {
+            "type": "number",
+            "title": "Bits"
+          }
+        },
+        "type": "object",
+        "required": ["held_on", "bits"],
+        "title": "EdgePointOut"
+      },
       "ExpertName": {
         "type": "string",
         "enum": ["uniform", "frequency", "hot", "overdue", "markov", "calendar", "neural"],
         "title": "ExpertName"
+      },
+      "Finding": {
+        "type": "string",
+        "enum": ["better", "no_difference", "worse", "open"],
+        "title": "Finding",
+        "description": "How an experiment ended. Failures are worth telling too."
       },
       "ForecastOut": {
         "properties": {
@@ -603,6 +823,11 @@
         "type": "object",
         "required": ["held_on", "origin", "picks", "winners", "outcome", "chance"],
         "title": "HistoryEntryOut"
+      },
+      "Locale": {
+        "type": "string",
+        "enum": ["en", "th"],
+        "title": "Locale"
       },
       "ModelBoard": {
         "properties": {

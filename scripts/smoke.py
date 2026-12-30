@@ -15,7 +15,7 @@ from itertools import product
 from urllib.request import Request, urlopen
 
 LOCALES = ("en", "th")
-PAGES = ("", "/history", "/play", "/play/tarot", "/lab", "/draws", "/method", "/cookies",
+PAGES = ("", "/history", "/play", "/play/tarot", "/lab", "/blog", "/draws", "/method", "/cookies",
          "/privacy", "/terms", "/responsible-play")
 SEALED = ("target_date", "based_on", "picks", "weights", "consensus")
 AGE_GATE = 'id="age-gate"'

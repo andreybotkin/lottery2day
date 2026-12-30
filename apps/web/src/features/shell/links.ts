@@ -8,6 +8,7 @@ export const MAIN_LINKS = [
 
 export const MORE_LINKS = [
   ["lab", "/lab"],
+  ["blog", "/blog"],
   ["method", "/method"],
 ] as const;
 

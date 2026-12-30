@@ -1,0 +1,57 @@
+slug = "more-examples-not-more-neurons"
+published_on = 2026-12-30
+finding = "better"
+
+[en]
+title = "Our neural network needed more examples, not more neurons"
+summary = "A bigger network barely helped. More varied lessons and better evidence did."
+body = '''
+Our neural network never learns from real draws. It studies artificial lotteries with hidden flaws, where we know the true odds, and then looks for the same flaws in the real one. After each course it sits an exam. The mark says how much of the available knowledge it missed, so lower is better.
+
+## What we tried
+
+| Change | Missed |
+|---|---:|
+| Before | 57% |
+| Better evidence: how much of a deviation luck explains | 47% |
+| More varied lotteries in each lesson | 39% |
+| A longer course with even more lotteries | **37.5%** |
+| Twice as many neurons in the longer course | 38% |
+
+The first exam showed that the network was blind to one flaw: digits that move on by a fixed step. No artificial lottery had ever shown it one. The second surprise was how little it had seen. In a whole course it met only about 800 different lotteries, again and again. Now it glances at many more, two digits at a time.
+
+## What came of it
+
+In a second exam, which played no part in our choice, the new network missed 38.3%. It now finds moving digits, and it recognises favourite months much better.
+
+Part of the rest can never be learned: a flaw has to show in the draws before anyone can know it.
+
+On the real draws nothing changed. The network is still level with luck, which is what we would expect if the lottery is fair.
+'''
+
+[th]
+title = "โครงข่ายประสาทของเราต้องการตัวอย่างเพิ่ม ไม่ใช่เซลล์ประสาทเพิ่ม"
+summary = "โครงข่ายที่ใหญ่ขึ้นแทบไม่ช่วย แต่บทเรียนที่หลากหลายและหลักฐานที่ดีขึ้นช่วยได้มาก"
+body = '''
+โครงข่ายประสาทของเราไม่เคยเรียนจากผลจริง มันเรียนจากสลากจำลองที่มีความผิดปกติซ่อนอยู่และเรารู้โอกาสที่แท้จริง แล้วจึงมองหาความผิดปกติแบบเดียวกันในสลากจริง หลังจบแต่ละหลักสูตรจะมีการสอบ คะแนนบอกว่าพลาดความรู้ที่มีอยู่ไปเท่าไร ยิ่งน้อยยิ่งดี
+
+## เราลองอะไร
+
+| สิ่งที่เปลี่ยน | ส่วนที่พลาด |
+|---|---:|
+| ก่อนหน้านี้ | 57% |
+| หลักฐานที่ดีขึ้น: ดวงอธิบายความเบี่ยงเบนได้แค่ไหน | 47% |
+| สลากจำลองหลากหลายขึ้นในแต่ละบทเรียน | 39% |
+| หลักสูตรยาวขึ้น และสลากจำลองมากขึ้นอีก | **37.5%** |
+| เพิ่มเซลล์ประสาทสองเท่าในหลักสูตรที่ยาวขึ้น | 38% |
+
+การสอบครั้งแรกบอกเราว่าโครงข่ายมองไม่เห็นความผิดปกติแบบหนึ่ง คือเลขที่ขยับไปทีละช่วงเท่า ๆ กัน เพราะไม่เคยมีสลากจำลองแบบนั้นให้เรียน เรื่องที่สองคือมันเห็นตัวอย่างน้อยกว่าที่คิด ตลอดหลักสูตรมันเจอสลากต่างกันเพียงราว 800 แบบ วนซ้ำไปมา ตอนนี้มันได้ดูมากขึ้นหลายเท่า ครั้งละสองหลัก
+
+## ได้ผลอย่างไร
+
+ในการสอบครั้งที่สองซึ่งเราไม่ได้ใช้ในการเลือก โครงข่ายใหม่พลาดไป 38.3% ตอนนี้มันเห็นเลขที่ขยับ และจับเลขประจำเดือนได้ดีขึ้นมาก
+
+ส่วนที่เหลือบางส่วนไม่มีวันเรียนรู้ได้ เพราะความผิดปกติต้องปรากฏในผลก่อน จึงจะมีใครรู้ได้
+
+กับผลจริงไม่มีอะไรเปลี่ยน โครงข่ายยังเสมอกับดวง ซึ่งก็ควรเป็นเช่นนั้นหากสลากยุติธรรม
+'''

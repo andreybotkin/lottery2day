@@ -6,6 +6,9 @@ export const CONTACT = "privacy@lottery2day.com";
 /** The public address of the site, used in metadata, the sitemap and structured data. */
 export const siteUrl = () => process.env.SITE_URL ?? "http://localhost:3000";
 
+/** Where to read about what we tried. */
+export const BLOG = "/blog";
+
 /** Pages that change with every draw. */
 export const LIVE_PAGES = ["/", "/history", "/play", "/lab", "/draws"] as const;
 export const POLICY_PAGES = [

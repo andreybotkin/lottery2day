@@ -7,6 +7,8 @@ from fastapi import APIRouter
 from lottery2day.draws.domain.model import Prize
 from lottery2day.entrypoints.api.dependencies import ContainerDep, Limit, SnapshotDep
 from lottery2day.entrypoints.api.schemas import (
+    Edge,
+    EdgePointOut,
     ForecastOut,
     HistoryEntryOut,
     ModelBoard,
@@ -20,6 +22,7 @@ from lottery2day.entrypoints.api.schemas import (
     WeightPoint,
 )
 from lottery2day.entrypoints.api.snapshot import Snapshot
+from lottery2day.forecasting.domain.edge import PROOF_BITS, edge_over_chance
 from lottery2day.forecasting.domain.forecast import (
     CONSENSUS,
     MODELS,
@@ -76,6 +79,22 @@ def compare_models(prize: Target, snapshot: SnapshotDep) -> ModelBoard:
             WeightPoint(target_date=forecast.target_date, weights=dict(forecast.weights[prize]))
             for forecast in snapshot.forecasts
         ],
+    )
+
+
+@router.get("/edge")
+def get_edge(snapshot: SnapshotDep) -> Edge:
+    """The measure of success: how much better than chance the main forecast has been so far."""
+
+    def evidence(origin: Origin) -> list[EdgePointOut]:
+        forecasts = [forecast for forecast in snapshot.forecasts if forecast.origin is origin]
+        points = edge_over_chance(forecasts, snapshot.draws)
+        return [EdgePointOut(held_on=point.held_on, bits=point.bits) for point in points]
+
+    return Edge(
+        proof_bits=PROOF_BITS,
+        simulated=evidence(Origin.SIMULATED),
+        live=evidence(Origin.LIVE),
     )
 
 

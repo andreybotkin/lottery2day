@@ -22,6 +22,10 @@ export async function policyMetadata(locale: Locale, section: Section): Promise<
   return describe(locale, `/${section}`, t("title"), t("intro"));
 }
 
+/** Metadata of an article, which brings its own words. */
+export const articleMetadata = (locale: Locale, path: string, title: string, summary: string) =>
+  describe(locale, path, title, summary);
+
 /**
  * Metadata in the words that people type into a search engine. Headings on the page may be more
  * playful. Every description says that this is a game.

@@ -20,6 +20,8 @@ from lottery2day.forecasting.infrastructure.repository import (
     SqlForecastRepository,
     SqlTrainingRunRepository,
 )
+from lottery2day.journal.application.publishing import PublishArticles
+from lottery2day.journal.infrastructure.repository import SqlArticleRepository
 from lottery2day.platform.database import build_engine
 from lottery2day.platform.settings import Settings
 from lottery2day.shared.clock import Clock, system_clock
@@ -49,6 +51,14 @@ class Container:
     @cached_property
     def training_runs(self) -> SqlTrainingRunRepository:
         return SqlTrainingRunRepository(self.engine)
+
+    @cached_property
+    def articles(self) -> SqlArticleRepository:
+        return SqlArticleRepository(self.engine)
+
+    @cached_property
+    def publish_articles(self) -> PublishArticles:
+        return PublishArticles(self.articles)
 
     @cached_property
     def sync_draws(self) -> SyncDraws:

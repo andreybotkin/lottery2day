@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from lottery2day.entrypoints.api.routes import draws, forecasts
+from lottery2day.entrypoints.api.routes import draws, forecasts, journal
 from lottery2day.entrypoints.api.snapshot import SnapshotCache
 from lottery2day.entrypoints.container import Container
 from lottery2day.shared.errors import DomainError, NotFoundError
@@ -27,7 +27,7 @@ def create_app(container: Container) -> FastAPI:
     )
     app.state.container = container
     app.state.snapshots = SnapshotCache(container)
-    for module in (draws, forecasts):
+    for module in (draws, forecasts, journal):
         app.include_router(module.router, prefix="/api/v1")
 
     @app.exception_handler(DomainError)

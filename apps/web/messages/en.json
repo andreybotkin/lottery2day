@@ -9,6 +9,7 @@
     "history": "Hits and misses",
     "play": "Play",
     "lab": "Lab",
+    "blog": "Blog",
     "draws": "Draws",
     "method": "How it works",
     "language": "Language",
@@ -30,7 +31,7 @@
   "models": {
     "consensus": {
       "name": "Main forecast",
-      "idea": "All models together. The ones that did better have more say."
+      "idea": "Adds up what all models know. The ones that proved useful have more say."
     },
     "neural": {
       "name": "Neural network",
@@ -281,8 +282,17 @@
     "expected": "Expected by luck",
     "close": "Close",
     "live": "Live hits",
+    "edge": "Are we better than luck?",
+    "edgeHelp": "This is how we measure success. When a drawn digit had more weight in the main forecast than luck would give it, the score rises. When it had less, the score falls. Luck stays around 0. We would call {proof} bits proof: in a fair lottery even a lucky forecast gets that far at most once in twenty tries, however long we play. Only live forecasts count.",
+    "edgeKind": "{kind, select, live {Live forecasts} other {Blind simulation}}",
+    "edgeWaiting": "The first live forecast is still waiting for its draw.",
+    "edgeBits": "{bits} bits",
+    "edgeAfter": "after {count, plural, one {# draw} other {# draws}}, {date}",
+    "edgeVerdict": "{proven, select, yes {More than luck can explain.} other {Nothing that luck cannot explain.}}",
+    "edgeProof": "Proof",
+    "edgeLuck": "Blind luck",
     "weights": "Who the main forecast listened to",
-    "weightsHelp": "After each draw, models that were less surprised by the result get a bigger say.",
+    "weightsHelp": "A model earns trust when it helped to expect the results. Trust that no model has earned goes to blind luck.",
     "frequencies": "How often each digit was drawn",
     "frequenciesHelp": "Counts per position since {date}. Darker means more often.",
     "digit": "Digit",
@@ -334,6 +344,13 @@
       "description": "Winning numbers of {count} draws of the Thai government lottery since January 1995, compared between independent sources. All prizes where the sources list them."
     }
   },
+  "blog": {
+    "title": "What we tried",
+    "intro": "Every method we tried on the lottery, and what came of it. Failures are here too.",
+    "empty": "The first article is being written.",
+    "finding": "{finding, select, better {It helped} no_difference {It made no difference} worse {It made things worse} other {Still open}}",
+    "back": "All articles"
+  },
   "method": {
     "title": "How it works, and what it cannot do",
     "intro": "Lottery draws are random. We built this site to forecast them as well as mathematics allows and to show honestly how little that is.",
@@ -347,8 +364,8 @@
         "body": "Seven models turn popular ideas, such as hot digits, overdue digits or favourite months, into a weight for every digit. A weight says how much a model favours a digit. It is not the chance of the digit, which is always 1 in 10. One of them is a neural network of our own. One is blind luck, so we always know what no knowledge looks like. Each model holds its idea with several strengths and listens to the cautious ones when the idea does not work."
       },
       "weights": {
-        "title": "How the models vote",
-        "body": "The main forecast is an average in which some models have a bigger say than others. After each draw, every model is judged by how surprised it was at the result, and its say grows or shrinks accordingly."
+        "title": "How the models work together",
+        "body": "The main forecast adds up what the models know. After each draw, a model gains trust if its opinion helped to expect the result, and loses trust if it misled. A model that did well with one prize is heard a little more for the others too. Trust that no model has earned goes to blind luck, so when history tells us nothing, the main forecast stays close to luck. The blind simulation and our first live forecasts used a weighted average instead."
       },
       "seal": {
         "title": "Seal",
@@ -651,6 +668,10 @@
     "lab": {
       "title": "Thai lottery statistics: digit frequencies and fairness",
       "description": "How often each digit was drawn at each position since 1995, which forecasting models did best, and whether the Thai lottery is fair."
+    },
+    "blog": {
+      "title": "Can AI or quantum computing predict the lottery? What we tried",
+      "description": "Neural networks, quantum walks and statistics against the Thai lottery: what we tried, how we tested it and what came of it."
     },
     "play": {
       "title": "Lucky number games: Siam Si, tarot, dreams, birthday, dice",

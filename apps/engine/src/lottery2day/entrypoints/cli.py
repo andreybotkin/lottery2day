@@ -1,7 +1,8 @@
-"""Command line: ``lottery2day api | worker | dataset | network | openapi``."""
+"""Command line: ``lottery2day api | worker | dataset | network | article | openapi``."""
 
 import argparse
 import json
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from lottery2day.entrypoints.container import Container
 from lottery2day.entrypoints.worker import Worker
 from lottery2day.forecasting.domain.neural import school
 from lottery2day.forecasting.infrastructure import weights
+from lottery2day.journal.infrastructure import files
 from lottery2day.platform.logging import configure_logging
 from lottery2day.platform.settings import Settings
 
@@ -27,6 +29,8 @@ def main(arguments: Sequence[str] | None = None) -> None:
     commands.add_parser("worker", help="follow draws, publish forecasts and train")
     commands.add_parser("dataset", help="rebuild the historical dataset from its sources")
     commands.add_parser("network", help="train the neural network that ships with the engine")
+    article = commands.add_parser("article", help="publish or replace articles of the blog")
+    article.add_argument("files", nargs="+", help="TOML files, or - for the standard input")
     openapi = commands.add_parser("openapi", help="write the API schema to a file")
     openapi.add_argument("path", type=Path)
     options = parser.parse_args(arguments)
@@ -46,6 +50,13 @@ def main(arguments: Sequence[str] | None = None) -> None:
             dataset.write(dataset.build(build_client()), settings.dataset_path)
         case "network":
             weights.FOUNDATION_FILE.write_bytes(weights.to_bytes(school.found()))
+        case "article":
+            articles = [files.parse(_read(name)) for name in options.files]
+            Container(settings).publish_articles.execute(articles)
         case "openapi":
             schema = create_app(Container(settings)).openapi()
             options.path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8")
+
+
+def _read(name: str) -> str:
+    return sys.stdin.read() if name == "-" else Path(name).read_text(encoding="utf-8")

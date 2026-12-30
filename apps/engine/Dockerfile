@@ -12,12 +12,14 @@ ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     OPENBLAS_NUM_THREADS=1 \
-    LOTTERY2DAY_DATASET_PATH=/app/data/draws.jsonl
+    LOTTERY2DAY_DATASET_PATH=/app/data/draws.jsonl \
+    LOTTERY2DAY_ARTICLES_PATH=/app/data/journal
 WORKDIR /app
 COPY --from=build /app/.venv ./.venv
 COPY apps/engine/alembic.ini ./
 COPY apps/engine/migrations ./migrations
 COPY data/thai-glo/draws.jsonl ./data/draws.jsonl
+COPY data/journal ./data/journal
 USER 10001:10001
 EXPOSE 8000
 CMD ["lottery2day", "api", "--host", "0.0.0.0"]

@@ -13,5 +13,6 @@ class Settings(BaseSettings):
         "postgresql+psycopg://lottery2day:lottery2day@localhost:5432/lottery2day"
     )
     dataset_path: Path = Path("../../data/thai-glo/draws.jsonl")
+    articles_path: Path = Path("../../data/journal")
     training_interval_hours: float = Field(default=6.0, gt=0)
     log_level: str = "INFO"

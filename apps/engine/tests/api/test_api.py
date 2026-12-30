@@ -4,15 +4,20 @@ import hashlib
 import json
 from collections.abc import Iterator
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
 
-from conftest import DATASET, NOW
+from conftest import DATASET, ENGINE_ROOT, NOW
 from lottery2day.draws.infrastructure import dataset
 from lottery2day.entrypoints.api.app import create_app
 from lottery2day.entrypoints.container import Container
+from lottery2day.forecasting.domain.neural.network import DigitNet
+from lottery2day.forecasting.domain.neural.school import Verdict
+from lottery2day.journal.domain.model import Locale
+from lottery2day.journal.infrastructure import files
 from lottery2day.platform.settings import Settings
 
 pytestmark = pytest.mark.database
@@ -90,11 +95,41 @@ def test_model_history_and_comparison(api: TestClient) -> None:
     assert api.get("/api/v1/models/psychic/history/last2").status_code == 422
 
 
+def test_edge_keeps_live_and_simulated_forecasts_apart(api: TestClient) -> None:
+    edge = api.get("/api/v1/edge").json()
+    assert len(edge["simulated"]) == 36
+    assert edge["simulated"][-1]["held_on"] == "2026-12-17"
+    assert edge["live"] == []
+
+
+def test_articles_are_published_and_replaced(container: Container, api: TestClient) -> None:
+    folder = ENGINE_ROOT.parents[1] / "data" / "journal"
+    article = files.read_all(folder)[0]
+    container.publish_articles.execute([article, article])
+    (listed,) = api.get("/api/v1/articles", params={"locale": "th"}).json()
+    assert listed["title"] == article.texts[Locale.THAI].title
+    assert "body" not in listed
+    found = api.get(f"/api/v1/articles/{article.slug}").json()
+    assert found["body"] == article.texts[Locale.ENGLISH].body
+    assert api.get("/api/v1/articles/unknown").status_code == 404
+
+
 def test_statistics_and_training(api: TestClient) -> None:
     statistics = api.get("/api/v1/statistics").json()
     assert sum(statistics["frequencies"]["last2"][0]) == 60
     assert len(statistics["audit"]) == 28
     assert api.get("/api/v1/training").json()["champion"]["verdict"] == "founding"
+
+
+def test_a_champion_that_reads_other_features_is_retired(container: Container) -> None:
+    runs = container.training_runs
+    champion = runs.champion()
+    assert champion is not None
+    outdated = DigitNet.untrained(features=3, hidden=4, blocks=1, rng=np.random.default_rng(0))
+    runs.add(champion, outdated)
+    assert runs.champion_network() is None
+    assert container.train_challenger.execute().verdict is Verdict.FOUNDING
+    assert runs.champion_network() is not None
 
 
 def test_health(api: TestClient) -> None:

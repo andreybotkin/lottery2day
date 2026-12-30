@@ -1,0 +1,63 @@
+slug = "adding-up-what-models-know"
+published_on = 2026-12-30
+finding = "better"
+
+[en]
+title = "Seven models know more together, if you do not average them"
+summary = "The main forecast used to be an average. Now it adds up what the models know."
+body = '''
+Suppose one model notices a worn ball, and another notices that digits tend to repeat. An average of the two waters down both discoveries. We wanted the main forecast to use both in full.
+
+## What we tried
+
+Each model now starts without any trust and has to earn it, draw by draw. The main forecast adds up the opinions of the models, each multiplied by the trust in it. Trust that nobody has earned goes to blind luck.
+
+## How we tested it
+
+We hid patterns in invented draw histories. The numbers show how much the main forecast knew about the next draw, in thousandths of a bit per digit. Blind luck is 0. The new version also has the [better neural network](more-examples-not-more-neurons).
+
+| Hidden pattern | Average | Adding up |
+|---|---:|---:|
+| None, a fair lottery | 0.0 | 0.0 |
+| One heavy ball per position | 21.0 | 21.8 |
+| Digits repeat | 19.2 | 24.4 |
+| Digits move up by one | 17.1 | 24.6 |
+| Favourite months | 42.6 | 46.1 |
+| Two flaws at once | 28.3 | 37.0 |
+
+## What came of it
+
+It is better at every pattern we hid and is not fooled more often by a fair lottery.
+
+On the 740 real draws since 1996 it is level with luck: −0.2 bits in total, give or take 1.2. It gives about two thirds of its trust or more to blind luck, which is an honest answer. You can follow the score of the live forecasts in the [lab](../lab).
+'''
+
+[th]
+title = "เจ็ดแบบจำลองรู้มากกว่าเมื่อรวมกัน ถ้าไม่เอามาเฉลี่ย"
+summary = "พยากรณ์หลักเคยเป็นค่าเฉลี่ย ตอนนี้รวมสิ่งที่แต่ละแบบจำลองรู้เข้าด้วยกัน"
+body = '''
+สมมติว่าแบบจำลองหนึ่งสังเกตเห็นลูกบอลที่สึก อีกแบบสังเกตว่าเลขมักออกซ้ำ ถ้าเอามาเฉลี่ย การค้นพบทั้งสองจะเจือจางลง เราอยากให้พยากรณ์หลักใช้ได้เต็มที่ทั้งสองอย่าง
+
+## เราลองอะไร
+
+ตอนนี้ทุกแบบจำลองเริ่มโดยไม่มีความเชื่อถือ และต้องพิสูจน์ตัวเองทีละงวด พยากรณ์หลักนำความเห็นของทุกแบบมารวมกัน โดยคูณกับความเชื่อถือของแต่ละแบบ ความเชื่อถือส่วนที่ไม่มีใครได้รับจะเป็นของดวงล้วน ๆ
+
+## เราทดสอบอย่างไร
+
+เราซ่อนรูปแบบไว้ในประวัติผลสลากที่แต่งขึ้น ตัวเลขบอกว่าพยากรณ์หลักรู้เรื่องงวดถัดไปมากแค่ไหน หน่วยคือหนึ่งในพันบิตต่อหลัก ดวงล้วน ๆ คือ 0 แบบใหม่ใช้[โครงข่ายประสาทที่ดีขึ้น](more-examples-not-more-neurons)ด้วย
+
+| รูปแบบที่ซ่อนไว้ | ค่าเฉลี่ย | รวมเข้าด้วยกัน |
+|---|---:|---:|
+| ไม่มี สลากยุติธรรม | 0.0 | 0.0 |
+| ลูกบอลหนักหนึ่งลูกต่อหลัก | 21.0 | 21.8 |
+| เลขออกซ้ำ | 19.2 | 24.4 |
+| เลขขยับขึ้นทีละหนึ่ง | 17.1 | 24.6 |
+| เลขประจำเดือน | 42.6 | 46.1 |
+| ความผิดปกติสองอย่างพร้อมกัน | 28.3 | 37.0 |
+
+## ได้ผลอย่างไร
+
+แบบใหม่ดีกว่าในทุกรูปแบบที่เราซ่อนไว้ และไม่ถูกสลากที่ยุติธรรมหลอกบ่อยขึ้น
+
+กับผลจริง 740 งวดตั้งแต่ปี 2539 มันเสมอกับดวง รวมแล้ว −0.2 บิต คลาดเคลื่อนได้ราว 1.2 มันยกความเชื่อถือราวสองในสามหรือมากกว่านั้นให้ดวงล้วน ๆ ซึ่งเป็นคำตอบที่ซื่อตรง ติดตามคะแนนของพยากรณ์จริงได้ใน[ห้องทดลอง](../lab)
+'''
