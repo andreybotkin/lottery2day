@@ -8,7 +8,7 @@ export class Limit {
 
   /** The answer for a caller who asks too often, or nothing if the request may pass. */
   refuse(request: Request): Response | undefined {
-    const seconds = this.count(addressOf(request));
+    const seconds = this.wait(request);
     if (!seconds) return undefined;
     return Response.json(
       { detail: `Too many requests. Please try again in ${seconds} seconds.` },
@@ -17,7 +17,8 @@ export class Limit {
   }
 
   /** Counts a request. Returns how many seconds are left to wait, 0 if none. */
-  private count(address: string): number {
+  wait(request: Request): number {
+    const address = addressOf(request);
     const now = Date.now();
     const seen = this.asked.get(address);
     if (seen) {

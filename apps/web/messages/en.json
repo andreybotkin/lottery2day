@@ -434,6 +434,8 @@
     "title": "The forecast engine is not answering",
     "body": "Results and forecasts are safe. Wait a moment and load the page again.",
     "retry": "Load again",
+    "busy": "Too many pages at once",
+    "busyBody": "A lot of pages were opened from your connection within a minute, perhaps by others who share it. Please load this page again in {seconds, plural, one {# second} other {# seconds}}.",
     "notFound": "There is nothing at this address",
     "home": "Go to the forecast"
   },
@@ -557,7 +559,7 @@
     "rows": {
       "logs": {
         "data": "Connection data: IP address, time and the address of the page",
-        "purpose": "To send you the page and to limit how often one address may ask for data",
+        "purpose": "To send you the page and to limit how many requests one address may send",
         "basis": "Needed for the service you ask for, section 24(3)",
         "kept": "Not stored: we keep no access log. The limit counts in working memory and forgets an address after a minute. Entries from before 30 December 2026 are deleted within 14 days"
       },

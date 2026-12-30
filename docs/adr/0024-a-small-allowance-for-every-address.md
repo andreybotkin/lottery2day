@@ -5,7 +5,18 @@
 ## Context
 
 `/mcp` and `/api` need no key, and nothing limited how often they were called. One faulty script could
-keep the engine busy for everybody.
+keep the engine busy for everybody. Pages read from the same engine and cost the server even more.
+
+We measured on a local build in December 2026, with a copy of the real data:
+
+| Request | Processor time |
+|---|---:|
+| A whole page | 10 to 43 ms |
+| A click on a link | 8 to 19 ms |
+| Fetching ahead for one link | 1 to 3 ms |
+
+A browser fetches ahead for the links that it shows. In a tour of ten pages each page caused 13 to 25
+requests, and all but one of them were of this cheap kind.
 
 ## Decision
 
@@ -15,7 +26,11 @@ keep the engine busy for everybody.
   address one minute after its first request. It is never written to a log or the database.
 - The address comes from `X-Real-Ip`. The ingress writes this header itself, so nobody can forge it,
   and the network policy lets nobody around the ingress.
-- Pages have no limit. The server renders them without passing through `/api`.
+- **Pages**: 120 per minute for every address, counted in `src/proxy.ts`. A click counts as a page.
+  What the browser fetches ahead does not count, and neither do files. Whoever opens more sees a short
+  explanation in the language of the page.
+- To tell the two apart, `proxy.ts` has to see the headers that Next.js normally hides from it
+  (`skipProxyUrlNormalize`). A caller who forges them gets the cheap answer or is counted.
 
 ## Alternatives
 
@@ -28,8 +43,10 @@ keep the engine busy for everybody.
 
 ## Consequences
 
-- Each of the two web pods counts for itself, so an address gets between 30 and 60 requests per
-  minute.
+- Each of the two web pods counts for itself, so an address gets up to twice the number: 60 requests
+  and 240 pages per minute.
+- The limits stop one greedy address. They do not stop an attack from thousands of addresses.
+- A crawler that opens more than two pages per second is slowed down.
 - People behind one address share its allowance: customers of a mobile operator, or users of an
   assistant that calls from the servers of its maker. If they meet the limit, raise it.
 - The history and the number check use `/api` too. Beyond the limit they ask the visitor to try again.

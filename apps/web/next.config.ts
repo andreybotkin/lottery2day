@@ -16,6 +16,8 @@ const securityHeaders = [
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // Lets `proxy.ts` tell a page from the bits that the browser fetches ahead.
+  skipProxyUrlNormalize: true,
   headers: async () => [
     { source: "/:path*", headers: securityHeaders },
     // Raw data may be read by anyone, but it is no answer to a search.
