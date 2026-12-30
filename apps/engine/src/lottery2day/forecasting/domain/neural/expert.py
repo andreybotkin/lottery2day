@@ -22,9 +22,9 @@ class NeuralExpert(Expert):
 
     name = ExpertName.NEURAL
 
-    def __init__(self, net: DigitNet) -> None:
+    def __init__(self, net: DigitNet, memory: Memory | None = None) -> None:
         self._net = net
-        self._memory = Memory()
+        self._memory = memory or Memory()
         self._cached: tuple[date, Matrix] | None = None
 
     @override

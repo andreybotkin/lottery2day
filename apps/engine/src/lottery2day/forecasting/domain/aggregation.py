@@ -1,6 +1,7 @@
-"""How much to listen to each of several forecasters: two ways to learn it draw by draw."""
+"""How much to listen to each of several forecasters, learned draw by draw."""
 
 from collections.abc import Sequence
+from typing import Protocol
 
 import numpy as np
 
@@ -23,6 +24,55 @@ class HedgePool:
         """Move weight towards the forecasters with a lower loss, given in nats per draw."""
         scaled = self.weights * np.exp(losses.min() - losses)
         self.weights = (1.0 - self._share) * scaled / scaled.sum() + self._share * self._prior
+
+
+class Pool(Protocol):
+    """Turns many forecasts into one. Rows are grouped by the prize they belong to."""
+
+    @property
+    def trust(self) -> Matrix:
+        """Trust in every forecaster, separately for each row: (forecasters, rows)."""
+        ...
+
+    def combine(self, forecasts: Matrix) -> Matrix:
+        """One forecast (rows, 10) out of many, shaped (forecasters, rows, 10)."""
+        ...
+
+    def update(self, forecasts: Matrix, counts: Matrix) -> None:
+        """Compare the forecasts with the digits that were drawn, given as counts (rows, 10)."""
+        ...
+
+
+class VotePool:
+    """Averages the forecasts, with weights that Hedge learns for every group of rows on its own.
+
+    An average is never bolder than its boldest voter, so forecasters who know different things
+    dilute each other. ``TrustPool`` replaced it for that reason, see ADR 0017.
+    """
+
+    _SHARE = 0.01
+    """How much weight is spread evenly after every draw."""
+
+    def __init__(self, forecasters: int, groups: Sequence[slice]) -> None:
+        self._votes = [(group, HedgePool(np.ones(forecasters), self._SHARE)) for group in groups]
+
+    @property
+    def trust(self) -> Matrix:
+        rows = [
+            np.repeat(pool.weights[:, None], group.stop - group.start, axis=1)
+            for group, pool in self._votes
+        ]
+        return np.concatenate(rows, axis=1)
+
+    def combine(self, forecasts: Matrix) -> Matrix:
+        average = np.einsum("fr,frd->rd", self.trust, forecasts)
+        result: Matrix = average / average.sum(axis=-1, keepdims=True)
+        return result
+
+    def update(self, forecasts: Matrix, counts: Matrix) -> None:
+        for group, pool in self._votes:
+            if counts[group].any():
+                pool.update(-np.einsum("frd,rd->f", np.log(forecasts[:, group]), counts[group]))
 
 
 class TrustPool:
@@ -56,19 +106,16 @@ class TrustPool:
 
     @property
     def trust(self) -> Matrix:
-        """Trust in every forecaster, separately for each row: (forecasters, rows)."""
         result: Matrix = np.maximum(self._parts.T @ self._members, 0.0)
         return result
 
     def combine(self, forecasts: Matrix) -> Matrix:
-        """One forecast (rows, 10) out of many, shaped (forecasters, rows, 10)."""
         scores = np.einsum("fr,frd->rd", self.trust, _log_odds(forecasts))
         exponentials = np.exp(scores - scores.max(axis=-1, keepdims=True))
         result: Matrix = exponentials / exponentials.sum(axis=-1, keepdims=True)
         return result
 
     def update(self, forecasts: Matrix, counts: Matrix) -> None:
-        """Compare the forecasts with the digits that were drawn, given as counts (rows, 10)."""
         log_odds, combined = _log_odds(forecasts), self.combine(forecasts)
         numbers = counts.sum(axis=-1)
         surprise = counts - numbers[:, None] * combined

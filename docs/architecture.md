@@ -20,7 +20,7 @@ worker, so a busy site cannot delay a forecast and training cannot slow down a p
 | Context | Responsibility | Key concepts |
 |---|---|---|
 | `draws` | What was drawn, and how sure we are | `Draw`, `PrizeSheet`, `Claim`, `reconcile` |
-| `forecasting` | What comes next, and how good we are at it | `Expert`, `TrustPool`, `Ensemble`, `Forecast`, `EdgePoint` |
+| `forecasting` | What comes next, and how good we are at it | `Expert`, `TrustPool`, `Ensemble`, `Forecast`, `Edition`, `EdgePoint` |
 | `journal` | What we tried and what came of it | `Article`, `Finding` |
 | `usage` | What AI assistants ask for | `AssistantRequest`, `Outcome` |
 
@@ -43,8 +43,11 @@ sequenceDiagram
   S->>W: Result of the draw
   W->>W: Cross-check between sources
   W->>D: Store the draw with its evidence
-  W->>W: Replay history, update the weights
-  W->>D: Insert the sealed forecast for the next draw
+  loop Every edition, the newest first
+    W->>W: Replay history, update the weights
+    W->>D: Insert its sealed forecast for the next draw
+  end
+  W->>D: Publish the forecast of the newest edition
   Note over D: A trigger rejects updates and deletes
   loop Every few hours until the next draw
     W->>W: Train a challenger network
@@ -56,7 +59,8 @@ sequenceDiagram
 2. A result needs two agreeing sources on the day itself. From the next day one is enough.
 3. The forecast for the next draw is published once and sealed with a SHA-256 hash.
 4. Training continues in the background, in [artificial lotteries](adr/0010-artificial-lotteries.md).
-   A promoted network takes part from the next forecast on.
+   A promoted network becomes a new [edition](adr/0023-keep-every-model-alive.md) and makes the next
+   forecast. The editions before it keep forecasting on their own pages.
 
 ## How the consensus works
 
@@ -77,6 +81,7 @@ does not help.
 - The neural network never trains on real draws, and no model is chosen by its score on them.
 - Every score is *prequential*: forecast first, look at the result, then learn.
 - Past forecasts come from a [blind simulation](adr/0005-blind-simulation.md) and are labelled so.
+  Each edition has its own, and the site shows that of the edition in service.
 - Success has [one measure](adr/0019-evidence-that-may-be-read-any-time.md), which stays valid however
   often we look at it.
 - Hits are always shown next to the hits that blind guessing would be expected to make.

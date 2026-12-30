@@ -7,6 +7,7 @@ import type {
   Draw,
   DrawPage,
   Edge,
+  Edition,
   Forecast,
   Model,
   ModelBoard,
@@ -15,6 +16,7 @@ import type {
   Target,
   TrainingLog,
 } from "./types";
+import { ofEdition } from "./types";
 
 export const engineUrl = () => process.env.ENGINE_URL ?? "http://localhost:8000";
 
@@ -52,10 +54,22 @@ export const getDraw = (heldOn: string) => get<Draw>(`/draws/${heldOn}`);
 export const getDrawDates = cache(() => get<string[]>("/draw-dates"));
 /** The first draws of the archive have no forecast. */
 export const findSealedForecast = (draw: string) => find<Forecast>(`/forecasts/${draw}`);
-export const getHistory = (model: Model, target: Target) =>
-  get<ModelHistory>(`/models/${model}/history/${target}`);
-export const getBoard = (target: Target) => get<ModelBoard>(`/models/${target}`);
-export const getEdge = () => get<Edge>("/edge");
+/** What an edition says about a draw. A new one needs a few minutes for its first forecast. */
+export const findForecastOf = (edition: number, draw: string) =>
+  find<Forecast>(`/forecasts/${draw}?edition=${edition}`);
+
+/** Without an edition, these are about the one that made the current forecast of the site. */
+export const getHistory = (model: Model, target: Target, edition?: number) =>
+  get<ModelHistory>(`/models/${model}/history/${target}${ofEdition(edition)}`);
+export const getBoard = (target: Target, edition?: number) =>
+  get<ModelBoard>(`/models/${target}${ofEdition(edition)}`);
+export const getEdge = (edition?: number) => get<Edge>(`/edge${ofEdition(edition)}`);
+
+/** Every model that has made the main forecast, newest first. */
+export const getEditions = cache(() => get<Edition[]>("/editions"));
+export const findEdition = cache((number: string) =>
+  /^[1-9]\d{0,5}$/.test(number) ? find<Edition>(`/editions/${number}`) : null,
+);
 /** Newest first. */
 export const getArticles = (locale: Locale) => get<ArticleSummary[]>(`/articles?locale=${locale}`);
 export const findArticle = cache((slug: string, locale: Locale) =>

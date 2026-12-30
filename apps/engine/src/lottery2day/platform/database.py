@@ -6,6 +6,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     Engine,
+    ForeignKey,
     Identity,
     Integer,
     LargeBinary,
@@ -43,6 +44,28 @@ draws = Table(
 forecasts = Table(
     "forecasts",
     metadata,
+    Column("target_date", Date, primary_key=True),
+    Column("origin", String(16), nullable=False),
+    Column("published_at", DateTime(timezone=True), nullable=False),
+    Column("seal", String(64), nullable=False),
+    Column("content", JSONB, nullable=False),
+)
+
+# Every model that ever made the main forecast. Append-only, like the forecasts.
+editions = Table(
+    "editions",
+    metadata,
+    Column("number", Integer, primary_key=True, autoincrement=False),
+    Column("method", String(16), nullable=False),
+    Column("network", LargeBinary, nullable=False),
+    Column("released_at", DateTime(timezone=True), nullable=False),
+)
+
+# What each edition forecast, whether the site published it or not. Append-only as well.
+edition_forecasts = Table(
+    "edition_forecasts",
+    metadata,
+    Column("edition", ForeignKey("editions.number"), primary_key=True),
     Column("target_date", Date, primary_key=True),
     Column("origin", String(16), nullable=False),
     Column("published_at", DateTime(timezone=True), nullable=False),

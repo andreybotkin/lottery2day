@@ -8,7 +8,7 @@ import { NavLink } from "./NavLink";
 export function Header() {
   const t = useTranslations();
   return (
-    <header className="page flex items-center gap-8 py-2 lg:pt-4">
+    <header className="page flex items-center gap-4 py-2 lg:pt-4 xl:gap-8">
       <Link href="/" className="flex min-h-11 items-center gap-2 numerals text-xl">
         <Rosette className="size-9" petals={8} />
         {t("site.name")}

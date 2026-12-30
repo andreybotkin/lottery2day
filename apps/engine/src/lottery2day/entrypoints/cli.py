@@ -49,7 +49,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
         case "dataset":
             dataset.write(dataset.build(build_client()), settings.dataset_path)
         case "network":
-            weights.FOUNDATION_FILE.write_bytes(weights.to_bytes(school.found()))
+            weights.save_foundation(school.found())
         case "article":
             articles = [files.parse(_read(name)) for name in options.files]
             Container(settings).publish_articles.execute(articles)

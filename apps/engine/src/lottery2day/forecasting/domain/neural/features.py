@@ -4,6 +4,8 @@ All arrays may carry one leading batch dimension, so the same code follows the r
 many artificial ones at once.
 """
 
+from typing import override
+
 import numpy as np
 
 from lottery2day.forecasting.domain.evidence import PLACE_OF_ROW, PLACES, TARGET_ROWS
@@ -41,24 +43,26 @@ class _Counts:
         self._seen = self._seen * decay + total
         self._noise = self._noise * decay**2 + total
 
-    def describe(self) -> tuple[list[Array], list[Array]]:
-        """What is known about each position, then the spread of all positions together.
-
-        The overall spread tells how biased the lottery is as a whole.
-        """
+    def basics(self) -> list[Array]:
+        """Surprise, bias, evidence and spread of each position."""
         surprise = _surprise(self._excess, self._noise)
-        spread = _spread(surprise, axis=(-1,))
-        overall = spread.mean(axis=-2, keepdims=True)
-        tilt = _tilt(self._excess, self._seen)
-        details = [
+        return [
             *(surprise / 2.0),
             *_bias(self._excess, self._seen),
             *(np.log1p(self._seen) / 5.0),
-            *spread,
-            *(tilt * _credible(spread)),
-            *(tilt * _credible(overall)),
+            *_spread(surprise, axis=(-1,)),
         ]
-        return details, list(overall)
+
+    def credible(self) -> list[Array]:
+        """The part of the bias to believe, judged by each position and by all of them together."""
+        tilt = _tilt(self._excess, self._seen)
+        spread = _spread(_surprise(self._excess, self._noise), axis=(-1,))
+        return [*(tilt * _credible(spread)), *(tilt * _credible(np.stack(self.overall())))]
+
+    def overall(self) -> list[Array]:
+        """The spread of all positions together: how biased the lottery is as a whole."""
+        spread = _spread(_surprise(self._excess, self._noise), axis=(-1,))
+        return list(spread.mean(axis=-2, keepdims=True))
 
     def lasting(self) -> Array:
         """The share by which each digit has exceeded chance over the whole history."""
@@ -85,7 +89,15 @@ class _MonthlyCounts:
         self._excess[self._everyone, month] += counts - total * _CHANCE
         self._seen[self._everyone, month] += total
 
-    def describe(self, month: Array, lasting: Array) -> list[Array]:
+    def basics(self, month: Array) -> list[Array]:
+        """Surprise, bias and spread of one month on its own."""
+        excess, seen = self._excess[self._everyone, month], self._seen[self._everyone, month]
+        surprise = _surprise(excess, seen)
+        return self._unbatched(
+            [surprise / 2.0, _bias(excess, seen), _spread(surprise, axis=(-2, -1))]
+        )
+
+    def credible(self, month: Array, lasting: Array) -> list[Array]:
         """The habits of one month, apart from those that last all year.
 
         One month is a short sample, so all twelve decide together whether months matter at all.
@@ -96,22 +108,15 @@ class _MonthlyCounts:
         spread = (surprise**2).mean(axis=(1, 2, 3), keepdims=True) / np.maximum(observed, 0.01)
         spread = np.where(observed > 0, spread - 1.0, 0.0)[:, 0]
         now = (self._everyone, month)
-        raw = _surprise(self._excess[now], self._seen[now])
-        columns = [
-            raw / 2.0,
-            _bias(self._excess[now], self._seen[now]),
-            _spread(raw, axis=(-2, -1)),
-            surprise[now] / 2.0,
-            spread,
-            _tilt(excess[now], self._seen[now]) * _credible(spread),
-        ]
-        if self._batched:
-            return columns
-        return [column.squeeze(0) for column in columns]
+        tilt = _tilt(excess[now], self._seen[now])
+        return self._unbatched([surprise[now] / 2.0, spread, tilt * _credible(spread)])
 
     def forget(self, worlds: Array) -> None:
         self._excess[worlds] = 0.0
         self._seen[worlds] = 0.0
+
+    def _unbatched(self, columns: list[Array]) -> list[Array]:
+        return columns if self._batched else [column.squeeze(0) for column in columns]
 
 
 class _Habit:
@@ -179,28 +184,8 @@ class Memory:
 
     def features(self, month: Array) -> Array:
         """Inputs for the next draw, shaped (..., rows, 10, FEATURES). Months count from 0."""
-        own, own_spread = self._own.describe()
-        support, support_spread = self._support.describe()
-        waiting = self._waiting()
-        repeats, overdue = self._repeats.strength(), self._overdue.strength()
-        columns = [
-            *own,
-            *self._own_months.describe(month, self._own.lasting()),
-            *(_per_row(column) for column in support),
-            *own_spread,
-            *support_spread,
-            *self._lags,
-            *self._steps.describe(self._lags[-1]),
-            repeats,
-            np.abs(repeats),
-            repeats * self._lags[-1],
-            overdue,
-            np.abs(overdue),
-            overdue * waiting,
-            waiting,
-        ]
-        stacked = np.stack([np.broadcast_to(column, self._cells) for column in columns], axis=-1)
-        result: Array = np.clip(stacked, -_LIMIT, _LIMIT)
+        columns = [np.broadcast_to(column, self._cells) for column in self._columns(month)]
+        result: Array = np.clip(np.stack(columns, axis=-1), -_LIMIT, _LIMIT)
         return result
 
     def add(self, own: Array, support: Array, month: Array) -> None:
@@ -231,10 +216,69 @@ class Memory:
         self._lags[:, worlds] = 0.0
         self._numbers_since[worlds] = 0.0
 
+    def _columns(self, month: Array) -> list[Array]:
+        """Every feature, in the order in which the network learned to read them."""
+        return [
+            *self._own.basics(),
+            *self._own.credible(),
+            *self._own_months.basics(month),
+            *self._own_months.credible(month, self._own.lasting()),
+            *(_per_row(column) for column in self._support.basics()),
+            *(_per_row(column) for column in self._support.credible()),
+            *self._own.overall(),
+            *self._support.overall(),
+            *self._lags,
+            *self._steps.describe(self._lags[-1]),
+            *self._habits(),
+        ]
+
+    def _habits(self) -> list[Array]:
+        """Whether the last digits tend to repeat, and whether long absent ones come back."""
+        repeats, overdue = self._repeats.strength(), self._overdue.strength()
+        waiting = self._waiting()
+        return [
+            repeats,
+            np.abs(repeats),
+            repeats * self._lags[-1],
+            overdue,
+            np.abs(overdue),
+            overdue * waiting,
+            waiting,
+        ]
+
     def _waiting(self) -> Array:
         """Below zero for a digit that has just come up, up to one for a long absent one."""
         result: Array = np.tanh(self._numbers_since * _CHANCE - 1.0)
         return result
+
+
+class EarlyMemory(Memory):
+    """The features that the network of the first method learned to read, for the real lottery only.
+
+    It judged every month by itself, and did not yet know the credible part of a bias, nor steps.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._support_months = _MonthlyCounts((), PLACES)
+
+    @override
+    def add(self, own: Array, support: Array, month: Array) -> None:
+        super().add(own, support, month)
+        self._support_months.add(support, month)
+
+    @override
+    def _columns(self, month: Array) -> list[Array]:
+        by_place = [*self._support.basics(), *self._support_months.basics(month)]
+        return [
+            *self._own.basics(),
+            *self._own_months.basics(month),
+            *(_per_row(column) for column in by_place),
+            *self._own.overall(),
+            *self._support.overall(),
+            *self._lags,
+            *self._habits(),
+        ]
 
 
 def _surprise(excess: Array, noise: Array) -> Array:

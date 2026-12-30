@@ -1,6 +1,6 @@
 # 0005: Fill the past with a blind simulation
 
-**Status:** accepted
+**Status:** accepted. Every edition of the main forecast now has a simulation of its own: [0023](0023-keep-every-model-alive.md)
 
 ## Context
 

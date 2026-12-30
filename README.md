@@ -30,6 +30,8 @@ often it was right. **[lottery2day.com](https://lottery2day.com)**
   new exam. Real draws are never used for training.
 - **Keeps score in public.** One measure says how much better than chance the live forecasts are, and
   where proof would begin. It stays valid however often you look.
+- **Keeps every model.** Each version of the forecast has a [permanent page](https://lottery2day.com/en/models)
+  with its record since 1996, and goes on forecasting after a better one has replaced it.
 - **Tells what failed.** A blog about every method we tried, from neural networks to quantum walks.
 - **Plays.** Lucky number, birthday, tarot, dice, Siam Si and dreams each lead to a number.
 - **Talks to AI assistants.** Add `https://lottery2day.com/mcp` as a connector and ask about results,

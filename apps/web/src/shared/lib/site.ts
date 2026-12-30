@@ -9,8 +9,11 @@ export const siteUrl = () => process.env.SITE_URL ?? "http://localhost:3000";
 /** Where to read about what we tried. */
 export const BLOG = "/blog";
 
+/** Every version of the main forecast, each at its own address. */
+export const ARCHIVE = "/models";
+
 /** Pages that change with every draw. */
-export const LIVE_PAGES = ["/", "/history", "/play", "/lab", "/draws"] as const;
+export const LIVE_PAGES = ["/", "/history", "/play", "/lab", ARCHIVE, "/draws"] as const;
 export const POLICY_PAGES = [
   "/method",
   "/cookies",

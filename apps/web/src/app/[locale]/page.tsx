@@ -5,7 +5,9 @@ import { getForecastsOf } from "@/features/draws/forecasts";
 import { ForecastTicket } from "@/features/forecast/ForecastTicket";
 import { HistoryExplorer } from "@/features/history/HistoryExplorer";
 import { OracleGrid } from "@/features/oracles/OracleGrid";
-import { getDraws, getForecast, getHistory } from "@/shared/api/server";
+import { EditionLink } from "@/features/archive/EditionLink";
+import { RecordOwner } from "@/features/archive/RecordOwner";
+import { getDraws, getEditions, getForecast, getHistory } from "@/shared/api/server";
 import { Link } from "@/shared/i18n/navigation";
 import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
@@ -25,13 +27,16 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
-  const [t, forecast, draws, history] = await Promise.all([
+  const [t, forecast, draws, history, editions] = await Promise.all([
     getTranslations(),
     getForecast(),
     getDraws(1),
     getHistory("consensus", "last2"),
+    getEditions(),
   ]);
   const latest = draws.items[0];
+  const author = editions.find(({ number }) => number === forecast.edition);
+  const newer = editions.find(({ status }) => status === "next");
   const forecasts = latest && (await getForecastsOf(latest.held_on));
   return (
     <div className="space-y-14 lg:space-y-28 lg:pt-4">
@@ -46,8 +51,14 @@ export default async function HomePage({ params }: Props) {
         }}
       />
       <div>
-        <ForecastTicket forecast={forecast} />
+        <ForecastTicket forecast={forecast} author={author} />
         <p className="mt-4 max-w-[75ch] text-soft max-lg:text-sm">{t("forecast.chance")}</p>
+        {newer && (
+          <p className="mt-3 max-w-[75ch]">
+            {t("archive.newer", { date: formatDay(forecast.target_date, locale) })}{" "}
+            <EditionLink edition={newer} />
+          </p>
+        )}
       </div>
 
       {latest && (
@@ -60,6 +71,7 @@ export default async function HomePage({ params }: Props) {
       )}
 
       <Section title={t("history.title")} intro={t("history.intro")}>
+        {author && <RecordOwner edition={author} />}
         <HistoryExplorer initial={history} nextDraw={forecast.target_date} />
       </Section>
 

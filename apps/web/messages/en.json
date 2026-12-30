@@ -9,6 +9,7 @@
     "history": "Hits and misses",
     "play": "Play",
     "lab": "Lab",
+    "models": "Model archive",
     "blog": "Blog",
     "draws": "Draws",
     "method": "How it works",
@@ -292,7 +293,7 @@
     "edgeProof": "Proof",
     "edgeLuck": "Blind luck",
     "weights": "Who the main forecast listened to",
-    "weightsHelp": "A model earns trust when it helped to expect the results. Trust that no model has earned goes to blind luck.",
+    "weightsHelp": "{method, select, vote {All models start with equal votes. Those that were right more often get more.} other {A model earns trust when it helped to expect the results. Trust that no model has earned goes to blind luck.}}",
     "frequencies": "How often each digit was drawn",
     "frequenciesHelp": "Counts per position since {date}. Darker means more often.",
     "digit": "Digit",
@@ -313,6 +314,36 @@
       "promoted": "New champion",
       "rejected": "Not better"
     }
+  },
+  "archive": {
+    "title": "The model archive",
+    "intro": "Our forecast keeps learning, so one version replaces another. We keep them all. Each has its own page, its own record since 1996 and a new forecast for every draw. Pick a favourite and bookmark it. One of them will always be ahead, if only by luck.",
+    "back": "All versions",
+    "name": "Version {number}: {method, select, vote {The vote} other {The sum}}",
+    "idea": "{method, select, vote {Seven models vote on every digit. Those that were right more often get more votes, for each prize separately.} other {What seven models know is added up. Each starts without any trust and is heard only once it has helped to expect the results.}}",
+    "story": "{method, select, vote {This is where we started. An average is never bolder than its boldest voter, so models that know different things water each other down. That is why The sum took over.} other {Its neural network has studied more kinds of artificial lotteries than the first one, and finds hidden patterns there that the first one missed.}}",
+    "refines": "It works like version {number}. Only its neural network is new: it has studied longer in artificial lotteries and did clearly better in the exam.",
+    "status": "{status, select, in_service {Makes the forecast of the site} next {Takes over with the next forecast} other {In the archive, still forecasting}}",
+    "since": "Since {date}",
+    "hits": "{prize}: {hits, plural, one {# hit} other {# hits}} in {draws, plural, one {# draw} other {# draws}}, {expected} expected by luck",
+    "madeBy": "Made by",
+    "recordOf": "Results of",
+    "others": "Other versions",
+    "newer": "A newer version came out after this forecast was sealed. It takes over with the next one, but you can already see its own numbers for {date}:",
+    "preparing": "This version is working on its forecast for {date}. Come back in a few minutes.",
+    "unofficial": "This is what version {number} says about the draw. The site has published the forecast of another version.",
+    "history": "Its hits and misses",
+    "historyHelp": "This is how the version would have done from the first year on. For each draw it saw only earlier draws.",
+    "inside": "Who it listened to",
+    "board": "The models inside",
+    "passport": "Passport",
+    "passportHelp": "A version never changes, and neither does the address of this page. The fingerprint tells its neural network from all others.",
+    "size": "Numbers its neural network has learned",
+    "fingerprint": "Fingerprint",
+    "published": "Published by the site for the draws of",
+    "notPublished": "None yet",
+    "data": "Its forecast as data",
+    "read": "Read how it came about"
   },
   "draws": {
     "title": "Draw results",
@@ -365,7 +396,7 @@
       },
       "weights": {
         "title": "How the models work together",
-        "body": "The main forecast adds up what the models know. After each draw, a model gains trust if its opinion helped to expect the result, and loses trust if it misled. A model that did well with one prize is heard a little more for the others too. Trust that no model has earned goes to blind luck, so when history tells us nothing, the main forecast stays close to luck. The blind simulation and our first live forecasts used a weighted average instead."
+        "body": "The main forecast adds up what the models know. After each draw, a model gains trust if its opinion helped to expect the result, and loses trust if it misled. A model that did well with one prize is heard a little more for the others too. Trust that no model has earned goes to blind luck, so when history tells us nothing, the main forecast stays close to luck. Earlier versions worked differently. You find them all in the model archive."
       },
       "seal": {
         "title": "Seal",
@@ -373,7 +404,7 @@
       },
       "simulation": {
         "title": "Blind simulation",
-        "body": "To fill the years before this site existed, we replayed history. For each draw the models saw only earlier draws. We mark these forecasts as simulated and count them separately."
+        "body": "To fill the years before this site existed, we replayed history. For each draw the models saw only earlier draws. We mark these forecasts as simulated and count them separately. When a new version of the main forecast takes over, it replays all those years itself. What we published before a draw never changes."
       },
       "limits": {
         "title": "Limits",
@@ -710,6 +741,14 @@
     "siam_si": {
       "title": "Siam Si online: shake the Thai fortune sticks",
       "description": "Shake your phone until one of 28 numbered sticks falls out of the temple cup, then read your fortune and number."
+    },
+    "models": {
+      "title": "AI models that forecast the Thai lottery: every version compared",
+      "description": "Every version of our forecasting model for the Thai lottery, with its hits and misses since 1996 and its forecast for the next draw."
+    },
+    "edition": {
+      "title": "{name}. Thai lottery forecast for {date}",
+      "description": "What this version of our model forecasts for the Thai lottery draw of {date}, and how it did in every draw since 1996."
     }
   },
   "omens": {

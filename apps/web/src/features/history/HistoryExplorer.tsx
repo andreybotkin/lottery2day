@@ -9,6 +9,7 @@ import {
   type HistoryEntry,
   type Model,
   type ModelHistory,
+  ofEdition,
   type Target,
 } from "@/shared/api/types";
 import { formatDay, formatNumber } from "@/shared/lib/dates";
@@ -24,10 +25,12 @@ const LISTED_HITS = 12;
 interface HistoryExplorerProps {
   initial: ModelHistory;
   nextDraw: string;
+  /** Whose record to show. Without it, the record of the site. */
+  edition?: number;
 }
 
 /** Shows when each model was right, and lets the visitor replay all the years. */
-export function HistoryExplorer({ initial, nextDraw }: HistoryExplorerProps) {
+export function HistoryExplorer({ initial, nextDraw, edition }: HistoryExplorerProps) {
   const t = useTranslations();
   const locale = useLocale();
   const [history, setHistory] = useState(initial);
@@ -54,7 +57,7 @@ export function HistoryExplorer({ initial, nextDraw }: HistoryExplorerProps) {
     pending.current = controller;
     try {
       const loaded = await call<ModelHistory>(
-        `/models/${nextModel}/history/${nextTarget}`,
+        `/models/${nextModel}/history/${nextTarget}${ofEdition(edition)}`,
         controller.signal,
       );
       setHistory(loaded);

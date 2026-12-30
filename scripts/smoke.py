@@ -15,7 +15,7 @@ from itertools import product
 from urllib.request import Request, urlopen
 
 LOCALES = ("en", "th")
-PAGES = ("", "/history", "/play", "/play/tarot", "/lab", "/blog", "/draws", "/method", "/cookies",
+PAGES = ("", "/history", "/play", "/play/tarot", "/lab", "/models", "/models/1", "/blog", "/draws", "/method", "/cookies",
          "/privacy", "/terms", "/responsible-play")
 SEALED = ("target_date", "based_on", "picks", "weights", "consensus")
 AGE_GATE = 'id="age-gate"'
@@ -115,6 +115,20 @@ def history_is_filled(site: Site) -> str:
     return f"{len(entries)} forecasts"
 
 
+def every_edition_speaks_for_itself(site: Site) -> str:
+    editions = site.api("/editions")
+    current = site.api("/forecasts/current")
+    for edition in editions:
+        number = edition["number"]
+        own = site.api(f"/forecasts/{current['target_date']}?edition={number}")
+        assert own["edition"] == number, f"edition {number} has no forecast of its own"
+        if edition["status"] == "in_service":
+            assert own["seal"] == current["seal"], f"edition {number} did not make the forecast"
+    assert editions[-1]["number"] == 1, "the first edition is gone"
+    assert current["edition"], "nobody made the current forecast"
+    return f"{len(editions)}, in service: {current['edition']}"
+
+
 def network_is_trained(site: Site) -> str:
     log = site.api("/training?limit=1")
     assert log["champion"], "no champion yet"
@@ -129,6 +143,7 @@ CHECKS: tuple[Callable[[Site], str], ...] = (
     forecast_is_sealed,
     forecast_follows_latest_draw,
     history_is_filled,
+    every_edition_speaks_for_itself,
     network_is_trained,
 )
 

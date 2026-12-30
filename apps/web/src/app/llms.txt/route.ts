@@ -36,6 +36,7 @@ Every page exists in English under /en and in Thai under /th.
 - [One draw](${url}/en/draws/${latest?.held_on ?? ""}): all prizes of a draw, at /en/draws/YYYY-MM-DD
 - [Hits and misses](${url}/en/history): what the forecasts got right since 1996
 - [Statistics](${url}/en/lab): digit frequencies, models compared, tests of fairness
+- [Model archive](${url}/en/models): every version of the main forecast, each with its own record and its own forecast for the next draw, at /en/models/NUMBER
 - [Play](${url}/en/play): six playful ways to a number, worked out in the browser
 - [How it works](${url}/en/method): models, seal, simulation and limits
 - [Responsible play](${url}/en/responsible-play): limits, warning signs and help

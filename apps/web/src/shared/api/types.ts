@@ -13,6 +13,7 @@ export type ModelBoard = Schemas["ModelBoard"];
 export type Tally = Schemas["Tally"];
 export type ArticleSummary = Schemas["ArticleSummary"];
 export type Article = Schemas["ArticleOut"];
+export type Edition = Schemas["EditionOut"];
 export type Edge = Schemas["Edge"];
 export type EdgePoint = Schemas["EdgePointOut"];
 export type Skill = Schemas["SkillOut"];
@@ -38,3 +39,6 @@ export type Model = (typeof MODELS)[number];
 
 export const isTarget = (value: unknown): value is Target =>
   TARGETS.some((target) => target === value);
+
+/** Asks the engine for the record of one edition. */
+export const ofEdition = (edition?: number) => (edition ? `?edition=${edition}` : "");

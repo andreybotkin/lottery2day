@@ -1,14 +1,14 @@
 """Prequential evaluation: forecast a draw, score the forecast, and only then learn from it."""
 
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
 
 import numpy as np
 
 from lottery2day.draws.domain.model import Draw, Prize
-from lottery2day.forecasting.domain.aggregation import TrustPool
+from lottery2day.forecasting.domain.aggregation import Pool, TrustPool
 from lottery2day.forecasting.domain.distribution import CHANCE_BITS, DigitDistribution, Matrix
 from lottery2day.forecasting.domain.evidence import ROWS, target_counts
 from lottery2day.forecasting.domain.experts.base import Expert, ExpertName
@@ -21,6 +21,7 @@ from lottery2day.forecasting.domain.experts.statistical import (
     UniformExpert,
 )
 from lottery2day.forecasting.domain.neural.expert import NeuralExpert
+from lottery2day.forecasting.domain.neural.features import Memory
 from lottery2day.forecasting.domain.neural.network import DigitNet
 from lottery2day.forecasting.domain.targets import TARGETS, positions
 
@@ -45,7 +46,7 @@ class Outlook:
     """The say of every expert. They sum to one; blind luck holds what nobody else has earned."""
 
 
-def build_experts(net: DigitNet) -> tuple[Expert, ...]:
+def build_experts(net: DigitNet, memory: Memory | None = None) -> tuple[Expert, ...]:
     return (
         UniformExpert(),
         FrequencyExpert(),
@@ -53,17 +54,21 @@ def build_experts(net: DigitNet) -> tuple[Expert, ...]:
         OverdueExpert(),
         MarkovExpert(),
         CalendarExpert(),
-        NeuralExpert(net),
+        NeuralExpert(net, memory),
     )
 
 
 class Ensemble:
     """The experts and the pool that decides how far to trust them."""
 
-    def __init__(self, experts: Sequence[Expert]) -> None:
+    def __init__(
+        self,
+        experts: Sequence[Expert],
+        pool: Callable[[int, Sequence[slice]], Pool] = TrustPool,
+    ) -> None:
         self._experts = tuple(experts)
         self._names = [expert.name for expert in experts]
-        self._pool = TrustPool(len(experts), [ROWS[target] for target in TARGETS])
+        self._pool = pool(len(experts), [ROWS[target] for target in TARGETS])
         self.rounds: dict[Prize, list[Round]] = {target: [] for target in TARGETS}
 
     def outlooks(self, on: date) -> dict[Prize, Outlook]:
@@ -106,13 +111,14 @@ class Ensemble:
     def _shares(self, trust: Matrix) -> dict[ExpertName, float]:
         """Trust as shares of the final say.
 
-        Blind luck never gains any trust, because it has no opinion. Trust that nobody has earned
-        leaves the forecast at chance, so that remainder is what luck has to say.
+        What the others have not earned leaves the forecast at chance, so that remainder is what
+        blind luck has to say.
         """
         total = max(1.0, float(trust.sum()))
         shares = dict(zip(self._names, (trust / total).tolist(), strict=True))
         if ExpertName.UNIFORM in shares:
-            shares[ExpertName.UNIFORM] = max(0.0, 1.0 - sum(shares.values()))
+            earned = sum(share for name, share in shares.items() if name != ExpertName.UNIFORM)
+            shares[ExpertName.UNIFORM] = max(0.0, 1.0 - earned)
         return shares
 
     def _score(self, target: Prize, outlook: Outlook, draw: Draw) -> None:

@@ -1,18 +1,26 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import { Audit } from "@/features/lab/Audit";
 import { BoardTable } from "@/features/lab/BoardTable";
 import { EdgeChart } from "@/features/lab/EdgeChart";
 import { FrequencyMap } from "@/features/lab/FrequencyMap";
 import { Training } from "@/features/lab/Training";
 import { WeightCharts } from "@/features/lab/WeightCharts";
-import { getBoard, getEdge, getStatistics, getTraining } from "@/shared/api/server";
+import { RecordOwner } from "@/features/archive/RecordOwner";
+import {
+  getBoard,
+  getEdge,
+  getEditions,
+  getForecast,
+  getStatistics,
+  getTraining,
+} from "@/shared/api/server";
 import { isTarget, TARGETS_BY_CHANCE } from "@/shared/api/types";
 import { Link } from "@/shared/i18n/navigation";
 import { searchMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { formatDay, formatNumber } from "@/shared/lib/dates";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { Section } from "@/shared/ui/Section";
 
 interface Props {
   params: Promise<{ locale: Locale }>;
@@ -25,17 +33,21 @@ export const generateMetadata = async ({ params }: Props) =>
 export default async function LabPage({ searchParams }: Props) {
   const { prize } = await searchParams;
   const target = isTarget(prize) ? prize : "last2";
-  const [t, locale, board, edge, statistics, training] = await Promise.all([
+  const [t, locale, board, edge, statistics, training, forecast, editions] = await Promise.all([
     getTranslations(),
     getLocale(),
     getBoard(target),
     getEdge(),
     getStatistics(),
     getTraining(),
+    getForecast(),
+    getEditions(),
   ]);
+  const author = editions.find(({ number }) => number === forecast.edition);
   return (
     <>
       <PageHeader title={t("lab.title")}>{t("lab.intro")}</PageHeader>
+      {author && <RecordOwner edition={author} />}
       <nav aria-label={t("history.prize")} className="strip mb-8 [--bleed:1rem]">
         {TARGETS_BY_CHANCE.map((value) => (
           <Link
@@ -64,7 +76,10 @@ export default async function LabPage({ searchParams }: Props) {
             <EdgeChart kind="simulated" points={edge.simulated} proof={edge.proof_bits} />
           </div>
         </Section>
-        <Section title={t("lab.weights")} help={t("lab.weightsHelp")}>
+        <Section
+          title={t("lab.weights")}
+          help={t("lab.weightsHelp", { method: author?.method ?? "sum" })}
+        >
           <WeightCharts weights={board.weights} />
         </Section>
         <Section
@@ -84,15 +99,5 @@ export default async function LabPage({ searchParams }: Props) {
         </section>
       </div>
     </>
-  );
-}
-
-function Section(props: { title: string; help: string; children: ReactNode }) {
-  return (
-    <section>
-      <h2 className="text-3xl">{props.title}</h2>
-      <p className="mt-2 mb-5 max-w-[65ch] text-soft">{props.help}</p>
-      {props.children}
-    </section>
   );
 }

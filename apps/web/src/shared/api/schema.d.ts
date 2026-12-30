@@ -209,6 +209,45 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/editions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Editions
+     * @description Every model that has made the main forecast, newest first.
+     *
+     *     What an edition forecast is found at the other addresses with ``?edition=`` and its number.
+     */
+    get: operations["list_editions_api_v1_editions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/editions/{number}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Edition */
+    get: operations["get_edition_api_v1_editions__number__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/articles": {
     parameters: {
       query?: never;
@@ -345,6 +384,37 @@ export interface components {
       bits: number;
     };
     /**
+     * EditionOut
+     * @description A model that has made the main forecast, or soon will, with a record of its own.
+     */
+    EditionOut: {
+      /** Results */
+      results: {
+        [key: string]: components["schemas"]["Tallies"];
+      };
+      /** Evidence */
+      evidence: {
+        [key: string]: number;
+      };
+      /** Number */
+      number: number;
+      method: components["schemas"]["Method"];
+      /** Refines */
+      refines: number | null;
+      status: components["schemas"]["Status"];
+      /**
+       * Released At
+       * Format: date-time
+       */
+      released_at: string;
+      /** Published */
+      published: string[];
+      /** Network Size */
+      network_size: number;
+      /** Fingerprint */
+      fingerprint: string;
+    };
+    /**
      * ExpertName
      * @enum {string}
      */
@@ -391,6 +461,8 @@ export interface components {
       consensus: {
         [key: string]: number[][];
       };
+      /** Edition */
+      edition: number | null;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -418,6 +490,11 @@ export interface components {
      * @enum {string}
      */
     Locale: "en" | "th";
+    /**
+     * Method
+     * @enum {string}
+     */
+    Method: "vote" | "sum";
     /** ModelBoard */
     ModelBoard: {
       prize: components["schemas"]["Prize"];
@@ -428,22 +505,22 @@ export interface components {
     };
     /** ModelHistory */
     ModelHistory: {
+      simulated: components["schemas"]["Tally"];
+      live: components["schemas"]["Tally"];
       /** Model */
       model: string;
       prize: components["schemas"]["Prize"];
-      simulated: components["schemas"]["Tally"];
-      live: components["schemas"]["Tally"];
       /** Entries */
       entries: components["schemas"]["HistoryEntryOut"][];
     };
     /** ModelStanding */
     ModelStanding: {
+      simulated: components["schemas"]["Tally"];
+      live: components["schemas"]["Tally"];
       /** Model */
       model: string;
       /** Weight */
       weight: number | null;
-      simulated: components["schemas"]["Tally"];
-      live: components["schemas"]["Tally"];
     };
     /**
      * Origin
@@ -491,6 +568,16 @@ export interface components {
       };
       /** Audit */
       audit: components["schemas"]["CheckOut"][];
+    };
+    /**
+     * Status
+     * @enum {string}
+     */
+    Status: "in_service" | "next" | "archived";
+    /** Tallies */
+    Tallies: {
+      simulated: components["schemas"]["Tally"];
+      live: components["schemas"]["Tally"];
     };
     /**
      * Tally
@@ -731,7 +818,9 @@ export interface operations {
   };
   get_forecast_api_v1_forecasts__target_date__get: {
     parameters: {
-      query?: never;
+      query?: {
+        edition?: number | null;
+      };
       header?: never;
       path: {
         target_date: string;
@@ -762,7 +851,9 @@ export interface operations {
   };
   get_model_history_api_v1_models__model__history__prize__get: {
     parameters: {
-      query?: never;
+      query?: {
+        edition?: number | null;
+      };
       header?: never;
       path: {
         model: "consensus" | components["schemas"]["ExpertName"];
@@ -794,7 +885,9 @@ export interface operations {
   };
   compare_models_api_v1_models__prize__get: {
     parameters: {
-      query?: never;
+      query?: {
+        edition?: number | null;
+      };
       header?: never;
       path: {
         prize: "first" | "front3" | "last3" | "last2";
@@ -825,7 +918,9 @@ export interface operations {
   };
   get_edge_api_v1_edge_get: {
     parameters: {
-      query?: never;
+      query?: {
+        edition?: number | null;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -839,6 +934,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Edge"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -861,6 +965,57 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TrainingLog"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_editions_api_v1_editions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EditionOut"][];
+        };
+      };
+    };
+  };
+  get_edition_api_v1_editions__number__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        number: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EditionOut"];
         };
       };
       /** @description Validation Error */

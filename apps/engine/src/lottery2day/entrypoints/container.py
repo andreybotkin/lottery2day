@@ -12,11 +12,13 @@ from lottery2day.draws.infrastructure.sources.glo import GloSource
 from lottery2day.draws.infrastructure.sources.http import build_client
 from lottery2day.draws.infrastructure.sources.lottery_co_th import LotteryCoThSource
 from lottery2day.draws.infrastructure.sources.sanook import SanookSource
-from lottery2day.forecasting.application.publishing import PublishForecast, SimulateBlindly
+from lottery2day.forecasting.application.publishing import EnrolEditions, PublishForecasts
 from lottery2day.forecasting.application.training import TrainChallenger
+from lottery2day.forecasting.domain.methods import RELEASED
 from lottery2day.forecasting.domain.neural.network import DigitNet
 from lottery2day.forecasting.infrastructure import weights
 from lottery2day.forecasting.infrastructure.repository import (
+    SqlEditionRepository,
     SqlForecastRepository,
     SqlTrainingRunRepository,
 )
@@ -50,6 +52,10 @@ class Container:
         return SqlForecastRepository(self.engine)
 
     @cached_property
+    def editions(self) -> SqlEditionRepository:
+        return SqlEditionRepository(self.engine)
+
+    @cached_property
     def training_runs(self) -> SqlTrainingRunRepository:
         return SqlTrainingRunRepository(self.engine)
 
@@ -78,14 +84,13 @@ class Container:
         return weights.load_foundation()
 
     @cached_property
-    def publish_forecast(self) -> PublishForecast:
-        return PublishForecast(
-            self.draws, self.forecasts, self.training_runs, self.foundation, self.clock
-        )
+    def enrol_editions(self) -> EnrolEditions:
+        foundations = {method: weights.load_foundation(method) for method in RELEASED}
+        return EnrolEditions(self.editions, self.training_runs, foundations, self.clock)
 
     @cached_property
-    def simulate_blindly(self) -> SimulateBlindly:
-        return SimulateBlindly(self.draws, self.forecasts, self.foundation, self.clock)
+    def publish_forecasts(self) -> PublishForecasts:
+        return PublishForecasts(self.draws, self.editions, self.forecasts, self.clock)
 
     @cached_property
     def train_challenger(self) -> TrainChallenger:

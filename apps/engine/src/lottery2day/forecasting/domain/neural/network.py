@@ -10,6 +10,7 @@ So no digit is special to the network: renaming the digits renames its forecast.
 layer starts at zero, so an untrained network forecasts exactly chance.
 """
 
+import hashlib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Self
@@ -59,6 +60,15 @@ class DigitNet:
     def features(self) -> int:
         """How many features of a digit the network reads."""
         return int(self.parameters["W"].shape[0])
+
+    @property
+    def fingerprint(self) -> str:
+        """SHA-256 of everything it has learned. Equal networks have equal fingerprints."""
+        digest = hashlib.sha256()
+        for name, value in sorted(self.parameters.items()):
+            digest.update(f"{name} {value.dtype.str} {value.shape}".encode())
+            digest.update(value.tobytes())
+        return digest.hexdigest()
 
     @property
     def size(self) -> int:

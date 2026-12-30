@@ -204,6 +204,23 @@
               "format": "date",
               "title": "Target Date"
             }
+          },
+          {
+            "name": "edition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Edition"
+            }
           }
         ],
         "responses": {
@@ -263,6 +280,23 @@
               "type": "string",
               "title": "Prize"
             }
+          },
+          {
+            "name": "edition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Edition"
+            }
           }
         ],
         "responses": {
@@ -305,6 +339,23 @@
               "type": "string",
               "title": "Prize"
             }
+          },
+          {
+            "name": "edition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Edition"
+            }
           }
         ],
         "responses": {
@@ -337,6 +388,25 @@
         "summary": "Get Edge",
         "description": "The measure of success: how much better than chance the main forecast has been so far.",
         "operationId": "get_edge_api_v1_edge_get",
+        "parameters": [
+          {
+            "name": "edition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Edition"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -344,6 +414,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Edge"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -377,6 +457,70 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TrainingLog"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/editions": {
+      "get": {
+        "tags": ["editions"],
+        "summary": "List Editions",
+        "description": "Every model that has made the main forecast, newest first.\n\nWhat an edition forecast is found at the other addresses with ``?edition=`` and its number.",
+        "operationId": "list_editions_api_v1_editions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EditionOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Editions Api V1 Editions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/editions/{number}": {
+      "get": {
+        "tags": ["editions"],
+        "summary": "Get Edition",
+        "operationId": "get_edition_api_v1_editions__number__get",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditionOut"
                 }
               }
             }
@@ -681,6 +825,87 @@
         "required": ["held_on", "bits"],
         "title": "EdgePointOut"
       },
+      "EditionOut": {
+        "properties": {
+          "results": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Tallies"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Prize"
+            },
+            "type": "object",
+            "title": "Results"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Origin"
+            },
+            "type": "object",
+            "title": "Evidence"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "method": {
+            "$ref": "#/components/schemas/Method"
+          },
+          "refines": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refines"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "released_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Released At"
+          },
+          "published": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Published"
+          },
+          "network_size": {
+            "type": "integer",
+            "title": "Network Size"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "evidence",
+          "number",
+          "method",
+          "refines",
+          "status",
+          "released_at",
+          "published",
+          "network_size",
+          "fingerprint"
+        ],
+        "title": "EditionOut",
+        "description": "A model that has made the main forecast, or soon will, with a record of its own."
+      },
       "ExpertName": {
         "type": "string",
         "enum": ["uniform", "frequency", "hot", "overdue", "markov", "calendar", "neural"],
@@ -760,6 +985,17 @@
             },
             "type": "object",
             "title": "Consensus"
+          },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
           }
         },
         "type": "object",
@@ -771,7 +1007,8 @@
           "seal",
           "picks",
           "weights",
-          "consensus"
+          "consensus",
+          "edition"
         ],
         "title": "ForecastOut"
       },
@@ -829,6 +1066,11 @@
         "enum": ["en", "th"],
         "title": "Locale"
       },
+      "Method": {
+        "type": "string",
+        "enum": ["vote", "sum"],
+        "title": "Method"
+      },
       "ModelBoard": {
         "properties": {
           "prize": {
@@ -855,18 +1097,18 @@
       },
       "ModelHistory": {
         "properties": {
+          "simulated": {
+            "$ref": "#/components/schemas/Tally"
+          },
+          "live": {
+            "$ref": "#/components/schemas/Tally"
+          },
           "model": {
             "type": "string",
             "title": "Model"
           },
           "prize": {
             "$ref": "#/components/schemas/Prize"
-          },
-          "simulated": {
-            "$ref": "#/components/schemas/Tally"
-          },
-          "live": {
-            "$ref": "#/components/schemas/Tally"
           },
           "entries": {
             "items": {
@@ -877,11 +1119,17 @@
           }
         },
         "type": "object",
-        "required": ["model", "prize", "simulated", "live", "entries"],
+        "required": ["simulated", "live", "model", "prize", "entries"],
         "title": "ModelHistory"
       },
       "ModelStanding": {
         "properties": {
+          "simulated": {
+            "$ref": "#/components/schemas/Tally"
+          },
+          "live": {
+            "$ref": "#/components/schemas/Tally"
+          },
           "model": {
             "type": "string",
             "title": "Model"
@@ -896,16 +1144,10 @@
               }
             ],
             "title": "Weight"
-          },
-          "simulated": {
-            "$ref": "#/components/schemas/Tally"
-          },
-          "live": {
-            "$ref": "#/components/schemas/Tally"
           }
         },
         "type": "object",
-        "required": ["model", "weight", "simulated", "live"],
+        "required": ["simulated", "live", "model", "weight"],
         "title": "ModelStanding"
       },
       "Origin": {
@@ -986,6 +1228,24 @@
         "type": "object",
         "required": ["draws", "first_draw", "frequencies", "audit"],
         "title": "Statistics"
+      },
+      "Status": {
+        "type": "string",
+        "enum": ["in_service", "next", "archived"],
+        "title": "Status"
+      },
+      "Tallies": {
+        "properties": {
+          "simulated": {
+            "$ref": "#/components/schemas/Tally"
+          },
+          "live": {
+            "$ref": "#/components/schemas/Tally"
+          }
+        },
+        "type": "object",
+        "required": ["simulated", "live"],
+        "title": "Tallies"
       },
       "Tally": {
         "properties": {

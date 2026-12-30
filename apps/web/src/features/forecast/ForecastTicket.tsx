@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type CSSProperties } from "react";
-import { MODELS, type Forecast, type Model } from "@/shared/api/types";
+import { EditionLink } from "@/features/archive/EditionLink";
+import { MODELS, type Edition, type Forecast, type Model } from "@/shared/api/types";
 import { Link } from "@/shared/i18n/navigation";
 import { formatDay } from "@/shared/lib/dates";
 import { Choice } from "@/shared/ui/Choice";
@@ -15,12 +16,19 @@ const SMALL_PRIZES = ["last2", "last3", "front3"] as const;
 
 type DigitKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 
+interface ForecastTicketProps {
+  forecast: Forecast;
+  /** The version that made it, unless the page is about that version anyway. */
+  author?: Edition;
+  heading?: "h1" | "h2";
+}
+
 /**
  * The sealed forecast, printed in the style of a lottery ticket.
  *
  * Laid out for a phone first: the number, the countdown and the smaller prizes fit on one screen.
  */
-export function ForecastTicket({ forecast }: { forecast: Forecast }) {
+export function ForecastTicket({ forecast, author, heading: Heading = "h1" }: ForecastTicketProps) {
   const t = useTranslations();
   const locale = useLocale();
   const [model, setModel] = useState<Model>("consensus");
@@ -38,9 +46,9 @@ export function ForecastTicket({ forecast }: { forecast: Forecast }) {
         <Waves />
         <div className="relative">
           <div className="flex-wrap items-baseline justify-between gap-x-6 lg:flex">
-            <h1 className="text-[clamp(1.2rem,5.7vw,2.25rem)] lg:text-4xl">
+            <Heading className="text-[clamp(1.2rem,5.7vw,2.25rem)] lg:text-4xl">
               {t("forecast.title", { date: formatDay(forecast.target_date, locale) })}
-            </h1>
+            </Heading>
             <p className="text-sm text-soft">{t("forecast.lottery")}</p>
           </div>
 
@@ -144,6 +152,11 @@ export function ForecastTicket({ forecast }: { forecast: Forecast }) {
           </div>
         </dl>
         <div className="mt-auto text-sm">
+          {author && (
+            <p>
+              {t("archive.madeBy")} <EditionLink edition={author} />
+            </p>
+          )}
           <p className="font-semibold">
             {t("forecast.sealed", {
               date: formatDay(forecast.published_at.slice(0, 10), locale),

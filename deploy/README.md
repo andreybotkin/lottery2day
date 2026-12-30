@@ -22,7 +22,7 @@ kubectl -n lottery2day create secret generic lottery2day-engine \
 kubectl apply -k deploy/k8s/base
 ```
 
-On an empty database the worker loads the history, runs the blind simulation and publishes the first
+On an empty database the worker loads the history, runs the blind simulation of every method and publishes the first
 forecast. This takes less than a minute.
 
 ## Release
@@ -37,8 +37,10 @@ the previous version keeps working. The one exception is migration `0002`: do no
 before `ab9bbc1`, which cannot read the new training runs. See
 [ADR 0009](../docs/adr/0009-start-over-once.md).
 
-A release that changes the features of the network retires the champion: the worker starts again from
-the network in the image and records a new founding run. Versions from before
+A release with a new method adds an edition, which makes the next forecast and has its own page at
+once ([ADR 0023](../docs/adr/0023-keep-every-model-alive.md)). It must bring a founding network and an
+entry in `RELEASED`. If the features of the network change, the champion retires: the worker starts
+again from the network in the image and records a new founding run. Versions from before
 [ADR 0018](../docs/adr/0018-many-short-looks.md) cannot read such a champion. To go back that far,
 first delete the training runs that the newer version added.
 

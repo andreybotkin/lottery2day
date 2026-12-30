@@ -45,18 +45,18 @@ class Worker:
         if self._sync_is_due(now):
             self._last_sync = now
             self._container.sync_draws.execute()
-        self._container.publish_forecast.execute()
+        self._container.enrol_editions.execute()
+        self._container.publish_forecasts.execute()
         if self._training_is_due(now):
             self._container.train_challenger.execute()
 
     def _prepare(self) -> None:
-        """Fill an empty database with history and simulation, and add the articles of a release."""
+        """Fill an empty database with history, and add the articles of a release."""
         container = self._container
         if container.draws.latest() is None:
             history = dataset.read(container.settings.dataset_path)
             container.draws.save(history)
             logger.info("Loaded %d historical draws", len(history))
-        container.simulate_blindly.execute()
         container.publish_articles.add_missing(files.read_all(container.settings.articles_path))
 
     def _sync_is_due(self, now: datetime) -> bool:
