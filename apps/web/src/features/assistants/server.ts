@@ -144,7 +144,7 @@ export function createAssistantServer(): McpServer {
     {
       title: "Tarot reading",
       description:
-        "A tarot reading for its own sake, without a lottery number. Lays three cards at random for the past, the present and the future, upright or reversed, and returns what each means together with how to read the three as one story. Entertainment of its own, not connected with the lottery tools. Set language to the one the person speaks. Each call is a new reading, and nothing is kept. If the person has a question, keep it in the conversation. This tool does not need it.",
+        "A tarot reading for its own sake, without a lottery number. Lays three cards at random for the past, the present and the future, upright or reversed, and returns what each means together with how to read the three as one story. Entertainment of its own, not connected with the lottery tools. Set language to the one the person speaks. Each call is a new reading, and the cards are not kept. If the person has a question, keep it in the conversation. This tool does not need it.",
       inputSchema: z.object({ language: fortuneLanguage }),
       annotations: { ...annotations, idempotentHint: false },
     },
@@ -156,7 +156,7 @@ export function createAssistantServer(): McpServer {
     {
       title: "Siam Si fortune stick",
       description:
-        "A Siam Si fortune for its own sake, without a lottery number. Lets one of the 28 sticks fall from the temple cup, as in many Thai temples, and returns its omen and its fortune together with how to read it. Entertainment of its own, not connected with the lottery tools. Set language to the one the person speaks. Each call is a new stick, and nothing is kept. If the person has a question, keep it in the conversation. This tool does not need it.",
+        "A Siam Si fortune for its own sake, without a lottery number. Lets one of the 28 sticks fall from the temple cup, as in many Thai temples, and returns its omen and its fortune together with how to read it. Entertainment of its own, not connected with the lottery tools. Set language to the one the person speaks. Each call is a new stick, and which one fell is not kept. If the person has a question, keep it in the conversation. This tool does not need it.",
       inputSchema: z.object({ language: fortuneLanguage }),
       annotations: { ...annotations, idempotentHint: false },
     },
@@ -168,7 +168,7 @@ export function createAssistantServer(): McpServer {
     {
       title: "Play for a lottery number",
       description:
-        "For a playful lottery number: draws at random and returns a six-digit number, where each part of it comes from and what it means. tarot: three cards for past, present and future with their meanings. siam_si: one of 28 fortune sticks from the temple cup with its fortune. dice: twelve dice. If the person wants a tarot reading or a fortune and no number, use read_tarot or draw_siam_si instead. Set language to the one the person speaks. Each call is a new draw, and nothing is kept. For the dream, birthday and lucky number games use get_game_rules.",
+        "For a playful lottery number: draws at random and returns a six-digit number, where each part of it comes from and what it means. tarot: three cards for past, present and future with their meanings. siam_si: one of 28 fortune sticks from the temple cup with its fortune. dice: twelve dice. If the person wants a tarot reading or a fortune and no number, use read_tarot or draw_siam_si instead. Set language to the one the person speaks. Each call is a new draw, and its result is not kept. For the dream, birthday and lucky number games use get_game_rules.",
       inputSchema: z.object({ game: z.enum(DRAWN_GAMES), language }),
       annotations: { ...annotations, idempotentHint: false },
     },

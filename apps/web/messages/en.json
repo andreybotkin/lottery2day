@@ -517,7 +517,7 @@
         "body": "When this policy changes, the date below changes too, and every earlier version stays public in the history of our source code. If we want to use your data for something new that needs consent, we ask you first."
       }
     },
-    "updated": "Last changed on 29 December 2026.",
+    "updated": "Last changed on 30 December 2026.",
     "table": "What we store, why and for how long",
     "data": "Data",
     "purpose": "Purpose",
@@ -529,6 +529,12 @@
         "purpose": "To send you the page",
         "basis": "Needed for the service you ask for, section 24(3)",
         "kept": "Not stored: we keep no access log. Entries from before 30 December 2026 are deleted within 14 days"
+      },
+      "assistants": {
+        "data": "Requests of AI assistants to our MCP server: time, tool, its settings such as a language or the day of a draw, result, duration, and the name of the program. No IP address and nothing you wrote to the assistant",
+        "purpose": "To see which tools are used and where they fail",
+        "basis": "Our legitimate interest in improving the service, section 24(5)",
+        "kept": "No time limit, because the entries do not say who asked"
       },
       "language": {
         "data": "The preferred language of your browser",

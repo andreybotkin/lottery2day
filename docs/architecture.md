@@ -12,7 +12,7 @@ flowchart LR
   worker --> sources([GLO, lottery.co.th,<br/>Sanook])
 ```
 
-The API only answers questions. Everything that takes time or changes the forecast happens in the
+The API only answers questions, and notes [which tools assistants use](adr/0022-count-what-assistants-ask-for.md). Everything that takes time or changes the forecast happens in the
 worker, so a busy site cannot delay a forecast and training cannot slow down a page.
 
 ## Bounded contexts
@@ -22,8 +22,9 @@ worker, so a busy site cannot delay a forecast and training cannot slow down a p
 | `draws` | What was drawn, and how sure we are | `Draw`, `PrizeSheet`, `Claim`, `reconcile` |
 | `forecasting` | What comes next, and how good we are at it | `Expert`, `TrustPool`, `Ensemble`, `Forecast`, `EdgePoint` |
 | `journal` | What we tried and what came of it | `Article`, `Finding` |
+| `usage` | What AI assistants ask for | `AssistantRequest`, `Outcome` |
 
-Dependencies point one way: `forecasting → draws`. The `journal` stands alone. Inside a context,
+Dependencies point one way: `forecasting → draws`. The `journal` and `usage` stand alone. Inside a context,
 `domain` holds the rules and knows no framework, `application` holds the use cases and knows only
 ports, and `infrastructure` holds the adapters. `entrypoints/container.py` is the only place that
 connects them. Import Linter checks all of this on every change.

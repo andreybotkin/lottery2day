@@ -40,7 +40,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
     match options.command:
         case "api":
             app = create_app(Container(settings))
-            # Nobody keeps a record of requests, see ADR 0015.
+            # No access log, see ADR 0015.
             uvicorn.run(
                 app, host=options.host, port=options.port, log_config=None, access_log=False
             )

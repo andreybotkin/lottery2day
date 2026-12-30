@@ -33,6 +33,17 @@ async function find<T>(path: string): Promise<T | null> {
   return response.json() as Promise<T>;
 }
 
+/** The engine takes this from us only. The public API forwards nothing but `GET /api`. */
+export async function reportAssistantRequests(requests: readonly object[]): Promise<void> {
+  const response = await fetch(`${engineUrl()}/internal/assistant-requests`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requests }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error(`The engine answered ${response.status} to the log`);
+}
+
 export const getForecast = cache(() => get<Forecast>("/forecasts/current"));
 export const getDraws = (limit: number, offset = 0) =>
   get<DrawPage>(`/draws?limit=${limit}&offset=${offset}`);

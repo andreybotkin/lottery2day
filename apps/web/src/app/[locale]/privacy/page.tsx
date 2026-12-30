@@ -11,7 +11,7 @@ interface Props {
 export const generateMetadata = async ({ params }: Props) =>
   policyMetadata((await params).locale, "privacy");
 
-const DATA = ["logs", "language", "oracles", "analytics", "email"] as const;
+const DATA = ["logs", "assistants", "language", "oracles", "analytics", "email"] as const;
 
 const SECTIONS = [
   "operator",

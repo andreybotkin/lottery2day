@@ -2,9 +2,9 @@
 
 from datetime import date, datetime
 from math import fsum
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from lottery2day.draws.domain.model import Draw, Prize, Verification
 from lottery2day.forecasting.domain.evaluation import Skill
@@ -14,6 +14,8 @@ from lottery2day.forecasting.domain.neural.school import Verdict
 from lottery2day.forecasting.domain.ports import TrainingRun
 from lottery2day.forecasting.domain.randomness import Check, CheckResult
 from lottery2day.journal.domain.model import Article, Finding, Locale
+from lottery2day.usage.domain.model import AssistantRequest
+from lottery2day.usage.domain.model import Outcome as RequestOutcome
 
 type ModelName = Literal["consensus"] | ExpertName
 type Target = Literal[Prize.FIRST, Prize.FRONT3, Prize.LAST3, Prize.LAST2]
@@ -250,3 +252,25 @@ class TrainingLog(Schema):
     total: int
     champion: TrainingRunOut | None
     recent: list[TrainingRunOut]
+
+
+type Name = Annotated[str, Field(min_length=1, max_length=64)]
+type Label = Annotated[str, Field(min_length=1, max_length=100)]
+
+
+class AssistantRequestIn(Schema):
+    method: Name
+    tool: Name | None = None
+    arguments: Annotated[dict[Name, Name | int], Field(max_length=10)] = {}
+    outcome: RequestOutcome
+    problem: Annotated[str, Field(max_length=300)] | None = None
+    duration_ms: Annotated[int, Field(ge=0, le=3_600_000)]
+    client: Label | None = None
+    agent: Label | None = None
+
+    def to_domain(self) -> AssistantRequest:
+        return AssistantRequest(**self.model_dump())
+
+
+class AssistantRequests(Schema):
+    requests: Annotated[list[AssistantRequestIn], Field(max_length=100)]

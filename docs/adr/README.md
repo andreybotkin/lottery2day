@@ -23,3 +23,4 @@
 | [0019](0019-evidence-that-may-be-read-any-time.md) | Measure success with evidence that may be read at any time |
 | [0020](0020-a-journal-in-the-database.md) | Keep the journal of experiments in the database |
 | [0021](0021-quantum-models-need-a-classical-twin.md) | Quantum models need a classical twin |
+| [0022](0022-count-what-assistants-ask-for.md) | Count what assistants ask for, not who asks |

@@ -1,10 +1,12 @@
 """The relational schema and the engine factory."""
 
 from sqlalchemy import (
+    BigInteger,
     Column,
     Date,
     DateTime,
     Engine,
+    Identity,
     Integer,
     LargeBinary,
     MetaData,
@@ -73,6 +75,28 @@ articles = Table(
         nullable=False,
         server_default=func.now(),
     ),
+)
+
+# One row per request to the MCP server, without anything about the person behind it.
+assistant_requests = Table(
+    "assistant_requests",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column(
+        "requested_at",
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        index=True,
+    ),
+    Column("method", String(64), nullable=False),
+    Column("tool", String(64)),
+    Column("arguments", JSONB, nullable=False),
+    Column("outcome", String(16), nullable=False),
+    Column("problem", String(300)),
+    Column("duration_ms", Integer, nullable=False),
+    Column("client", String(100)),
+    Column("agent", String(100)),
 )
 
 

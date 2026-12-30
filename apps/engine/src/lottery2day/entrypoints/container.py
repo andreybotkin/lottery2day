@@ -25,6 +25,7 @@ from lottery2day.journal.infrastructure.repository import SqlArticleRepository
 from lottery2day.platform.database import build_engine
 from lottery2day.platform.settings import Settings
 from lottery2day.shared.clock import Clock, system_clock
+from lottery2day.usage.infrastructure.repository import SqlAssistantRequestLog
 
 
 class Container:
@@ -59,6 +60,10 @@ class Container:
     @cached_property
     def publish_articles(self) -> PublishArticles:
         return PublishArticles(self.articles)
+
+    @cached_property
+    def assistant_requests(self) -> SqlAssistantRequestLog:
+        return SqlAssistantRequestLog(self.engine)
 
     @cached_property
     def sync_draws(self) -> SyncDraws:

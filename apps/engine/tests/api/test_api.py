@@ -114,6 +114,37 @@ def test_articles_are_published_and_replaced(container: Container, api: TestClie
     assert api.get("/api/v1/articles/unknown").status_code == 404
 
 
+def test_requests_of_assistants_are_logged(container: Container, api: TestClient) -> None:
+    fortune = {
+        "method": "tools/call",
+        "tool": "read_tarot",
+        "arguments": {"language": "ru"},
+        "outcome": "ok",
+        "duration_ms": 12,
+        "agent": "openai-mcp/1.0.0",
+    }
+    greeting = {
+        "method": "initialize",
+        "outcome": "ok",
+        "duration_ms": 3,
+        "client": "claude-ai/0.1.0",
+    }
+    report = {"requests": [fortune, greeting]}
+    assert api.post("/internal/assistant-requests", json=report).status_code == 204
+    with container.engine.connect() as connection:
+        rows = connection.execute(text("SELECT * FROM assistant_requests ORDER BY id")).all()
+    assert [(row.tool, row.arguments) for row in rows] == [
+        ("read_tarot", {"language": "ru"}),
+        (None, {}),
+    ]
+    assert rows[1].client == "claude-ai/0.1.0"
+    assert rows[0].requested_at is not None
+
+
+def test_the_public_api_does_not_mention_the_log(api: TestClient) -> None:
+    assert "assistant-requests" not in api.get("/api/openapi.json").text
+
+
 def test_statistics_and_training(api: TestClient) -> None:
     statistics = api.get("/api/v1/statistics").json()
     assert sum(statistics["frequencies"]["last2"][0]) == 60
