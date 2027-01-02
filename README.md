@@ -88,7 +88,7 @@ flowchart LR
   web --> api[Engine API<br/>FastAPI]
   api --> db[(PostgreSQL)]
   worker[Engine worker<br/>NumPy] --> db
-  sources([Three result sources]) --> worker
+  sources([Five result sources]) --> worker
 ```
 
 The engine is a modular monolith in Python 3.14 with three bounded contexts: `draws`,

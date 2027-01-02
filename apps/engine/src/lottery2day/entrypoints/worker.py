@@ -3,18 +3,21 @@
 import logging
 import signal
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
 
-from lottery2day.draws.domain.schedule import is_result_window
+from lottery2day.draws.domain.schedule import is_result_time
 from lottery2day.draws.infrastructure import dataset
 from lottery2day.entrypoints.container import Container
 from lottery2day.journal.infrastructure import files
+from lottery2day.shared.clock import BANGKOK
 
 logger = logging.getLogger(__name__)
 
 _TICK_SECONDS = 30.0
-_SYNC_ON_DRAW_AFTERNOON = timedelta(minutes=10)
+_SYNC_WHILE_PEOPLE_WAIT = timedelta(minutes=1)
+_SYNC_IN_THE_EVENING = timedelta(minutes=10)
+_EVENING = time(18, 0)
 _SYNC_OTHERWISE = timedelta(hours=8)
 _HEARTBEAT = Path("/tmp/worker-heartbeat")  # noqa: S108 - read by the liveness probe
 
@@ -47,7 +50,8 @@ class Worker:
             self._container.sync_draws.execute()
         self._container.enrol_editions.execute()
         self._container.publish_forecasts.execute()
-        if self._training_is_due(now):
+        # A lesson takes minutes, and nobody would look for the result meanwhile.
+        if not self._awaits_result(now) and self._training_is_due(now):
             self._container.train_challenger.execute()
 
     def _prepare(self) -> None:
@@ -60,8 +64,21 @@ class Worker:
         container.publish_articles.add_missing(files.read_all(container.settings.articles_path))
 
     def _sync_is_due(self, now: datetime) -> bool:
-        pause = _SYNC_ON_DRAW_AFTERNOON if is_result_window(now) else _SYNC_OTHERWISE
-        return self._last_sync is None or now - self._last_sync >= pause
+        return self._last_sync is None or now - self._last_sync >= self._pause(now)
+
+    def _pause(self, now: datetime) -> timedelta:
+        if not self._awaits_result(now):
+            return _SYNC_OTHERWISE
+        is_evening = now.astimezone(BANGKOK).time() >= _EVENING
+        return _SYNC_IN_THE_EVENING if is_evening else _SYNC_WHILE_PEOPLE_WAIT
+
+    def _awaits_result(self, now: datetime) -> bool:
+        """Whether today's result is missing, or still lacks a prize or a second source."""
+        if not is_result_time(now):
+            return False
+        latest = self._container.draws.latest()
+        today = now.astimezone(BANGKOK).date()
+        return latest is None or latest.held_on < today or not latest.is_settled
 
     def _training_is_due(self, now: datetime) -> bool:
         runs = self._container.training_runs.recent(1)

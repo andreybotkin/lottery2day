@@ -9,7 +9,7 @@ flowchart LR
   web --> api[Engine API<br/>FastAPI]
   worker[Engine worker] --> db[(PostgreSQL)]
   api --> db
-  worker --> sources([GLO, lottery.co.th,<br/>Sanook])
+  worker --> sources([GLO, Thairath, Khaosod,<br/>lottery.co.th, Sanook])
 ```
 
 The API only answers questions, and notes [which tools assistants use](adr/0022-count-what-assistants-ask-for.md). Everything that takes time or changes the forecast happens in the
@@ -55,7 +55,8 @@ sequenceDiagram
   end
 ```
 
-1. On draw afternoons the worker asks the sources every ten minutes.
+1. On draw afternoons the worker asks all sources [every minute](adr/0025-the-result-within-minutes.md)
+   until the result is complete and confirmed.
 2. A result needs two agreeing sources on the day itself. From the next day one is enough.
 3. The forecast for the next draw is published once and sealed with a SHA-256 hash.
 4. Training continues in the background, in [artificial lotteries](adr/0010-artificial-lotteries.md).

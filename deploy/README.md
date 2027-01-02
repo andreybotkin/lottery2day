@@ -58,6 +58,7 @@ replaces the article. See [ADR 0020](../docs/adr/0020-a-journal-in-the-database.
 | Symptom | Where to look |
 |---|---|
 | 429 instead of an answer or a page | This address sent more than 30 requests to `/mcp` or `/api`, or opened more than 120 pages, in a minute. If everybody gets it, the ingress no longer sees real addresses: `externalTrafficPolicy` of its service must be `Local`. See [ADR 0024](../docs/adr/0024-a-small-allowance-for-every-address.md) |
+| No result after a draw | `kubectl -n lottery2day logs deploy/worker`: which sources are unavailable? It asks all of them every minute from 14:30 in Bangkok |
 | No forecast after a draw | `kubectl -n lottery2day logs deploy/worker`: do two sources agree? |
 | "The forecast engine is not answering" | `kubectl -n lottery2day get pods -l app=api` and the state of `platform-postgres` |
 | Certificate errors | `kubectl -n lottery2day describe certificate lottery2day-tls` |

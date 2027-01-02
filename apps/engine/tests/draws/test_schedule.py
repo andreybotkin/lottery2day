@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 import pytest
 
-from lottery2day.draws.domain.schedule import is_result_window, next_draw_date, scheduled_between
+from lottery2day.draws.domain.schedule import is_result_time, next_draw_date, scheduled_between
 from lottery2day.shared.clock import BANGKOK
 
 
@@ -29,6 +29,7 @@ def test_scheduled_draws_between_two_days() -> None:
 
 
 def test_results_are_expected_only_on_draw_afternoons() -> None:
-    assert is_result_window(datetime(2027, 1, 2, 15, 0, tzinfo=BANGKOK))
-    assert not is_result_window(datetime(2027, 1, 2, 9, 0, tzinfo=BANGKOK))
-    assert not is_result_window(datetime(2027, 1, 3, 15, 0, tzinfo=BANGKOK))
+    assert is_result_time(datetime(2027, 1, 2, 14, 30, tzinfo=BANGKOK))
+    assert is_result_time(datetime(2027, 1, 2, 22, 0, tzinfo=BANGKOK))
+    assert not is_result_time(datetime(2027, 1, 2, 9, 0, tzinfo=BANGKOK))
+    assert not is_result_time(datetime(2027, 1, 3, 15, 0, tzinfo=BANGKOK))

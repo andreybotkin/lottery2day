@@ -10,8 +10,10 @@ from lottery2day.draws.application.sync import SyncDraws
 from lottery2day.draws.infrastructure.repository import SqlDrawRepository
 from lottery2day.draws.infrastructure.sources.glo import GloSource
 from lottery2day.draws.infrastructure.sources.http import build_client
+from lottery2day.draws.infrastructure.sources.khaosod import KhaosodSource
 from lottery2day.draws.infrastructure.sources.lottery_co_th import LotteryCoThSource
 from lottery2day.draws.infrastructure.sources.sanook import SanookSource
+from lottery2day.draws.infrastructure.sources.thairath import ThairathSource
 from lottery2day.forecasting.application.publishing import EnrolEditions, PublishForecasts
 from lottery2day.forecasting.application.training import TrainChallenger
 from lottery2day.forecasting.domain.methods import RELEASED
@@ -75,7 +77,12 @@ class Container:
     def sync_draws(self) -> SyncDraws:
         return SyncDraws(
             self.draws,
-            leads=[GloSource(self.http), LotteryCoThSource(self.http)],
+            leads=[
+                GloSource(self.http),
+                ThairathSource(self.http),
+                KhaosodSource(self.http),
+                LotteryCoThSource(self.http),
+            ],
             witnesses=[SanookSource(self.http)],
         )
 

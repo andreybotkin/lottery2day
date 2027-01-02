@@ -49,6 +49,8 @@ export async function reportAssistantRequests(requests: readonly object[]): Prom
 export const getForecast = cache(() => get<Forecast>("/forecasts/current"));
 export const getDraws = (limit: number, offset = 0) =>
   get<DrawPage>(`/draws?limit=${limit}&offset=${offset}`);
+/** Nothing while the history is still loading. */
+export const getLatestDraw = cache(async () => (await getDraws(1)).items.at(0));
 export const getDraw = (heldOn: string) => get<Draw>(`/draws/${heldOn}`);
 /** The day of every draw, newest first. */
 export const getDrawDates = cache(() => get<string[]>("/draw-dates"));
