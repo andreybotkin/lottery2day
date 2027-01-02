@@ -55,10 +55,11 @@ class StubSource:
         *days: date,
         down: bool = False,
         numbers: Mapping[Prize, Numbers] = HEADLINE,
+        trust: int = 1,
     ) -> None:
         self.name = name
         self._down = down
-        self._claims = {day: Claim(name, 1, day, PrizeSheet(numbers)) for day in days}
+        self._claims = {day: Claim(name, trust, day, PrizeSheet(numbers)) for day in days}
 
     def latest(self) -> Claim | None:
         self._answer()
@@ -118,6 +119,22 @@ def test_the_smaller_prizes_follow_a_confirmed_headline() -> None:
     second = StubSource("b", JAN_17, numbers=EVERY_PRIZE)
     (full,) = SyncDraws(repository, [first, second], []).execute()
     assert full.is_settled
+
+
+def test_the_official_source_settles_a_quarrel_about_a_small_prize() -> None:
+    repository = InMemoryDraws(make_draw(JAN_2))
+    mistyped = EVERY_PRIZE | {Prize.NEAR_FIRST: ("999998", "999999")}
+    news = [
+        StubSource("a", JAN_17, numbers=EVERY_PRIZE),
+        StubSource("b", JAN_17, numbers=mistyped),
+    ]
+    (quarrel,) = SyncDraws(repository, [StubSource("official", JAN_2), *news], []).execute()
+    assert quarrel.verification is Verification.CONFIRMED
+    assert not quarrel.is_settled
+
+    official = StubSource("official", JAN_17, numbers=EVERY_PRIZE, trust=3)
+    (draw,) = SyncDraws(repository, [official, *news], []).execute()
+    assert draw.sheet[Prize.NEAR_FIRST] == EVERY_PRIZE[Prize.NEAR_FIRST]
 
 
 def test_a_source_that_is_away_takes_nothing_back() -> None:
