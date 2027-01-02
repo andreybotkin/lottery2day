@@ -102,9 +102,15 @@ class Draw:
 
     @property
     def is_settled(self) -> bool:
-        """Whether nothing is left to ask: independent sources agree, and every prize is known."""
-        return self.verification is Verification.CONFIRMED and all(
-            self.sheet.complete_for(prize, self.held_on) for prize in Prize
+        """Whether nothing is left to ask: every prize is known, and no source objects.
+
+        News sites mistype a small prize now and then. The official source is often the last to
+        answer, and only it can settle such a quarrel.
+        """
+        return (
+            self.verification is Verification.CONFIRMED
+            and not self.dissent
+            and all(self.sheet.complete_for(prize, self.held_on) for prize in Prize)
         )
 
     @property

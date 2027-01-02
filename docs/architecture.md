@@ -9,7 +9,7 @@ flowchart LR
   web --> api[Engine API<br/>FastAPI]
   worker[Engine worker] --> db[(PostgreSQL)]
   api --> db
-  worker --> sources([GLO, Thairath, Khaosod,<br/>lottery.co.th, Sanook])
+  worker --> sources([GLO, Amarin TV, Khaosod,<br/>lottery.co.th, Sanook])
 ```
 
 The API only answers questions, and notes [which tools assistants use](adr/0022-count-what-assistants-ask-for.md). Everything that takes time or changes the forecast happens in the
