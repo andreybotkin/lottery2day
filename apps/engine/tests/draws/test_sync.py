@@ -1,9 +1,16 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date
 
 from conftest import make_draw
 from lottery2day.draws.application.sync import SyncDraws
-from lottery2day.draws.domain.model import Draw, Prize, PrizeSheet, Verification
+from lottery2day.draws.domain.model import (
+    Draw,
+    Numbers,
+    Prize,
+    PrizeSheet,
+    Verification,
+    expected_count,
+)
 from lottery2day.draws.domain.ports import SourceUnavailableError
 from lottery2day.draws.domain.reconciliation import Claim
 
@@ -28,14 +35,30 @@ class InMemoryDraws:
         self._draws |= {draw.held_on: draw for draw in draws}
 
 
+HEADLINE = {
+    Prize.FIRST: ("605203",),
+    Prize.FRONT3: ("062", "766"),
+    Prize.LAST3: ("703", "747"),
+    Prize.LAST2: ("01",),
+}
+EVERY_PRIZE = HEADLINE | {
+    prize: tuple(f"{number:06}" for number in range(expected_count(prize, date(2027, 1, 2))))
+    for prize in Prize
+    if prize not in HEADLINE
+}
+
+
 class StubSource:
-    def __init__(self, name: str, *days: date, down: bool = False) -> None:
+    def __init__(
+        self,
+        name: str,
+        *days: date,
+        down: bool = False,
+        numbers: Mapping[Prize, Numbers] = HEADLINE,
+    ) -> None:
         self.name = name
         self._down = down
-        self._claims = {
-            day: Claim(name, 1, day, PrizeSheet({Prize.FIRST: ("605203",), Prize.LAST2: ("01",)}))
-            for day in days
-        }
+        self._claims = {day: Claim(name, 1, day, PrizeSheet(numbers)) for day in days}
 
     def latest(self) -> Claim | None:
         self._answer()
@@ -68,6 +91,42 @@ def test_the_next_lead_takes_over_when_the_first_is_down() -> None:
     (draw,) = SyncDraws(repository, leads, []).execute()
     assert draw.sources == ("backup",)
     assert draw.verification is Verification.SINGLE_SOURCE
+
+
+def test_a_lead_that_still_names_the_previous_draw_does_not_hide_the_new_one() -> None:
+    """What happened on 2 January 2027: the official source was hours late."""
+    repository = InMemoryDraws(make_draw(JAN_2))
+    leads = [StubSource("official", JAN_2), StubSource("newspaper", JAN_17)]
+    (draw,) = SyncDraws(repository, leads, []).execute()
+    assert draw.held_on == JAN_17
+
+
+def test_a_result_waits_until_its_headline_prizes_are_out() -> None:
+    repository = InMemoryDraws(make_draw(JAN_2))
+    numbers = {prize: HEADLINE[prize] for prize in (Prize.LAST2, Prize.FRONT3)}
+    early = StubSource("newspaper", JAN_17, numbers=numbers)
+    assert SyncDraws(repository, [early], []).execute() == []
+
+
+def test_the_smaller_prizes_follow_a_confirmed_headline() -> None:
+    repository = InMemoryDraws(make_draw(JAN_2))
+    first, second = StubSource("a", JAN_17), StubSource("b", JAN_17)
+    (headline,) = SyncDraws(repository, [first, second], []).execute()
+    assert headline.verification is Verification.CONFIRMED
+    assert not headline.is_settled
+
+    second = StubSource("b", JAN_17, numbers=EVERY_PRIZE)
+    (full,) = SyncDraws(repository, [first, second], []).execute()
+    assert full.is_settled
+
+
+def test_a_source_that_is_away_takes_nothing_back() -> None:
+    repository = InMemoryDraws(make_draw(JAN_2))
+    first, second = StubSource("a", JAN_17), StubSource("b", JAN_17)
+    (confirmed,) = SyncDraws(repository, [first, second], []).execute()
+    second = StubSource("b", down=True)
+    assert SyncDraws(repository, [first, second], []).execute() == []
+    assert repository.latest() == confirmed
 
 
 def test_a_single_source_draw_is_upgraded_when_a_witness_appears() -> None:

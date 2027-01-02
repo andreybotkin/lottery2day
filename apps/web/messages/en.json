@@ -95,6 +95,19 @@
     "tapDigit": "Tap a digit to see the model weights.",
     "digitWeight": "Model weight of each digit in position {position}"
   },
+  "drawDay": {
+    "title": "Result of {date}",
+    "waiting": "The draw is on. The result appears here by itself, you need not reload.",
+    "notYet": "Not drawn yet",
+    "allPrizes": "All prizes",
+    "check": "Check a number",
+    "forecastTitle": "Our sealed forecast",
+    "hit": "It hit: {prizes}",
+    "miss": "No hit this time",
+    "luck": "Blind luck with as many picks hits something in {chance} of draws.",
+    "sealed": "Sealed on {date}, before the draw",
+    "next": "The forecast for the next draw appears here as soon as a second source confirms the result."
+  },
   "history": {
     "title": "Every draw, every hit, every miss",
     "intro": "Each ring is a year and each mark is a draw. Choose a model and a prize, then press play to relive the years since 1996.",

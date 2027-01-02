@@ -51,11 +51,10 @@ def sales_close_at(held_on: date) -> datetime:
     return datetime.combine(held_on, SALES_CLOSE, tzinfo=BANGKOK)
 
 
-def is_result_window(now: datetime) -> bool:
-    """Whether results of a draw held today may be appearing right now."""
+def is_result_time(now: datetime) -> bool:
+    """Whether a draw was held today and its result may be out."""
     local = now.astimezone(BANGKOK)
     is_draw_day = any(
         scheduled_draw(local.year, local.month, day) == local.date() for day in _REGULAR_DAYS
     )
-    window_end = time(18, 0)
-    return is_draw_day and RESULTS_EXPECTED <= local.time() <= window_end
+    return is_draw_day and local.time() >= RESULTS_EXPECTED

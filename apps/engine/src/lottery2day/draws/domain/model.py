@@ -73,6 +73,10 @@ class PrizeSheet:
     def complete_for(self, prize: Prize, on: date) -> bool:
         return len(self[prize]) == expected_count(prize, on)
 
+    def has_headline(self, on: date) -> bool:
+        """Whether everything is out that people wait for and that forecasts are about."""
+        return all(self.complete_for(prize, on) for prize in HEADLINE_PRIZES)
+
 
 class Verification(StrEnum):
     """How well a draw is backed by independent sources."""
@@ -95,6 +99,13 @@ class Draw:
     def __post_init__(self) -> None:
         if not self.sheet[Prize.FIRST] or not self.sheet[Prize.LAST2]:
             raise InvalidDrawError(f"The draw of {self.held_on} lacks its first or two-digit prize")
+
+    @property
+    def is_settled(self) -> bool:
+        """Whether nothing is left to ask: independent sources agree, and every prize is known."""
+        return self.verification is Verification.CONFIRMED and all(
+            self.sheet.complete_for(prize, self.held_on) for prize in Prize
+        )
 
     @property
     def first(self) -> str:

@@ -1,5 +1,6 @@
 """Adapters are tested against trimmed copies of real answers."""
 
+import json
 from datetime import date
 
 import httpx
@@ -8,8 +9,10 @@ import pytest
 from lottery2day.draws.domain.model import Prize
 from lottery2day.draws.domain.ports import SourceUnavailableError
 from lottery2day.draws.infrastructure.sources.glo import GloSource
+from lottery2day.draws.infrastructure.sources.khaosod import KhaosodSource
 from lottery2day.draws.infrastructure.sources.lottery_co_th import LotteryCoThSource
 from lottery2day.draws.infrastructure.sources.sanook import SanookSource
+from lottery2day.draws.infrastructure.sources.thairath import ThairathSource
 
 DAY = date(2026, 12, 17)
 HEADLINE = {
@@ -81,3 +84,49 @@ def test_sanook() -> None:
 def test_sanook_answering_with_another_draw() -> None:
     client = answering(httpx.Response(200, html=SANOOK_PAGE))
     assert SanookSource(client).claim_for(date(2026, 12, 1)) is None
+
+
+def thairath_page(**numbers: list[str]) -> str:
+    prizes = {"1": ["605203"], "6": ["703", "747"], "7": ["01"], "10": ["062", "766"]}
+    items = {
+        "lotteryDateTitle": "17 ธันวาคม 2569",
+        "prizes": {key: {"data": values} for key, values in (prizes | numbers).items()},
+    }
+    data = {"props": {"initialState": {"lottery": {"data": {"items": items}}}}}
+    return f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(data)}</script>'
+
+
+def test_thairath() -> None:
+    claim = ThairathSource(answering(httpx.Response(200, html=thairath_page()))).latest()
+    assert claim is not None
+    assert claim.held_on == DAY
+    assert claim.sheet.numbers == HEADLINE
+
+
+def test_thairath_while_the_draw_is_on() -> None:
+    page = thairath_page(**{"1": ["xxxxxx"], "6": ["703", ""]})
+    claim = ThairathSource(answering(httpx.Response(200, html=page))).latest()
+    assert claim is not None
+    assert not claim.sheet.has_headline(DAY)
+    assert claim.sheet[Prize.LAST2] == ("01",)
+
+
+KHAOSOD_PAGE = """<p>ผลสลากกินแบ่งรัฐบาล</p> <p>งวด 17 ธ.ค. 2569</p><script>
+var lotto_js = [{"title":"รางวัลที่ 1","number":"605203"},{"title":"เลขหน้า 3 ตัว","number":"766"},
+{"title":"เลขหน้า 3 ตัว","number":"062"},{"title":"เลขท้าย 3 ตัว","number":"747"},
+{"title":"เลขท้าย 3 ตัว","number":"703"},{"title":"เลขท้าย 2 ตัว","number":"01"}];</script>"""
+
+
+def test_khaosod() -> None:
+    source = KhaosodSource(answering(httpx.Response(200, html=KHAOSOD_PAGE)))
+    claim = source.latest()
+    assert claim is not None
+    assert claim.held_on == DAY
+    assert claim.sheet.numbers == HEADLINE
+    assert source.claim_for(date(2026, 12, 1)) is None
+
+
+@pytest.mark.parametrize("source", [ThairathSource, KhaosodSource])
+def test_newspapers_with_an_unknown_page(source: type[ThairathSource | KhaosodSource]) -> None:
+    with pytest.raises(SourceUnavailableError):
+        source(answering(httpx.Response(200, html="<h1>Prove that you are human</h1>"))).latest()

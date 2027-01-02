@@ -5,7 +5,7 @@ import { getForecastsOf } from "@/features/draws/forecasts";
 import { OtherPrizes } from "@/features/draws/OtherPrizes";
 import { getDraw, getDrawDates } from "@/shared/api/server";
 import { Link } from "@/shared/i18n/navigation";
-import { searchMetadata } from "@/shared/i18n/metadata";
+import { drawMetadata } from "@/shared/i18n/metadata";
 import type { Locale } from "@/shared/i18n/routing";
 import { formatDay } from "@/shared/lib/dates";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
@@ -18,13 +18,7 @@ interface Props {
 export async function generateMetadata({ params }: Props) {
   const { locale, date } = await params;
   if (!(await getDrawDates()).includes(date)) return {};
-  const { prizes } = await getDraw(date);
-  return searchMetadata(locale, `/draws/${date}`, "draw", {
-    date: formatDay(date, locale),
-    first: prizes.first?.join(", ") ?? "–",
-    last2: prizes.last2?.join(", ") ?? "–",
-    last3: prizes.last3?.join(", ") ?? "–",
-  });
+  return drawMetadata(locale, `/draws/${date}`, await getDraw(date));
 }
 
 /** Everything about one draw at an address of its own. */

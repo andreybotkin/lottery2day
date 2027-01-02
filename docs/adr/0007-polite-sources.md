@@ -1,6 +1,6 @@
 # 0007: Respect the limits of the sources
 
-**Status:** accepted
+**Status:** accepted, the pace is now set by [0025](0025-the-result-within-minutes.md)
 
 ## Context
 

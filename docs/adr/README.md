@@ -26,3 +26,4 @@
 | [0022](0022-count-what-assistants-ask-for.md) | Count what assistants ask for, not who asks |
 | [0023](0023-keep-every-model-alive.md) | Keep every model alive, at its own address |
 | [0024](0024-a-small-allowance-for-every-address.md) | A small allowance for every address |
+| [0025](0025-the-result-within-minutes.md) | The result within minutes |

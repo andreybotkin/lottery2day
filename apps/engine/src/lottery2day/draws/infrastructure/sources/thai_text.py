@@ -2,7 +2,10 @@
 
 import html
 import re
+from collections.abc import Iterable
 from datetime import date
+
+from lottery2day.draws.domain.model import NUMBER_LENGTH, Numbers, Prize
 
 BUDDHIST_ERA_OFFSET = 543
 
@@ -19,6 +22,20 @@ _MONTHS = (
     "ตุลาคม",
     "พฤศจิกายน",
     "ธันวาคม",
+)
+_SHORT_MONTHS = (
+    "ม.ค.",
+    "ก.พ.",
+    "มี.ค.",
+    "เม.ย.",
+    "พ.ค.",
+    "มิ.ย.",
+    "ก.ค.",
+    "ส.ค.",
+    "ก.ย.",
+    "ต.ค.",
+    "พ.ย.",
+    "ธ.ค.",
 )
 _INVISIBLE = re.compile(r"<(script|style)\b.*?</\1\s*>|<!--.*?-->", re.DOTALL | re.IGNORECASE)
 _TAG = re.compile(r"<[^>]+>")
@@ -39,3 +56,19 @@ def month_number(name: str) -> int:
 
 def buddhist_year(held_on: date) -> int:
     return held_on.year + BUDDHIST_ERA_OFFSET
+
+
+def parse_day(text: str) -> date:
+    """Read a day such as "2 มกราคม 2570" or "2 ม.ค. 2570"."""
+    day, month, year = text.split()
+    names = _SHORT_MONTHS if month in _SHORT_MONTHS else _MONTHS
+    return date(int(year) - BUDDHIST_ERA_OFFSET, names.index(month) + 1, int(day))
+
+
+def drawn_numbers(prize: Prize, values: Iterable[str]) -> Numbers:
+    """The numbers that are out. Live pages hold places for the others, such as "xxxxxx"."""
+    return tuple(
+        value
+        for value in map(str.strip, values)
+        if len(value) == NUMBER_LENGTH[prize] and value.isascii() and value.isdigit()
+    )

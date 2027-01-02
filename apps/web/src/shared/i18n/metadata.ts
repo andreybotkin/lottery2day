@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type messages from "../../../messages/en.json";
+import type { Draw } from "@/shared/api/types";
+import { formatDay } from "@/shared/lib/dates";
 import { routing, type Locale } from "./routing";
 
 type Section = "cookies" | "privacy" | "terms" | "responsible-play";
@@ -25,6 +27,15 @@ export async function policyMetadata(locale: Locale, section: Section): Promise<
 /** Metadata of an article, which brings its own words. */
 export const articleMetadata = (locale: Locale, path: string, title: string, summary: string) =>
   describe(locale, path, title, summary);
+
+/** Metadata of a page that is about one result. */
+export const drawMetadata = (locale: Locale, path: string, { held_on, prizes }: Draw) =>
+  searchMetadata(locale, path, "draw", {
+    date: formatDay(held_on, locale),
+    first: prizes.first?.join(", ") ?? "–",
+    last2: prizes.last2?.join(", ") ?? "–",
+    last3: prizes.last3?.join(", ") ?? "–",
+  });
 
 /**
  * Metadata in the words that people type into a search engine. Headings on the page may be more
