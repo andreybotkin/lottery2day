@@ -29,4 +29,7 @@ A refusal still counts as "unavailable", and we still never work around one.
 The result appears about a minute and a half after the first source has it, marked as coming from one
 source until a second agrees. The next forecast still waits for that second source. On a draw
 afternoon a source gets one or two small requests a minute from us, usually for less than two hours.
+Since the first release Thairath has refused requests from our server, though not from elsewhere. So
+in production the result rests on GLO, Khaosod, lottery.co.th and Sanook.
+
 The hits of a day stand next to the chance of hitting something by luck, as everywhere on the site.
